@@ -147,3 +147,16 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Skill Port project enablements
+.agents/
+
+# Local build, preview and design evidence
+.sites-runtime/
+.wrangler/
+.vinext/
+outputs/
+.dev.vars*
+.impeccable/questions/
+.impeccable/review/
+.impeccable/mocks/
