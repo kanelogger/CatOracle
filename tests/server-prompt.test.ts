@@ -1,33 +1,28 @@
 import { describe, expect, it } from "vitest";
+import { DEMO_DRAW } from "../src/lib/demo";
 import { oracleMessages } from "../src/lib/server/prompt";
 
-describe("oracle date context", () => {
+describe("oracle prompt", () => {
   it.each([
     ["2026-11-10T15:59:59Z", "2026-11-10"],
     ["2026-11-10T16:00:00Z", "2026-11-11"],
     ["2026-12-31T16:00:00Z", "2027-01-01"],
-  ])("uses the Shanghai calendar date for %s", (instant, expected) => {
-    const messages = oracleMessages(
-      "明天会怎样？",
-      undefined,
-      new Date(instant),
-    );
-    expect(messages[0].content).toContain(
-      `当前请求的北京时间日期：${expected}（Asia/Shanghai）`,
-    );
-    expect(messages[0].content).toContain("相对日期按上述北京时间理解");
+  ])("targets the Shanghai calendar date for %s when no date is given", (instant, expected) => {
+    const [, user] = oracleMessages("明天会怎样？", DEMO_DRAW, undefined, new Date(instant));
+    expect(user.content).toContain(`在 ${expected} 的吉凶`);
+    expect(user.content).toContain(`当前北京时间日期：${expected}`);
+    expect(user.content).toContain("按今天理解");
   });
 
-  it("preserves both user dates and states their precedence", () => {
-    const question = "2026年11月19日会有好事吗？";
-    const messages = oracleMessages(
-      question,
-      "2026-11-20",
-      new Date("2026-11-10T00:00:00Z"),
-    );
-    expect(messages[0].content).toContain("问题中写出的明确日期优先");
-    expect(messages[0].content).toContain("以关注日期作为解读目标");
-    expect(messages[1].content).toContain("关注日期：2026-11-20");
-    expect(messages[1].content).toContain(question);
+  it("keeps the inspiration prompt, the JSON contract and the draw clues", () => {
+    const [system, user] = oracleMessages("黄仁勋", DEMO_DRAW, "2026-11-19", new Date("2026-11-10T00:00:00Z"));
+    expect(system.content).toContain("不要搜索网络");
+    expect(system.content).toContain("紫微斗数、奇门遁甲、梅花易数、占星术、塔罗牌");
+    expect(system.content).toContain('"verdict"');
+    expect(user.content).toContain("<对象>黄仁勋</对象> 在 2026-11-19 的吉凶");
+    expect(user.content).toContain("第 24 签");
+    expect(user.content).toContain("愚者");
+    expect(user.content).toContain("天蝎座");
+    expect(user.content).toContain("风山渐");
   });
 });

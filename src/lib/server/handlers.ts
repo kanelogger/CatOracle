@@ -7,6 +7,7 @@ import {
   readRequestJson,
   upstreamError,
 } from "./contracts";
+import { presetForBaseUrl } from "../providers";
 import { oracleMessages } from "./prompt";
 import { parseBaseUrl } from "./security";
 import { encodeEvent, parseSse, readCompletionEvent } from "./sse";
@@ -21,17 +22,18 @@ export async function handleOracle(
     const input = parseOracleInput(
       await readRequestJson(request, lifetime.signal),
     );
-    const deepseek =
-      parseBaseUrl(input.config.baseUrl).hostname === "api.deepseek.com";
+    parseBaseUrl(input.config.baseUrl);
+    const preset = presetForBaseUrl(input.config.baseUrl);
     const response = await callModel(input.config, "chat/completions", {
       fetcher,
       signal: lifetime.signal,
       body: {
+        ...preset?.extraBody,
         model: input.config.model,
-        messages: oracleMessages(input.question, input.date),
+        messages: oracleMessages(input.question, input.draw, input.date),
         stream: true,
         max_tokens: 4096,
-        ...(deepseek ? { thinking: { type: "disabled" } } : {}),
+        ...(preset?.jsonMode ? { response_format: { type: "json_object" } } : {}),
       },
     });
     if (!response.ok) {
@@ -173,16 +175,17 @@ export async function handleModelTest(
         ? [row.id]
         : [],
     );
-    if (!models.includes(config.model))
-      throw new ApiError(
-        422,
-        "连接成功，但服务的模型列表中没有这个模型，请检查模型名称或账户权限。",
-      );
+    const modelFound = !!config.model && models.includes(config.model);
     return Response.json(
       {
         ok: true,
-        message: "连接成功，当前模型可用。",
-        models: models.slice(0, 100),
+        modelFound,
+        message: !config.model
+          ? `连接成功，找到 ${models.length} 个模型，请选择一个。`
+          : modelFound
+            ? "连接成功，当前模型可用。"
+            : "连接成功，但列表里没有这个模型名称；部分服务（如推理接入点）不会列出，可直接试一卦。",
+        models: models.slice(0, 300),
       },
       { headers: { "Cache-Control": "no-store" } },
     );

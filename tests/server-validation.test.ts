@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DEMO_DRAW as SAMPLE_DRAW } from "../src/lib/demo";
 import {
   ApiError,
   parseOracleInput,
@@ -10,7 +11,6 @@ import {
 import { parseBaseUrl, upstreamUrl } from "../src/lib/server/security";
 
 const config = {
-  provider: "deepseek",
   baseUrl: "https://api.deepseek.com",
   model: "deepseek-flash",
   apiKey: "test-key-for-unit-test",
@@ -20,6 +20,7 @@ describe("request validation", () => {
   it("trims valid input and preserves an optional real calendar date", () => {
     expect(
       parseOracleInput({
+        draw: SAMPLE_DRAW,
         question: " 明天适合去看猫吗？ ",
         date: "2028-02-29",
         config,
@@ -27,6 +28,7 @@ describe("request validation", () => {
     ).toEqual({
       question: "明天适合去看猫吗？",
       date: "2028-02-29",
+      draw: SAMPLE_DRAW,
       config,
     });
   });
@@ -35,15 +37,15 @@ describe("request validation", () => {
     "rejects invalid date %s",
     (date) => {
       expect(() =>
-        parseOracleInput({ question: "猫咪今天开心吗？", date, config }),
+        parseOracleInput({ draw: SAMPLE_DRAW, question: "猫咪今天开心吗？", date, config }),
       ).toThrow(ApiError);
     },
   );
 
-  it.each(["", " ", "猫".repeat(4001)])(
+  it.each(["", " ", "猫".repeat(1201)])(
     "rejects empty or oversized questions",
     (question) => {
-      expect(() => parseOracleInput({ question, config })).toThrow(ApiError);
+      expect(() => parseOracleInput({ draw: SAMPLE_DRAW, question, config })).toThrow(ApiError);
     },
   );
 

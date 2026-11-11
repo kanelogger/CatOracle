@@ -1,13 +1,15 @@
+import { isDrawResult, normalizeDraw, type DrawResult } from "../ritual/draw";
+
 export type ModelConfig = {
   baseUrl: string;
   model: string;
   apiKey: string;
-  provider: "deepseek" | "compatible";
 };
 
 export type OracleInput = {
   question: string;
   date?: string;
+  draw: DrawResult;
   config: ModelConfig;
 };
 
@@ -44,9 +46,6 @@ function text(value: unknown, label: string, max: number): string {
 
 export function parseConfig(value: unknown): ModelConfig {
   const config = object(value);
-  if (config.provider !== "deepseek" && config.provider !== "compatible") {
-    throw new ApiError(400, "请选择受支持的模型服务类型。");
-  }
   const apiKey = text(config.apiKey, "API Key", 4096);
   if (/[^\x21-\x7e]/u.test(apiKey)) {
     throw new ApiError(400, "API Key 中不能包含空格、换行或中文。");
@@ -55,13 +54,15 @@ export function parseConfig(value: unknown): ModelConfig {
     baseUrl: text(config.baseUrl, "服务地址", 500),
     model: text(config.model, "模型名称", 160),
     apiKey,
-    provider: config.provider,
   };
 }
 
 export function parseOracleInput(value: unknown): OracleInput {
   const body = object(value);
-  const question = text(body.question, "想问猫咪的问题", 4000);
+  const question = text(body.question, "想问猫道士的事", 1200);
+  if (!isDrawResult(body.draw)) {
+    throw new ApiError(400, "作法结果有误，请重新摇签。");
+  }
   let date: string | undefined;
   if (body.date !== undefined && body.date !== "") {
     if (
@@ -79,11 +80,22 @@ export function parseOracleInput(value: unknown): OracleInput {
     }
     date = body.date;
   }
-  return { question, date, config: parseConfig(body.config) };
+  return {
+    question,
+    date,
+    draw: normalizeDraw(body.draw),
+    config: parseConfig(body.config),
+  };
 }
 
+/** The model may still be blank: listing models is how visitors pick one. */
 export function parseTestInput(value: unknown): ModelConfig {
-  return parseConfig(object(value).config);
+  const config = object(object(value).config);
+  const model = typeof config.model === "string" ? config.model.trim() : "";
+  return {
+    ...parseConfig({ ...config, model: model || "-" }),
+    model: model ? text(model, "模型名称", 160) : "",
+  };
 }
 
 export function validateRequestHeaders(request: Request): void {

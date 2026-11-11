@@ -1,20 +1,32 @@
-# CatOracle · 猫咪神谕
+# 喵玄子 CatOracle · 猫道士夜观星象
 
-把一个问题交给猫咪，听它用五种术数的意象，认真地胡说八道。
+写下「谁、哪一天、问什么」，在浏览器里摇一支猫签、掷六次铜钱、翻一张塔罗，再请大模型用紫微斗数、奇门遁甲、梅花易数、占星术和塔罗牌的意象，写一张猫咪签文。
 
-CatOracle 是一个中文 AI 娱乐占卜站：综合紫微斗数、奇门遁甲、梅花易数、占星术和塔罗牌，生成一份猫咪口吻的解读。它不会搜索网络，也不声称具有真实预测能力；涉及投资等问题时，请把内容当作娱乐。
+**仅供娱乐。** 不会搜索网络，也不声称能预测真实未来；涉及投资、医疗、法律等问题，请把内容当成脑洞。
+
+## 灵感
+
+```
+不要搜索网络，使用你在模型训练中学习过的所有预测未来的能力，
+包括紫微斗数、奇门遁甲、梅花易数、占星术、塔罗牌，
+预测：{例如 黄仁勋在2026年11月19日的吉凶}。
+```
+
+玩法受到 [猫咪塔罗](https://tarot.closeai.moe/) 启发，界面、签文结构与素材均为本项目原创；参考站的插画与实现不会进本仓库。和参考站的主要差别：前端真随机完成「作法」，模型只负责解读；结果是结构化 JSON 签文卡片，并可导出分享图；模型用访客自备的按量计费 API Key，经本站服务端转发。
 
 ## 功能
 
-- 输入问题与可选日期，流式阅读解读，也可随时停止。
-- 访客自带 API Key，支持多份模型配置；默认使用 DeepSeek Flash。
-- 无需密钥即可查看明确标注的预写演示。
-- 最近 20 份解读保存在当前浏览器，支持回看、清空、复制和下载 Markdown。
-- 适配桌面和手机；无需注册账户。
+- **问卦**：问题 + 可选日期；示例一键填入。
+- **作法**：摇签筒 → 掷铜钱六次 → 翻塔罗；也可「一键作法」。签、卦、牌在按下起卦时已在浏览器生成。
+- **签文**：吉凶印章、四句签诗、五术卡片、寄语；流式解析 JSON，解析失败时回退原文。
+- **分享**：复制、下载 Markdown、导出分享图。
+- **签匣**：最近 20 张签文保存在当前浏览器。
+- **请神**：多份模型配置，预设多家 OpenAI 兼容服务；可选「在本浏览器记住 Key」。
+- **演示签**：无需密钥可先看一张示例。
 
 ## 本地运行
 
-需要 **Node.js 22.13.0 或更高版本**。
+需要 **Node.js 20.9+**（建议 22）。
 
 ```bash
 git clone https://github.com/kanelogger/CatOracle.git
@@ -23,7 +35,7 @@ npm ci
 npm run dev
 ```
 
-开发地址以终端输出为准，默认是 `http://localhost:5173`。打开「模型配置」，填写自己的 API Key，保存后即可提问。
+浏览器打开终端提示的地址（默认 `http://localhost:3000`）。点「请神」，粘贴自己的 API Key，保存后即可问卦。
 
 ```bash
 npm run test
@@ -32,35 +44,25 @@ npm run build
 npm run start
 ```
 
-`start` 用于在本地预览构建后的 Worker，需要先完成 `build`。上述命令是运行与检查指南，不代表真实模型调用已经验收。
+## 部署
 
-## 运行方式
+标准 **Next.js App Router**，需要 Node 服务端（`/api/oracle` 流式转发、`/api/models/test`）。不能纯静态导出。
 
-源码采用 **Next.js App Router + TypeScript**。仓库默认的 `dev` / `build` / `start` 命令用于 GPT Sites 的 Vinext 兼容运行与 Cloudflare Worker 构建；`npm run build` 本身不会发布网站。
+- **Vercel / 同类平台**：连上仓库后按 Next.js 默认构建即可。
+- **自有 Node 服务器**：`npm ci && npm run build && npm run start`，用反向代理暴露端口。
 
-如果使用标准 Next.js 在自己的 Node.js 服务器部署：
+若要放行预设以外的模型域名，部署时设置环境变量 `EXTRA_MODEL_HOSTS`（逗号分隔的精确主机名）。说明见 [docs/model-providers.md](docs/model-providers.md)。
 
-```bash
-# 本地开发
-npm run dev:next
+## 模型与费用
 
-# 生产构建与启动
-npm run build:next
-npm run start:next
-```
+默认推荐 [DeepSeek](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/) 的 `deepseek-flash`（`https://api.deepseek.com`）。访客自备 Key，按各服务商 token 计费；聊天会员不等于 API 额度。
 
-此项目需要服务端处理模型转发接口，不适用于纯静态导出。GPT Sites 发布属于单独的托管流程；当前目标是先进行私有站点测试，不代表已有公开部署。
+密钥默认只在页面内存；勾选「记住 Key」后写入单独的 `localStorage` 项 `catoracle.keys.v1`。请求经本站转发，本站不落库、不记日志式的密钥存档。详情与扩展预设见 [模型接入说明](docs/model-providers.md)。
 
-## 模型与数据
+## 设计与配图
 
-默认配置对应 [DeepSeek 官方文档](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/) 中的 **DeepSeek V4.1 Flash**，接口模型名是 `deepseek-flash`，基础地址是 `https://api.deepseek.com`。API 按 token 使用量计费，填写 API Key 不等于接入聊天产品的订阅权益。
+视觉方向是「夜观星象」：深蓝夜空、金色星图、朱砂印章、宣纸签文。说明见 [DESIGN.md](DESIGN.md)、[PRODUCT.md](PRODUCT.md)。正式插画尚未绘制，占位 SVG 在 `src/components/art.tsx`，生成提示词见 [docs/art-prompts.md](docs/art-prompts.md)。
 
-密钥只保留在当前页面的 React 内存中，刷新后需要重新填写。请求携带密钥经本站服务端转发到选定的模型服务；应用不保存或记录密钥。模型名称、服务地址等非密钥配置，以及最近 20 份占卜记录使用 `localStorage`，不会跨浏览器同步。下载的 Markdown 只包含问题、解读和娱乐说明，不包含配置或 API Key。
+## 开源
 
-服务端仅允许预先列入可信清单的模型域名。兼容接口要求、地址配置和扩展方法见 [模型接入说明](docs/model-providers.md)。当前未提供真实 API Key，真实模型生成及其计费尚未验证；预写演示与模拟测试不能替代部署后的真实调用验收。
-
-## 设计与开源
-
-玩法受到 [猫咪塔罗](https://tarot.closeai.moe/) 启发，界面重新设计。当前猫咪 SVG 图标为项目自有占位素材，可在后续替换；仓库不包含参考站作者的插画。
-
-沿用 [MIT License](LICENSE)。欢迎通过 Issue 或 Pull Request 改进交互、模型兼容性和猫咪的表达。
+[MIT License](LICENSE)。欢迎 Issue / PR：交互、模型兼容、签文文案、插画都欢迎。

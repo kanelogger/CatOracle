@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
+import { DEMO_DRAW as SAMPLE_DRAW } from "../src/lib/demo";
 import { handleModelTest, handleOracle } from "../src/lib/server/handlers";
 import { requestLifetime } from "../src/lib/server/upstream";
 
 const config = {
-  provider: "deepseek",
   baseUrl: "https://api.deepseek.com",
   model: "deepseek-flash",
   apiKey: "unit-test-secret",
@@ -37,7 +37,7 @@ describe("oracle proxy", () => {
       .fn<typeof fetch>()
       .mockResolvedValue(completion("星星让猫咪先睡一觉。", "length"));
     const response = await handleOracle(
-      request({ question: "明天会怎样？", config }),
+      request({ draw: SAMPLE_DRAW, question: "明天会怎样？", config }),
       fetcher,
     );
     const output = await response.text();
@@ -62,27 +62,39 @@ describe("oracle proxy", () => {
       model: "deepseek-flash",
       stream: true,
       thinking: { type: "disabled" },
+      response_format: { type: "json_object" },
     });
     expect(body).not.toHaveProperty("tools");
+    expect(body.messages[1].content).toContain("本次作法所得");
+  });
+
+  it("rejects a tampered draw before contacting the model", async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    const response = await handleOracle(
+      request({ draw: { ...SAMPLE_DRAW, lot: 999 }, question: "好运？", config }),
+      fetcher,
+    );
+    expect(response.status).toBe(400);
+    expect(fetcher).not.toHaveBeenCalled();
   });
 
   it("omits DeepSeek-only options for another compatible provider", async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(completion("喵。"));
     const response = await handleOracle(
       request({
+        draw: SAMPLE_DRAW,
         question: "好运？",
         config: {
           ...config,
-          baseUrl: "https://openrouter.ai/api/v1",
-          provider: "compatible",
+          baseUrl: "https://openrouter.ai/api/v1"
         },
       }),
       fetcher,
     );
     await response.text();
-    expect(
-      JSON.parse(fetcher.mock.calls[0][1]?.body as string),
-    ).not.toHaveProperty("thinking");
+    const body = JSON.parse(fetcher.mock.calls[0][1]?.body as string);
+    expect(body).not.toHaveProperty("thinking");
+    expect(body).not.toHaveProperty("response_format");
   });
 
   it.each([401, 402, 429, 500])(
@@ -94,7 +106,7 @@ describe("oracle proxy", () => {
           new Response(`private vendor message: ${config.apiKey}`, { status }),
         );
       const response = await handleOracle(
-        request({ question: "好运？", config }),
+        request({ draw: SAMPLE_DRAW, question: "好运？", config }),
         fetcher,
       );
       expect(response.status).toBe(status === 500 ? 502 : status);
@@ -109,6 +121,7 @@ describe("oracle proxy", () => {
     const fetcher = vi.fn<typeof fetch>();
     const response = await handleOracle(
       request({
+        draw: SAMPLE_DRAW,
         question: "好运？",
         config: { ...config, baseUrl: "https://169.254.169.254" },
       }),
@@ -126,7 +139,7 @@ describe("oracle proxy", () => {
       }),
     );
     const response = await handleOracle(
-      request({ question: "好运？", config }),
+      request({ draw: SAMPLE_DRAW, question: "好运？", config }),
       fetcher,
     );
     expect(response.status).toBe(502);
@@ -139,7 +152,7 @@ describe("oracle proxy", () => {
 
   it("does not report an abruptly truncated stream as completed", async () => {
     const response = await handleOracle(
-      request({ question: "好运？", config }),
+      request({ draw: SAMPLE_DRAW, question: "好运？", config }),
       vi
         .fn<typeof fetch>()
         .mockResolvedValue(completion("只收到半句", "", false)),
@@ -152,7 +165,7 @@ describe("oracle proxy", () => {
 
   it("reports empty responses as errors", async () => {
     const response = await handleOracle(
-      request({ question: "好运？", config }),
+      request({ draw: SAMPLE_DRAW, question: "好运？", config }),
       vi.fn<typeof fetch>().mockResolvedValue(completion("")),
     );
     expect(await response.text()).toContain("event: error");
@@ -185,10 +198,22 @@ describe("connection testing", () => {
         .fn<typeof fetch>()
         .mockResolvedValue(Response.json({ data: [{ id: "another-model" }] })),
     );
-    expect(response.status).toBe(422);
     expect(await response.json()).toMatchObject({
-      error: expect.stringContaining("没有这个模型"),
+      ok: true,
+      modelFound: false,
+      models: ["another-model"],
+      message: expect.stringContaining("没有这个模型"),
     });
+  });
+
+  it("lists models before a model is chosen", async () => {
+    const response = await handleModelTest(
+      request({ config: { ...config, model: "" } }),
+      vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(Response.json({ data: [{ id: "a" }, { id: "b" }] })),
+    );
+    expect(await response.json()).toMatchObject({ ok: true, modelFound: false, models: ["a", "b"] });
   });
 });
 

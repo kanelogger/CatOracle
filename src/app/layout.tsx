@@ -1,18 +1,17 @@
-import type { Metadata } from "next";
-import "@fontsource-variable/nunito";
+import type { Metadata, Viewport } from "next";
+import "lxgw-wenkai-screen-webfont/lxgwwenkaigbscreen.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "喵知未来 CatOracle · 把心事交给猫",
+  title: "喵玄子 CatOracle · 猫道士夜观星象",
   description:
-    "一间由猫咪值班的 AI 占卜小铺。用五种术数的意象聊聊未来，带上自己的模型 API Key，即可开问。仅供娱乐。",
+    "摇一支猫签、掷六次铜钱、翻一张塔罗，让猫道士用紫微斗数、奇门遁甲、梅花易数、占星术与塔罗牌，替你看看某人某天的吉凶。自带模型 API Key，仅供娱乐。",
   icons: { icon: "/icon.svg" },
 };
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+
+export const viewport: Viewport = { themeColor: "#0c1230" };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-CN">
       <body>{children}</body>

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { DEMO_DRAW as SAMPLE_DRAW, DEMO_RESULT } from "../src/lib/demo";
 import {
   clearHistory,
   DEFAULT_CONFIG,
@@ -69,12 +70,12 @@ describe("streamOracle", () => {
     vi.stubGlobal("fetch", fetchMock);
     const onDelta = vi.fn();
     await expect(
-      streamOracle({ question: "你好？", config, onDelta }),
+      streamOracle({ draw: SAMPLE_DRAW, question: "你好？", config, onDelta }),
     ).resolves.toEqual({ finishReason: "stop" });
     expect(onDelta.mock.calls.map((call) => call[0]).join("")).toBe("小猫说喵");
     const outgoing = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(outgoing.draw).toEqual(SAMPLE_DRAW);
     expect(outgoing.config).toEqual({
-      provider: "deepseek",
       baseUrl: config.baseUrl,
       model: config.model,
       apiKey: config.apiKey,
@@ -103,7 +104,7 @@ describe("streamOracle", () => {
     );
     const onDelta = vi.fn();
     await expect(
-      streamOracle({ question: "你好？", config, onDelta }),
+      streamOracle({ draw: SAMPLE_DRAW, question: "你好？", config, onDelta }),
     ).resolves.toEqual({ finishReason: "length" });
     expect(onDelta).toHaveBeenCalledWith("喵");
   });
@@ -119,7 +120,7 @@ describe("streamOracle", () => {
     );
     const onDelta = vi.fn();
     await expect(
-      streamOracle({ question: "你好？", config, onDelta }),
+      streamOracle({ draw: SAMPLE_DRAW, question: "你好？", config, onDelta }),
     ).rejects.toThrow("连接提前结束");
     expect(onDelta).toHaveBeenCalledWith("还没说完");
   });
@@ -135,7 +136,7 @@ describe("streamOracle", () => {
           ]),
         ),
     );
-    const error = await streamOracle({
+    const error = await streamOracle({ draw: SAMPLE_DRAW,
       question: "你好？",
       config,
       onDelta: vi.fn(),
@@ -155,7 +156,7 @@ describe("streamOracle", () => {
         ),
     );
     await expect(
-      streamOracle({ question: "你好？", config, onDelta: vi.fn() }),
+      streamOracle({ draw: SAMPLE_DRAW, question: "你好？", config, onDelta: vi.fn() }),
     ).rejects.toThrow("余额不足");
   });
 
@@ -167,7 +168,7 @@ describe("streamOracle", () => {
     ]) {
       vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response));
       await expect(
-        streamOracle({ question: "你好？", config, onDelta: vi.fn() }),
+        streamOracle({ draw: SAMPLE_DRAW, question: "你好？", config, onDelta: vi.fn() }),
       ).rejects.toBeInstanceOf(Error);
     }
   });
@@ -178,7 +179,7 @@ describe("streamOracle", () => {
       vi.fn().mockRejectedValue(new DOMException("aborted", "AbortError")),
     );
     await expect(
-      streamOracle({ question: "你好？", config, onDelta: vi.fn() }),
+      streamOracle({ draw: SAMPLE_DRAW, question: "你好？", config, onDelta: vi.fn() }),
     ).rejects.toHaveProperty("name", "AbortError");
   });
 });
@@ -190,6 +191,7 @@ describe("model connection", () => {
       .mockResolvedValue(
         Response.json({
           ok: true,
+          modelFound: true,
           message: "连接成功",
           models: ["deepseek-flash", null],
         }),
@@ -197,6 +199,7 @@ describe("model connection", () => {
     vi.stubGlobal("fetch", fetchMock);
     await expect(testConnection(config)).resolves.toEqual({
       ok: true,
+      modelFound: true,
       message: "连接成功",
       models: ["deepseek-flash"],
     });
@@ -228,6 +231,34 @@ describe("local persistence", () => {
       config.apiKey,
     );
     expect(loadHistory()).toEqual([reading]);
+  });
+
+  it("remembers a key only for configs that opt in, and forgets it when turned off", () => {
+    const localStorage = fakeStorage();
+    vi.stubGlobal("window", { localStorage });
+    const other = { ...config, id: "other", apiKey: "other-secret" };
+    saveModelConfigs([{ ...config, rememberKey: true }, other]);
+    expect(localStorage.values.get("catoracle.models.v1")).not.toContain(config.apiKey);
+    expect(localStorage.values.get("catoracle.keys.v1")).toContain(config.apiKey);
+    expect(localStorage.values.get("catoracle.keys.v1")).not.toContain("other-secret");
+    const [remembered, forgotten] = loadModelConfigs();
+    expect(remembered).toMatchObject({ apiKey: config.apiKey, rememberKey: true });
+    expect(forgotten.apiKey).toBe("");
+    saveModelConfigs([{ ...config, rememberKey: false }]);
+    expect(localStorage.values.has("catoracle.keys.v1")).toBe(false);
+  });
+
+  it("keeps the draw and parsed 签文 with history, and upgrades legacy providers", () => {
+    const localStorage = fakeStorage();
+    vi.stubGlobal("window", { localStorage });
+    const full = { ...reading, draw: SAMPLE_DRAW, result: DEMO_RESULT };
+    saveHistory([full]);
+    expect(loadHistory()).toEqual([full]);
+    localStorage.values.set(
+      "catoracle.models.v1",
+      JSON.stringify([{ ...config, provider: "compatible" }]),
+    );
+    expect(loadModelConfigs()[0].provider).toBe("custom");
   });
 
   it("ignores corrupt and invalid storage records without breaking startup", () => {

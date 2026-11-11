@@ -1,5 +1,5 @@
 import { ApiError } from "./contracts";
-import { TRUSTED_MODEL_HOSTS } from "./providers";
+import { trustedModelHosts } from "./providers";
 
 export function parseBaseUrl(value: string): URL {
   let url: URL;
@@ -21,11 +21,7 @@ export function parseBaseUrl(value: string): URL {
       "服务地址须为 HTTPS 地址，使用默认端口，且不含账号、查询参数或片段。",
     );
   }
-  if (
-    !(TRUSTED_MODEL_HOSTS as readonly string[]).includes(
-      url.hostname.toLowerCase(),
-    )
-  ) {
+  if (!trustedModelHosts().includes(url.hostname.toLowerCase())) {
     throw new ApiError(
       400,
       "此服务域名尚未获本站支持，请选择支持的服务，或联系部署者添加可信域名。",

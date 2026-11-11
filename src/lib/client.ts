@@ -1,3 +1,6 @@
+import { CUSTOM_PROVIDER_ID, presetById } from "./providers";
+import { sanitizeReading } from "./reading-schema";
+import { isDrawResult, normalizeDraw, type DrawResult } from "./ritual/draw";
 import type { ModelConfig, Reading } from "./types";
 
 export const DEFAULT_CONFIG: ModelConfig = {
@@ -10,8 +13,9 @@ export const DEFAULT_CONFIG: ModelConfig = {
 };
 
 const MODELS_KEY = "catoracle.models.v1";
+const KEYS_KEY = "catoracle.keys.v1";
 const HISTORY_KEY = "catoracle.history.v1";
-const MAX_QUESTION_LENGTH = 4_000;
+const MAX_QUESTION_LENGTH = 1_200;
 const MAX_CONTENT_LENGTH = 100_000;
 const MAX_FRAME_LENGTH = 100_000;
 const MAX_STORED_LENGTH = 2_500_000;
@@ -19,6 +23,7 @@ const MAX_STORED_LENGTH = 2_500_000;
 export interface StreamOracleOptions {
   question: string;
   date?: string;
+  draw: DrawResult;
   config: ModelConfig;
   signal?: AbortSignal;
   onDelta: (content: string) => void;
@@ -27,6 +32,7 @@ export interface StreamOracleOptions {
 export interface ConnectionResult {
   ok: true;
   message: string;
+  modelFound: boolean;
   models?: string[];
 }
 
@@ -81,17 +87,16 @@ function safeMessage(value: unknown, apiKey: string, fallback: string): string {
   );
 }
 
-function requestConfig(config: ModelConfig) {
+function requestConfig(config: ModelConfig, requireModel = true) {
   if (!config.apiKey.trim())
     throw new OracleClientError("请先在模型配置中填写 API Key。");
-  if (!validBaseUrl(config.baseUrl) || !text(config.model, 200)) {
+  if (!validBaseUrl(config.baseUrl) || (requireModel && !text(config.model, 200))) {
     throw new OracleClientError("请检查模型服务地址和模型名称。");
   }
   return {
     baseUrl: config.baseUrl.trim(),
     model: config.model.trim(),
     apiKey: config.apiKey.trim(),
-    provider: config.provider,
   };
 }
 
@@ -129,6 +134,7 @@ function rethrowRequestError(error: unknown): never {
 export async function streamOracle({
   question,
   date,
+  draw,
   config,
   signal,
   onDelta,
@@ -148,6 +154,7 @@ export async function streamOracle({
       body: JSON.stringify({
         question: question.trim(),
         ...(date ? { date } : {}),
+        draw,
         config: outgoingConfig,
       }),
       signal,
@@ -280,7 +287,7 @@ export async function testConnection(
   config: ModelConfig,
   signal?: AbortSignal,
 ): Promise<ConnectionResult> {
-  const outgoingConfig = requestConfig(config);
+  const outgoingConfig = requestConfig(config, false);
   try {
     const response = await fetch("/api/models/test", {
       method: "POST",
@@ -302,11 +309,12 @@ export async function testConnection(
         outgoingConfig.apiKey,
         "连接成功，可以开始占卜。",
       ),
+      modelFound: body.modelFound === true,
       ...(Array.isArray(body.models)
         ? {
             models: body.models
               .filter((value): value is string => text(value, 200))
-              .slice(0, 200),
+              .slice(0, 300),
           }
         : {}),
     };
@@ -341,16 +349,18 @@ function modelFromStorage(value: unknown): ModelConfig | undefined {
     !text(value.name, 100) ||
     !text(value.model, 200) ||
     !validBaseUrl(value.baseUrl) ||
-    (value.provider !== "deepseek" && value.provider !== "compatible")
+    !text(value.provider, 40)
   )
     return undefined;
+  const provider = presetById(value.provider) ? value.provider : CUSTOM_PROVIDER_ID;
   return {
     id: value.id,
     name: value.name,
     model: value.model,
     baseUrl: value.baseUrl,
-    provider: value.provider,
+    provider,
     apiKey: "",
+    ...(value.rememberKey === true ? { rememberKey: true } : {}),
   };
 }
 
@@ -366,6 +376,7 @@ function readingFromStorage(value: unknown): Reading | undefined {
     (value.date !== undefined && !validDate(value.date))
   )
     return undefined;
+  const result = value.result === undefined ? null : sanitizeReading(value.result);
   return {
     id: value.id,
     question: value.question,
@@ -373,6 +384,8 @@ function readingFromStorage(value: unknown): Reading | undefined {
     modelName: value.modelName,
     createdAt: new Date(value.createdAt).toISOString(),
     ...(value.date ? { date: value.date as string } : {}),
+    ...(isDrawResult(value.draw) ? { draw: normalizeDraw(value.draw) } : {}),
+    ...(result ? { result } : {}),
     ...(typeof value.isDemo === "boolean" ? { isDemo: value.isDemo } : {}),
     ...(typeof value.interrupted === "boolean"
       ? { interrupted: value.interrupted }
@@ -389,17 +402,39 @@ function uniqueById<T extends { id: string }>(values: T[]): T[] {
   });
 }
 
+function readKeys(): Record<string, string> {
+  try {
+    const parsed: unknown = JSON.parse(storage()?.getItem(KEYS_KEY) ?? "{}");
+    if (!record(parsed)) return {};
+    return Object.fromEntries(
+      Object.entries(parsed).filter(
+        (entry): entry is [string, string] => text(entry[1], 4_096),
+      ),
+    );
+  } catch {
+    return {};
+  }
+}
+
 export function loadModelConfigs(): ModelConfig[] {
+  const keys = readKeys();
   const models = uniqueById(
     readArray(MODELS_KEY)
       .slice(0, 100)
       .map(modelFromStorage)
       .filter((value): value is ModelConfig => value !== undefined),
-  ).slice(0, 12);
+  )
+    .slice(0, 12)
+    .map((model) =>
+      model.rememberKey && keys[model.id] ? { ...model, apiKey: keys[model.id] } : model,
+    );
   return models.length ? models : [{ ...DEFAULT_CONFIG }];
 }
 
-/** Deliberately reconstructs each stored object; spreading config would leak its key. */
+/**
+ * Deliberately reconstructs each stored object; spreading config would leak its key.
+ * Keys live in a separate entry and only for configs that opted in with rememberKey.
+ */
 export function saveModelConfigs(configs: ModelConfig[]): boolean {
   try {
     const destination = storage();
@@ -413,15 +448,25 @@ export function saveModelConfigs(configs: ModelConfig[]): boolean {
     destination.setItem(
       MODELS_KEY,
       JSON.stringify(
-        valid.map(({ id, name, provider, baseUrl, model }) => ({
+        valid.map(({ id, name, provider, baseUrl, model, rememberKey }) => ({
           id,
           name,
           provider,
           baseUrl,
           model,
+          ...(rememberKey ? { rememberKey } : {}),
         })),
       ),
     );
+    const keys = Object.fromEntries(
+      configs.flatMap((config) =>
+        config.rememberKey && config.apiKey.trim()
+          ? [[config.id, config.apiKey.trim()]]
+          : [],
+      ),
+    );
+    if (Object.keys(keys).length) destination.setItem(KEYS_KEY, JSON.stringify(keys));
+    else destination.removeItem(KEYS_KEY);
     return true;
   } catch {
     return false;
