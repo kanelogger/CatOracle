@@ -17,23 +17,32 @@
   --ink: #241c16;
   --ink-muted: #5a4e43;
   --error: #8d3b2c;
-  --font-display: "LXGW WenKai Screen", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", serif;
-  --font-body: "LXGW WenKai Screen", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+  --font-display: "LXGW WenKai", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+  --font-ui: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "WenQuanYi Micro Hei", sans-serif;
+  --font-body: var(--font-ui);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --space-page: clamp(18px, 3.2vw, 40px);
   --radius: 8px;
   color-scheme: light;
   color: var(--text);
-  font-family: var(--font-body);
+  font-family: var(--font-ui);
   background: var(--night-950);
+}
+
+@font-face {
+  font-family: "LXGW WenKai";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/lxgw-wenkai-subset.woff2") format("woff2");
 }
 
 * { box-sizing: border-box; }
 img { max-width: 100%; height: auto; }
 html, body { margin: 0; min-width: 320px; }
 body {
-  font-size: 18px;
-  line-height: 1.8;
+  font-size: 16px;
+  line-height: 1.65;
   min-height: 100vh;
   background: var(--night-950);
 }
@@ -43,7 +52,7 @@ button { touch-action: manipulation; cursor: pointer; }
 a { color: var(--gold); text-underline-offset: 4px; }
 button:disabled { cursor: not-allowed; opacity: .45; }
 :focus-visible { outline: 2px solid #241c16; outline-offset: 3px; border-radius: 0; }
-h1, h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: 1.35; margin: 0; }
+h1, h2, h3 { font-family: var(--font-ui); font-weight: 600; line-height: 1.35; margin: 0; }
 p { margin: 0; }
 
 .visually-hidden {
@@ -65,9 +74,9 @@ p { margin: 0; }
 }
 .brand {
   display: flex; align-items: baseline; gap: 10px; padding: 0; border: 0; background: none;
-  font-family: var(--font-display); color: var(--gold-bright); white-space: nowrap; flex: none;
+  font-family: var(--font-ui); color: var(--ink); white-space: nowrap; flex: none;
 }
-.brand span { font-size: 1.15rem; letter-spacing: 0.08em; }
+.brand span { font-size: 1rem; letter-spacing: 0.02em; font-weight: 600; }
 .site-header nav { display: flex; gap: 22px; }
 .nav-item {
   border: 0; border-bottom: 1px solid transparent; background: none; padding: 10px 0; border-radius: 0;

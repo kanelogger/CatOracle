@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import "lxgw-wenkai-screen-webfont/lxgwwenkaiscreen.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

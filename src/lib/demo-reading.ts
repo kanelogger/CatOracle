@@ -57,29 +57,29 @@ export function demoReadingFromDraw(question: string, draw: DrawResult, targetDa
     title: clip(`${details.lot.level}签·${details.tarot.catName}`, 20),
     summary: `所问「${subject}」。第 ${details.lot.number} 签为${details.lot.level}签；铜钱本卦「${primary}」${
       resulting ? `，之卦「${resulting}」` : "，无变爻"
-    }；塔罗${details.tarot.name}${facing}。${DEMO_LABEL}。`,
+    }；塔罗${details.tarot.name}${facing}。`,
     arts: [
       art(
         "ziwei",
         `第${details.lot.number}签${details.lot.level}`,
-        `示例不排紫微命盘，也未调用模型。这一支是第 ${details.lot.number} 签，${details.lot.level}签。签诗起句「${details.lot.poem[0]}」。${DEMO_VERSION} 只借签意，不推算星曜。`,
+        `${DEMO_LABEL}。${DEMO_VERSION}。不排紫微命盘。这一支是第 ${details.lot.number} 签，${details.lot.level}签。签诗起句「${details.lot.poem[0]}」。`,
       ),
       art(
         "qimen",
         `${branch}时看本卦`,
-        `示例不排布奇门局。时辰是${branch}时，铜钱本卦「${primary}」${
+        `不排布奇门局。时辰是${branch}时，铜钱本卦「${primary}」${
           resulting ? `，之卦「${resulting}」` : "，没有变爻"
         }。${changingText(details.coins)}。`,
       ),
       art(
         "meihua",
         meihuaName,
-        `梅花按问题字数与${branch}时起得「${meihuaName}」，动在${moving}爻。卦意：${details.meihua.hexagram.gist}。`,
+        `按问题字数与${branch}时起得「${meihuaName}」，动在${moving}爻。卦意：${details.meihua.hexagram.gist}。`,
       ),
       art(
         "astro",
         details.sunSign.name,
-        `目标日期 ${details.targetDate}，太阳落在${details.sunSign.name}（${details.sunSign.element}象）。示例不计算行运，只标出这一天的太阳星座。`,
+        `目标日期 ${details.targetDate}，太阳落在${details.sunSign.name}（${details.sunSign.element}象）。不算行运，只标出这一天的太阳星座。`,
       ),
       art(
         "tarot",

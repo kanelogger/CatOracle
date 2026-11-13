@@ -7,6 +7,9 @@ import type { OracleReading } from "../src/lib/reading-schema";
 
 const HISTORY_KEY = "catoracle.history.v1";
 const EXAMPLES = ["我明天的面试", "这周我的桃花运", "我家猫今天会不会拆家"];
+const ART_NAMES: Record<string, string> = {
+  ziwei: "紫微斗数", qimen: "奇门遁甲", meihua: "梅花易数", astro: "占星术", tarot: "塔罗牌",
+};
 
 interface StoredReading {
   id: string;
@@ -74,30 +77,33 @@ function shell(main: string) {
 
 function renderAsk() {
   shell(`
-    <section class="ask">
-    <figure class="portrait">
-      <img src="${portraitUrl}" width="864" height="1152" alt="蓝袍猫道士完整坐姿，手持签筒，身旁有铜钱与竹签。原创示例插画。模型生成，不是手绘。">
-    </figure>
-    <div class="ask-body">
-    <h1>问猫道士</h1>
-    <form id="ask-form">
-      <label for="date">哪一天 <span>不填就是今天</span></label>
-      <div class="date-line">
-        <input id="date" type="text" inputmode="numeric" autocomplete="off" size="8" value="${escapeHtml(date)}">
-        <button type="button" id="pick-date">选日子</button>
-        <input id="date-native" class="date-native" type="date" tabindex="-1" aria-hidden="true" value="${/^\d{4}-\d{2}-\d{2}$/.test(date) ? date : ""}">
+    <section class="slip">
+      <div class="mast">
+        <figure class="mark">
+          <img src="${portraitUrl}" width="864" height="1152" alt="蓝袍猫道士完整坐姿，手持签筒，身旁有铜钱与竹签。原创示例插画。模型生成，不是手绘。">
+        </figure>
+        <div>
+          <p class="meta">${DEMO_LABEL}</p>
+          <h1>问一句</h1>
+        </div>
       </div>
-      <label for="question">问什么</label>
-      <textarea id="question" maxlength="1200" placeholder="例如：我明天的面试" ${error ? 'aria-invalid="true" aria-describedby="ask-error"' : ""}>${escapeHtml(question)}</textarea>
-      ${error ? `<p id="ask-error" role="alert">${escapeHtml(error)}</p>` : ""}
-      <div class="examples" aria-label="示例问题">
-        ${EXAMPLES.map((example) => `<button type="button" data-example="${escapeHtml(example)}">${escapeHtml(example)}</button>`).join("")}
-      </div>
-      <div class="actions">
-        <button type="submit" class="primary">起卦</button>
-      </div>
-    </form>
-    </div>
+      <form id="ask-form">
+        <div class="ask-head">
+          <label for="question">问什么</label>
+          <div class="when">
+            <label for="date">哪一天</label>
+            <input id="date" type="text" inputmode="numeric" autocomplete="off" size="8" placeholder="今天" value="${escapeHtml(date)}">
+            <button type="button" id="pick-date">选</button>
+            <input id="date-native" class="date-native" type="date" tabindex="-1" aria-hidden="true" value="${/^\d{4}-\d{2}-\d{2}$/.test(date) ? date : ""}">
+          </div>
+        </div>
+        <textarea id="question" rows="1" maxlength="1200" placeholder="例如：我明天的面试" ${error ? 'aria-invalid="true" aria-describedby="ask-error"' : ""}>${escapeHtml(question)}</textarea>
+        ${error ? `<p id="ask-error" role="alert">${escapeHtml(error)}</p>` : ""}
+        <div class="index" aria-label="示例问题">
+          ${EXAMPLES.map((example, index) => `<button type="button" data-example="${escapeHtml(example)}"><span>0${index + 1}</span>${escapeHtml(example)}</button>`).join("")}
+        </div>
+        <button type="submit" class="cast">起卦</button>
+      </form>
     </section>`);
   const form = root!.querySelector<HTMLFormElement>("#ask-form")!;
   const questionInput = root!.querySelector<HTMLTextAreaElement>("#question")!;
@@ -173,9 +179,15 @@ function startRitual(trimmed: string, dateValue: string) {
     const tube = step === 0
       ? `<svg class="tube${animating ? " live" : ""}" width="96" height="128" viewBox="0 0 120 160" aria-hidden="true"><rect x="27" y="18" width="6" height="62" fill="#c4a574"/><rect x="41" y="26" width="6" height="62" fill="#c4a574"/><rect x="55" y="18" width="6" height="62" fill="#c4a574"/><rect x="69" y="26" width="6" height="62" fill="#c4a574"/><rect x="83" y="18" width="6" height="62" fill="#c4a574"/><rect x="30" y="8" width="8" height="22" fill="#8e3a2a"/><path d="M20 60h80l-8 92H28Z" fill="#6b442c" stroke="#241c16" stroke-width="2"/><text x="60" y="118" text-anchor="middle" font-size="22" fill="#f6efe2">签</text></svg>`
       : `<div class="lotstick"><strong>第 ${details.lot.number} 签</strong><em>${details.lot.level}签</em></div>`;
-    const card = cardShown
-      ? `<div class="card face"><b>${escapeHtml(details.tarot.name)}</b><span>${details.tarot.reversed ? "逆位" : "正位"}</span></div>`
-      : `<div class="card" aria-hidden="true"><i></i></div>`;
+    const hex = draw.coins.slice(0, step > 1 ? 6 : tosses).map((value) => {
+      const yang = value % 2 === 1;
+      const changing = value === 6 || value === 9;
+      return `<li class="hex-line" data-yang="${yang}" data-changing="${changing}"><i></i><i></i>${changing ? `<b>${value === 9 ? "○" : "×"}</b>` : ""}</li>`;
+    }).join("");
+    const card = `<div class="tarot" data-flipped="${step === 3}" data-flipping="${step === 2 && animating}">
+      <div class="tarot-back" aria-hidden="true"><i></i></div>
+      <div class="tarot-face" data-reversed="${details.tarot.reversed}"><small>${escapeHtml(details.tarot.numeral)}</small><strong>${escapeHtml(details.tarot.catName)}</strong><span>${escapeHtml(details.tarot.name)}</span></div>
+    </div>`;
     shell(`
       <section class="ritual">
       <p class="kicker">猫道士开坛 · 为你所问</p>
@@ -187,7 +199,7 @@ function startRitual(trimmed: string, dateValue: string) {
       </ol>
       <section class="altar">
         <article><h2>猫签</h2>${tube}<p id="lot-caption">${lotShown ? `第 ${details.lot.number} 签 · ${details.lot.level}签` : "签筒待摇"}</p></article>
-        <article><h2>铜钱卦</h2><div class="coins${step === 1 && animating ? " live" : ""}" aria-hidden="true">${coinMarks}</div><p>${step > 1 ? `本卦「${fullName(details.coins.primary)}」${details.coins.resulting ? ` → 之卦「${fullName(details.coins.resulting)}」` : ""}` : step === 1 ? `第 ${Math.min(tosses + 1, 6)} / 6 掷` : "等待摇签"}</p>${coinsShown > 0 ? `<p>已见 ${coinsShown} 爻</p>` : ""}</article>
+        <article><h2>铜钱卦</h2><div class="coins${step === 1 && animating ? " live" : ""}" aria-hidden="true">${coinMarks}</div><ol class="hex">${hex}</ol><p>${step > 1 ? `本卦「${fullName(details.coins.primary)}」${details.coins.resulting ? ` → 之卦「${fullName(details.coins.resulting)}」` : ""}` : step === 1 ? `第 ${Math.min(tosses + 1, 6)} / 6 掷` : "等待摇签"}</p></article>
         <article><h2>塔罗</h2>${card}<p id="tarot-caption">${cardShown ? `${details.tarot.name} · ${details.tarot.reversed ? "逆位" : "正位"}` : "牌面朝下"}</p></article>
       </section>
       <div class="actions">
@@ -243,7 +255,7 @@ function startRitual(trimmed: string, dateValue: string) {
         const saved = saveHistory([item, ...loadHistory().filter((record) => record.id !== item.id)]);
         paint();
         const warning = saved ? "" : "浏览器未能保存签匣，这张签文仍可在本页阅读。";
-        window.setTimeout(() => renderReading(item, warning), reduced() ? 20 : 400);
+        window.setTimeout(() => renderReading(item, warning), reduced() ? 40 : 900);
         return;
       }
       paint();
@@ -262,14 +274,19 @@ function renderReading(item: StoredReading, warning = "") {
     <p class="status" role="status">${DEMO_LABEL} · ${DEMO_VERSION}</p>
     ${warning ? `<p class="hint" role="status">${escapeHtml(warning)}</p>` : ""}
     <article class="sheet" id="reading">
-      <p class="seal">${escapeHtml(view.verdict)}</p>
-      <p>${escapeHtml(item.question)}${item.date ? ` · ${escapeHtml(item.date)}` : ""}</p>
-      <h1>${escapeHtml(view.title)}</h1>
-      <p>${escapeHtml(view.summary)}</p>
+      <header class="sheet-head">
+        <p class="seal">${escapeHtml(view.verdict)}</p>
+        <div>
+          <p class="asked">${escapeHtml(item.question)}${item.date ? ` · ${escapeHtml(item.date)}` : ""}</p>
+          <h1>${escapeHtml(view.title)}</h1>
+        </div>
+      </header>
+      <p class="core">${escapeHtml(view.summary)}</p>
+      <section class="advice"><h2>可以先做</h2><p>${escapeHtml(view.advice)}</p></section>
       <blockquote>${view.poem.map((line) => `<span>${escapeHtml(line)}</span>`).join("")}</blockquote>
-      ${view.arts.map((art) => `<section><h2>${escapeHtml(art.headline)}</h2><p>${escapeHtml(art.text)}</p></section>`).join("")}
-      <h2>猫道士寄语</h2>
-      <p>${escapeHtml(view.advice)}</p>
+      <section class="basis"><h2>抽出的依据</h2>
+      ${view.arts.map((art) => `<article><h3><small>${escapeHtml(ART_NAMES[art.key] ?? "")}</small>${escapeHtml(art.headline)}</h3><p>${escapeHtml(art.text)}</p></article>`).join("")}
+      </section>
       <dl class="strip">
         <div><dt>猫签</dt><dd>第 ${details.lot.number} 签 · ${details.lot.level}</dd></div>
         <div><dt>铜钱卦</dt><dd>${fullName(details.coins.primary)}${details.coins.resulting ? ` → ${fullName(details.coins.resulting)}` : ""}</dd></div>

@@ -63,12 +63,19 @@ function Sheet({ view, question, date, streaming }: { view: PartialReading; ques
         </div>
       </header>
       {view.summary && <p className={styles.summary}>{view.summary}</p>}
+      {view.advice && (
+        <section className={styles.advice}>
+          <h2>可以先做</h2>
+          <p>{view.advice}</p>
+        </section>
+      )}
       {!!view.poem?.length && (
         <blockquote className={styles.poem}>
           {view.poem.map((line, index) => <span key={index}>{line}</span>)}
         </blockquote>
       )}
-      <section aria-label="五术悄悄话" className={styles.arts}>
+      <section aria-labelledby="basis-title" className={styles.arts}>
+        <h2 id="basis-title" className={styles.basisTitle}>抽出的依据</h2>
         {arts.map((art, index) =>
           art?.headline || art?.text ? (
             <article key={ART_KEYS[index]} className={styles.artCard}>
@@ -82,12 +89,6 @@ function Sheet({ view, question, date, streaming }: { view: PartialReading; ques
           ) : null,
         )}
       </section>
-      {view.advice && (
-        <section className={styles.advice}>
-          <h2>猫道士寄语</h2>
-          <p>{view.advice}</p>
-        </section>
-      )}
       {view.lucky && (view.lucky.color || view.lucky.direction || view.lucky.hour) && (
         <dl className={styles.lucky}>
           {view.lucky.color && <div><dt>幸运色</dt><dd>{view.lucky.color}</dd></div>}

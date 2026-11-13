@@ -71,7 +71,7 @@ export function RitualStage({ question, draw, targetDate, waiting, onDone, onSto
         if (next === 6) setStep(2);
       } else {
         setStep(3);
-        doneRef.current();
+        timer.current = setTimeout(() => doneRef.current(), prefersReducedMotion() ? 60 : 900);
       }
     }, duration);
   }
