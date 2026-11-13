@@ -20,11 +20,10 @@ export function AskForm(props: AskFormProps) {
   const { question, date, error, inputRef } = props;
   const pickerRef = useRef<HTMLInputElement>(null);
   return (
-    <section className={styles.stage} aria-labelledby="ask-title">
-      <div className={styles.hero}>
-        <OraclePortrait className={styles.heroArt} />
-        <h1 id="ask-title" tabIndex={-1}>喵玄子</h1>
-      </div>
+    <section className={styles.board} aria-labelledby="ask-title">
+      <OraclePortrait className={styles.figure} />
+      <div className={styles.askCol}>
+      <h1 id="ask-title" tabIndex={-1}>喵玄子</h1>
       <form className={styles.askForm} onSubmit={props.onSubmit} noValidate>
         <div className={styles.when}>
           <label htmlFor="date">哪一天</label>
@@ -48,7 +47,7 @@ export function AskForm(props: AskFormProps) {
               else picker.click();
             }}
           >
-            选
+            选择日期
           </button>
           <input
             ref={pickerRef}
@@ -82,6 +81,7 @@ export function AskForm(props: AskFormProps) {
           <button type="submit" className={styles.cast}>起卦</button>
         </div>
       </form>
+      </div>
     </section>
   );
 }

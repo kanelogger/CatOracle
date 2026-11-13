@@ -77,18 +77,17 @@ function shell(main: string) {
 
 function renderAsk() {
   shell(`
-    <section class="stage">
-      <div class="hero">
-        <figure class="hero-art">
-          <img src="${portraitUrl}" width="864" height="1152" alt="蓝袍猫道士完整坐姿，手持签筒，身旁有铜钱与竹签。原创示例插画。模型生成，不是手绘。">
-        </figure>
-        <h1 id="ask-title" tabindex="-1">喵玄子</h1>
-      </div>
+    <section class="board">
+      <figure class="figure">
+        <img src="${portraitUrl}" width="864" height="1152" alt="蓝袍猫道士完整坐姿，手持签筒，身旁有铜钱与竹签。原创示例插画。模型生成，不是手绘。">
+      </figure>
+      <div class="ask-col">
+      <h1 id="ask-title" tabindex="-1">喵玄子</h1>
       <form id="ask-form">
         <div class="when">
           <label for="date">哪一天</label>
           <input id="date" type="text" inputmode="numeric" autocomplete="off" size="8" placeholder="今天" value="${escapeHtml(date)}">
-          <button type="button" id="pick-date">选</button>
+          <button type="button" id="pick-date">选择日期</button>
           <input id="date-native" class="date-native" type="date" tabindex="-1" aria-hidden="true" value="${/^\d{4}-\d{2}-\d{2}$/.test(date) ? date : ""}">
         </div>
         <label class="q-label" for="question">问什么</label>
@@ -99,6 +98,7 @@ function renderAsk() {
           <button type="submit" class="cast">起卦</button>
         </div>
       </form>
+      </div>
     </section>`);
   const form = root!.querySelector<HTMLFormElement>("#ask-form")!;
   const questionInput = root!.querySelector<HTMLTextAreaElement>("#question")!;

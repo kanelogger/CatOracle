@@ -48,18 +48,19 @@ const html = `<!DOCTYPE html>
     .top strong { font-size: 1rem; font-weight: 600; }
     nav { display: flex; gap: 18px; margin-left: auto; }
     nav button { min-height: 44px; border: 0; border-bottom: 1px solid transparent; background: none; color: var(--muted); padding: 8px 2px; }
-    main { width: min(1080px, 100%); margin: 0 auto; padding: 28px 40px 64px; }
-    .hero { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: end; }
-    .hero-art { margin: 0; }
-    .hero-art img { display: block; width: 220px; height: auto; outline: 1px solid var(--line); outline-offset: 8px; }
-    .hero h1 { font-family: var(--display); font-weight: 400; font-size: clamp(72px, 9vw, 120px); line-height: .92; }
-    .when { position: relative; display: flex; align-items: baseline; gap: 8px; margin-top: 28px; }
-    .when label, .q-label { font-size: 12px; letter-spacing: .08em; color: var(--muted); }
-    .q-label { display: block; margin-top: 16px; }
-    .when input[type="text"] { width: 6.5rem; min-width: 0; border: 0; border-bottom: 1px solid var(--ink); background: transparent; padding: 0 0 2px; font-size: 15px; }
-    #pick-date { border: 0; background: none; min-height: 44px; padding: 0 2px; text-decoration: underline; text-underline-offset: 3px; }
+    main { width: min(960px, 100%); margin: 0 auto; padding: 28px 40px 64px; }
+    .board { display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: 48px; align-items: start; width: min(880px, 100%); }
+    .figure { margin: 0; grid-row: 1 / span 2; }
+    .figure img { display: block; width: 240px; height: auto; outline: 1px solid var(--line); outline-offset: 8px; }
+    .ask-col { display: contents; }
+    .ask-col h1 { font-family: var(--display); font-weight: 400; font-size: 56px; line-height: 1; margin: 4px 0 22px; }
+    .when { position: relative; display: flex; align-items: center; gap: 12px; }
+    .when label, .q-label { font-size: 16px; color: var(--ink); }
+    .q-label { display: block; margin-top: 18px; }
+    .when input[type="text"] { width: 8.5rem; min-width: 0; min-height: 44px; border: 0; border-bottom: 1px solid var(--ink); background: transparent; padding: 0 0 2px; font-size: 16px; }
+    #pick-date { border: 1px solid var(--ink); background: transparent; min-height: 44px; padding: 0 12px; font-size: 16px; }
     .date-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-    textarea { width: 100%; min-height: 0; max-width: 100%; margin-top: 8px; resize: vertical; border: 0; border-bottom: 1px solid var(--ink); background: transparent; padding: 8px 0 10px; font-family: var(--ui); font-weight: 400; font-size: clamp(22px, 3vw, 32px); line-height: 1.5; overflow-wrap: anywhere; }
+    textarea { width: 100%; min-height: 0; max-width: 100%; margin-top: 6px; resize: vertical; border: 0; border-bottom: 1px solid var(--ink); background: transparent; padding: 8px 0 10px; font-family: var(--ui); font-weight: 400; font-size: 22px; line-height: 1.5; overflow-wrap: anywhere; }
     textarea::placeholder { color: var(--muted); }
     #ask-error { color: var(--error); margin: 8px 0 0; }
     .index { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 12px; }
@@ -115,14 +116,14 @@ const html = `<!DOCTYPE html>
     .asked, .core { overflow-wrap: anywhere; max-width: 100%; }
     .sheet { display: grid; gap: 12px; }
     .sheet-head { display: flex; gap: 16px; align-items: center; }
-    .sheet-head h1, .advice p, blockquote { font-family: var(--display); font-weight: 400; }
-    .sheet-head h1 { font-size: clamp(1.6rem, 3vw, 2.1rem); }
-    .asked, .status { color: var(--muted); font-size: 13px; }
+    .sheet-head h1 { font-family: var(--display); font-weight: 400; font-size: 1.65rem; line-height: 1.3; }
+    .advice p { font-family: var(--ui); font-weight: 400; font-size: 16px; line-height: 1.6; }
+    blockquote { font-family: var(--display); font-weight: 400; }
+    .asked, .status { color: var(--muted); font-size: 13px; line-height: 1.5; }
     .seal { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: #8d3b2c; color: #f7f3ea; flex: none; }
-    .core { font-size: 1.05rem; line-height: 1.7; max-width: 36em; }
-    .advice h2, .basis > h2 { font-size: 12px; letter-spacing: .08em; color: #6f2e22; font-weight: 500; }
-    .advice p { font-size: 1.25rem; line-height: 1.45; }
-    blockquote { margin: 8px 0; padding: 12px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); display: grid; gap: 2px; font-size: 1.2rem; }
+    .core { font-size: 13px; line-height: 1.55; max-width: 36em; color: var(--muted); }
+    .advice h2, .basis > h2 { font-size: 13px; letter-spacing: .06em; color: #6f2e22; font-weight: 500; }
+    blockquote { margin: 16px 0 10px; padding: 12px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); display: grid; gap: 4px; font-size: 1.45rem; line-height: 1.75; }
     .basis article { padding: 12px 0; border-top: 1px solid var(--line); }
     .basis h3 { font-size: 1rem; display: grid; gap: 2px; }
     .basis h3 small { font-size: 12px; letter-spacing: .08em; color: #6f2e22; font-weight: 500; }
@@ -135,7 +136,8 @@ const html = `<!DOCTYPE html>
     @keyframes rattle { 50% { transform: rotate(8deg); } }
     @keyframes flip { to { transform: rotateY(360deg); } }
     @keyframes wobble { 50% { transform: translateY(-8px) rotate(-3deg); } }
-    @media (max-width: 860px) { main { padding-inline: 16px; } .hero { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; } .hero-art img { width: 96px; outline-offset: 4px; } .hero h1 { font-size: 40px; } textarea { font-size: 22px; } .index .cast { margin-left: 0; width: 100%; } .altar { grid-template-columns: 1fr; } }
+    @media (max-width: 860px) { main { padding-inline: 16px; } .board { grid-template-columns: 72px minmax(0, 1fr); column-gap: 14px; width: 100%; } .figure { grid-row: 1; } .figure img { width: 72px; outline-offset: 4px; } .ask-col h1 { font-size: 32px; margin-bottom: 12px; } #ask-form { grid-column: 1 / -1; } textarea { font-size: 20px; } .index .cast { margin-left: 0; width: 100%; } .altar { grid-template-columns: 1fr; } }
+    @media (max-width: 420px) { .when { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; align-items: center; } .when label { white-space: nowrap; } .when input[type="text"] { width: 100%; } #pick-date { grid-column: 1 / -1; width: 100%; white-space: nowrap; } }
     @media (max-width: 380px) { main, .top, footer { padding-inline: 16px; } nav { gap: 12px; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
   </style>
