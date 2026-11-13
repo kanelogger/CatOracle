@@ -77,32 +77,27 @@ function shell(main: string) {
 
 function renderAsk() {
   shell(`
-    <section class="slip">
-      <div class="mast">
-        <figure class="mark">
+    <section class="stage">
+      <div class="hero">
+        <figure class="hero-art">
           <img src="${portraitUrl}" width="864" height="1152" alt="蓝袍猫道士完整坐姿，手持签筒，身旁有铜钱与竹签。原创示例插画。模型生成，不是手绘。">
         </figure>
-        <div>
-          <p class="meta">${DEMO_LABEL}</p>
-          <h1>问一句</h1>
-        </div>
+        <h1 id="ask-title" tabindex="-1">喵玄子</h1>
       </div>
       <form id="ask-form">
-        <div class="ask-head">
-          <label for="question">问什么</label>
-          <div class="when">
-            <label for="date">哪一天</label>
-            <input id="date" type="text" inputmode="numeric" autocomplete="off" size="8" placeholder="今天" value="${escapeHtml(date)}">
-            <button type="button" id="pick-date">选</button>
-            <input id="date-native" class="date-native" type="date" tabindex="-1" aria-hidden="true" value="${/^\d{4}-\d{2}-\d{2}$/.test(date) ? date : ""}">
-          </div>
+        <div class="when">
+          <label for="date">哪一天</label>
+          <input id="date" type="text" inputmode="numeric" autocomplete="off" size="8" placeholder="今天" value="${escapeHtml(date)}">
+          <button type="button" id="pick-date">选</button>
+          <input id="date-native" class="date-native" type="date" tabindex="-1" aria-hidden="true" value="${/^\d{4}-\d{2}-\d{2}$/.test(date) ? date : ""}">
         </div>
+        <label class="q-label" for="question">问什么</label>
         <textarea id="question" rows="1" maxlength="1200" placeholder="例如：我明天的面试" ${error ? 'aria-invalid="true" aria-describedby="ask-error"' : ""}>${escapeHtml(question)}</textarea>
         ${error ? `<p id="ask-error" role="alert">${escapeHtml(error)}</p>` : ""}
         <div class="index" aria-label="示例问题">
           ${EXAMPLES.map((example, index) => `<button type="button" data-example="${escapeHtml(example)}"><span>0${index + 1}</span>${escapeHtml(example)}</button>`).join("")}
+          <button type="submit" class="cast">起卦</button>
         </div>
-        <button type="submit" class="cast">起卦</button>
       </form>
     </section>`);
   const form = root!.querySelector<HTMLFormElement>("#ask-form")!;
@@ -209,6 +204,7 @@ function startRitual(trimmed: string, dateValue: string) {
       </div>
       <p class="hint">签、卦、牌在按下起卦时已在本机生成。${DEMO_VERSION}，不请求模型。</p>
       </section>`);
+    document.getElementById("act")?.focus();
     root!.querySelector("#act")?.addEventListener("click", act);
     root!.querySelector("#auto")?.addEventListener("click", () => {
       auto = true;
@@ -271,31 +267,32 @@ function renderReading(item: StoredReading, warning = "") {
   const view = item.result;
   shell(`
     <div class="reading">
-    <p class="status" role="status">${DEMO_LABEL} · ${DEMO_VERSION}</p>
     ${warning ? `<p class="hint" role="status">${escapeHtml(warning)}</p>` : ""}
     <article class="sheet" id="reading">
       <header class="sheet-head">
         <p class="seal">${escapeHtml(view.verdict)}</p>
         <div>
           <p class="asked">${escapeHtml(item.question)}${item.date ? ` · ${escapeHtml(item.date)}` : ""}</p>
-          <h1>${escapeHtml(view.title)}</h1>
+          <h1 id="reading-title" tabindex="-1">${escapeHtml(view.title)}</h1>
         </div>
       </header>
-      <p class="core">${escapeHtml(view.summary)}</p>
-      <section class="advice"><h2>可以先做</h2><p>${escapeHtml(view.advice)}</p></section>
       <blockquote>${view.poem.map((line) => `<span>${escapeHtml(line)}</span>`).join("")}</blockquote>
-      <section class="basis"><h2>抽出的依据</h2>
-      ${view.arts.map((art) => `<article><h3><small>${escapeHtml(ART_NAMES[art.key] ?? "")}</small>${escapeHtml(art.headline)}</h3><p>${escapeHtml(art.text)}</p></article>`).join("")}
-      </section>
-      <dl class="strip">
-        <div><dt>猫签</dt><dd>第 ${details.lot.number} 签 · ${details.lot.level}</dd></div>
-        <div><dt>铜钱卦</dt><dd>${fullName(details.coins.primary)}${details.coins.resulting ? ` → ${fullName(details.coins.resulting)}` : ""}</dd></div>
-        <div><dt>梅花</dt><dd>${fullName(details.meihua.hexagram)}</dd></div>
-        <div><dt>塔罗</dt><dd>${details.tarot.name}${details.tarot.reversed ? "（逆）" : "（正）"}</dd></div>
-        <div><dt>太阳</dt><dd>${details.sunSign.symbol} ${details.sunSign.name}</dd></div>
-      </dl>
+      <section class="advice"><h2>这一签说</h2><p>${escapeHtml(view.advice)}</p></section>
+      <p class="core">${escapeHtml(view.summary)}</p>
+      <details class="basis">
+        <summary>抽出的依据</summary>
+        ${view.arts.map((art) => `<article><h3><small>${escapeHtml(ART_NAMES[art.key] ?? "")}</small>${escapeHtml(art.headline)}</h3><p>${escapeHtml(art.text)}</p></article>`).join("")}
+        <dl class="strip">
+          <div><dt>猫签</dt><dd>第 ${details.lot.number} 签 · ${details.lot.level}</dd></div>
+          <div><dt>铜钱卦</dt><dd>${fullName(details.coins.primary)}${details.coins.resulting ? ` → ${fullName(details.coins.resulting)}` : ""}</dd></div>
+          <div><dt>梅花</dt><dd>${fullName(details.meihua.hexagram)}</dd></div>
+          <div><dt>塔罗</dt><dd>${details.tarot.name}${details.tarot.reversed ? "（逆）" : "（正）"}</dd></div>
+          <div><dt>太阳</dt><dd>${details.sunSign.symbol} ${details.sunSign.name}</dd></div>
+        </dl>
+      </details>
     </article>
     </div>`);
+  document.getElementById("reading-title")?.focus();
 }
 
 function renderHistory() {
@@ -308,6 +305,8 @@ function renderHistory() {
         <strong>${escapeHtml(item.question)}</strong>
         <span>${escapeHtml(item.result?.verdict ?? "签")} · ${DEMO_LABEL} · ${DEMO_VERSION}</span>
       </button></li>`).join("")}</ol>` : `<div class="empty"><h2>签匣还空着</h2><p>问过一卦之后，签文会留在这里。</p></div>`}`);
+  const saved = root!.querySelector<HTMLButtonElement>("[data-open]");
+  saved?.focus();
   root!.querySelectorAll<HTMLButtonElement>("[data-open]").forEach((button) => {
     button.addEventListener("click", () => {
       const item = loadHistory()[Number(button.dataset.open)];

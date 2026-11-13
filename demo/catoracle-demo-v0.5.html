@@ -20,26 +20,25 @@
     .top strong { font-size: 1rem; font-weight: 600; }
     nav { display: flex; gap: 18px; margin-left: auto; }
     nav button { min-height: 44px; border: 0; border-bottom: 1px solid transparent; background: none; color: var(--muted); padding: 8px 2px; }
-    main { width: min(40rem, 100%); margin: 0 auto; padding: 28px 20px 64px; }
-    .slip { width: 100%; }
-    .mast { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: end; margin-bottom: 22px; }
-    .mark { margin: 0; }
-    .mark img { display: block; width: 72px; height: auto; outline: 1px solid var(--line); outline-offset: 4px; }
-    .meta { font-size: 12px; letter-spacing: .04em; color: var(--muted); margin-bottom: 2px; }
-    .mast h1 { font-size: 1.35rem; }
-    .ask-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-    .ask-head > label, .when label { font-size: 12px; letter-spacing: .06em; color: var(--muted); }
-    .when { position: relative; display: flex; align-items: baseline; gap: 8px; }
+    main { width: min(1080px, 100%); margin: 0 auto; padding: 28px 40px 64px; }
+    .hero { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: end; }
+    .hero-art { margin: 0; }
+    .hero-art img { display: block; width: 220px; height: auto; outline: 1px solid var(--line); outline-offset: 8px; }
+    .hero h1 { font-family: var(--display); font-weight: 400; font-size: clamp(72px, 9vw, 120px); line-height: .92; }
+    .when { position: relative; display: flex; align-items: baseline; gap: 8px; margin-top: 28px; }
+    .when label, .q-label { font-size: 12px; letter-spacing: .08em; color: var(--muted); }
+    .q-label { display: block; margin-top: 16px; }
     .when input[type="text"] { width: 6.5rem; min-width: 0; border: 0; border-bottom: 1px solid var(--ink); background: transparent; padding: 0 0 2px; font-size: 15px; }
     #pick-date { border: 0; background: none; min-height: 44px; padding: 0 2px; text-decoration: underline; text-underline-offset: 3px; }
     .date-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-    textarea { width: 100%; min-height: 0; margin-top: 4px; resize: vertical; border: 0; border-bottom: 1px solid var(--ink); background: transparent; padding: 6px 0 8px; font-family: var(--display); font-size: clamp(1.45rem, 3vw, 1.85rem); line-height: 1.4; }
+    textarea { width: 100%; min-height: 0; margin-top: 8px; resize: vertical; border: 0; border-bottom: 1px solid var(--ink); background: transparent; padding: 8px 0 10px; font-family: var(--display); font-size: clamp(28px, 3vw, 40px); line-height: 1.25; }
     textarea::placeholder { color: var(--muted); }
     #ask-error { color: var(--error); margin: 8px 0 0; }
-    .index { display: grid; margin-top: 4px; }
-    .index button { width: 100%; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 8px; align-items: center; min-height: 46px; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; font-size: 16px; }
-    .index button span { font-size: 12px; color: var(--muted); }
-    .cast, .primary { width: 100%; min-height: 52px; border: 0; background: var(--ink); color: #f7f3ea; font-size: 16px; font-weight: 600; letter-spacing: .12em; }
+    .index { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 12px; }
+    .index button { min-height: 44px; padding: 0; border: 0; background: none; text-align: left; font-size: 15px; }
+    .index button span { margin-right: 6px; font-size: 12px; color: var(--muted); }
+    .index .cast { margin-left: auto; min-height: 48px; min-width: 7.5rem; padding: 0 22px; border: 0; background: var(--ink); color: #f7f3ea; font-size: 16px; font-weight: 600; letter-spacing: .12em; text-align: center; }
+    .primary { min-height: 48px; min-width: 7.5rem; padding: 0 18px; border: 0; background: var(--ink); color: #f7f3ea; font-weight: 600; letter-spacing: .08em; }
     .ritual { text-align: center; }
     .ritual h1 { font-family: var(--display); font-weight: 400; font-size: clamp(1.45rem, 3vw, 1.9rem); }
     .kicker, .hint { color: var(--muted); font-size: 13px; }
@@ -78,6 +77,8 @@
     .actions .primary { width: auto; min-width: 8rem; padding: 0 18px; }
     .actions button:not(.primary) { min-height: 44px; border: 0; border-bottom: 1px solid var(--ink); background: transparent; color: var(--ink); padding: 0 0 2px; }
     .reading { max-width: 40rem; }
+    details.basis { margin-top: 22px; border-top: 1px solid var(--line); }
+    details.basis summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
     .sheet { display: grid; gap: 12px; }
     .sheet-head { display: flex; gap: 16px; align-items: center; }
     .sheet-head h1, .advice p, blockquote { font-family: var(--display); font-weight: 400; }
@@ -100,7 +101,7 @@
     @keyframes rattle { 50% { transform: rotate(8deg); } }
     @keyframes flip { to { transform: rotateY(360deg); } }
     @keyframes wobble { 50% { transform: translateY(-8px) rotate(-3deg); } }
-    @media (max-width: 860px) { .mast { grid-template-columns: 56px minmax(0, 1fr); } .mark img { width: 56px; } .altar { grid-template-columns: 1fr; } }
+    @media (max-width: 860px) { main { padding-inline: 16px; } .hero { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; } .hero-art img { width: 96px; outline-offset: 4px; } .hero h1 { font-size: 40px; } textarea { font-size: 22px; } .index .cast { margin-left: 0; width: 100%; } .altar { grid-template-columns: 1fr; } }
     @media (max-width: 380px) { main, .top, footer { padding-inline: 16px; } nav { gap: 12px; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
   </style>
@@ -824,12 +825,12 @@
     const reading = {
       verdict: verdictFor(details),
       title: clip(`${details.lot.level}\u7B7E\xB7${details.tarot.catName}`, 20),
-      summary: `\u6240\u95EE\u300C${subject}\u300D\u3002\u7B2C ${details.lot.number} \u7B7E\u4E3A${details.lot.level}\u7B7E\uFF1B\u94DC\u94B1\u672C\u5366\u300C${primary}\u300D${resulting ? `\uFF0C\u4E4B\u5366\u300C${resulting}\u300D` : "\uFF0C\u65E0\u53D8\u723B"}\uFF1B\u5854\u7F57${details.tarot.name}${facing}\u3002`,
+      summary: `\u8BB0\u4E0B\u300C${subject}\u300D\uFF0C\u4E0D\u66FF\u8FD9\u53E5\u8BDD\u4F5C\u5224\u65AD\u3002\u7B2C ${details.lot.number} \u7B7E\u4E3A${details.lot.level}\u7B7E\uFF1B\u94DC\u94B1\u672C\u5366\u300C${primary}\u300D${resulting ? `\uFF0C\u4E4B\u5366\u300C${resulting}\u300D` : "\uFF0C\u65E0\u53D8\u723B"}\uFF1B\u5854\u7F57${details.tarot.name}${facing}\u3002`,
       arts: [
         art(
           "ziwei",
           `\u7B2C${details.lot.number}\u7B7E${details.lot.level}`,
-          `${DEMO_LABEL}\u3002${DEMO_VERSION}\u3002\u4E0D\u6392\u7D2B\u5FAE\u547D\u76D8\u3002\u8FD9\u4E00\u652F\u662F\u7B2C ${details.lot.number} \u7B7E\uFF0C${details.lot.level}\u7B7E\u3002\u7B7E\u8BD7\u8D77\u53E5\u300C${details.lot.poem[0]}\u300D\u3002`
+          `\u4E0D\u6392\u7D2B\u5FAE\u547D\u76D8\u3002\u8FD9\u4E00\u652F\u662F\u7B2C ${details.lot.number} \u7B7E\uFF0C${details.lot.level}\u7B7E\u3002\u7B7E\u8BD7\u8D77\u53E5\u300C${details.lot.poem[0]}\u300D\u3002`
         ),
         art(
           "qimen",
@@ -853,7 +854,7 @@
         )
       ],
       poem: [...details.lot.poem],
-      advice: `\u5148\u505A\u4E00\u4EF6\u548C\u300C${subject}\u300D\u6709\u5173\u7684\u5C0F\u4E8B\u3002`,
+      advice: `\u724C\u9762\u81EA\u5DF1\u5199\u7740\uFF1A${meaning}\u3002`,
       lucky: { color: luck.color, direction: luck.direction, hour: `${branch}\u65F6` }
     };
     const valid = validateReading(reading);
@@ -919,32 +920,27 @@
   }
   function renderAsk() {
     shell(`
-    <section class="slip">
-      <div class="mast">
-        <figure class="mark">
+    <section class="stage">
+      <div class="hero">
+        <figure class="hero-art">
           <img src="${cat_daoist_oracle_default}" width="864" height="1152" alt="\u84DD\u888D\u732B\u9053\u58EB\u5B8C\u6574\u5750\u59FF\uFF0C\u624B\u6301\u7B7E\u7B52\uFF0C\u8EAB\u65C1\u6709\u94DC\u94B1\u4E0E\u7AF9\u7B7E\u3002\u539F\u521B\u793A\u4F8B\u63D2\u753B\u3002\u6A21\u578B\u751F\u6210\uFF0C\u4E0D\u662F\u624B\u7ED8\u3002">
         <\/figure>
-        <div>
-          <p class="meta">${DEMO_LABEL}<\/p>
-          <h1>\u95EE\u4E00\u53E5<\/h1>
-        <\/div>
+        <h1 id="ask-title" tabindex="-1">\u55B5\u7384\u5B50<\/h1>
       <\/div>
       <form id="ask-form">
-        <div class="ask-head">
-          <label for="question">\u95EE\u4EC0\u4E48<\/label>
-          <div class="when">
-            <label for="date">\u54EA\u4E00\u5929<\/label>
-            <input id="date" type="text" inputmode="numeric" autocomplete="off" size="8" placeholder="\u4ECA\u5929" value="${escapeHtml(date)}">
-            <button type="button" id="pick-date">\u9009<\/button>
-            <input id="date-native" class="date-native" type="date" tabindex="-1" aria-hidden="true" value="${/^\d{4}-\d{2}-\d{2}$/.test(date) ? date : ""}">
-          <\/div>
+        <div class="when">
+          <label for="date">\u54EA\u4E00\u5929<\/label>
+          <input id="date" type="text" inputmode="numeric" autocomplete="off" size="8" placeholder="\u4ECA\u5929" value="${escapeHtml(date)}">
+          <button type="button" id="pick-date">\u9009<\/button>
+          <input id="date-native" class="date-native" type="date" tabindex="-1" aria-hidden="true" value="${/^\d{4}-\d{2}-\d{2}$/.test(date) ? date : ""}">
         <\/div>
+        <label class="q-label" for="question">\u95EE\u4EC0\u4E48<\/label>
         <textarea id="question" rows="1" maxlength="1200" placeholder="\u4F8B\u5982\uFF1A\u6211\u660E\u5929\u7684\u9762\u8BD5" ${error ? 'aria-invalid="true" aria-describedby="ask-error"' : ""}>${escapeHtml(question)}<\/textarea>
         ${error ? `<p id="ask-error" role="alert">${escapeHtml(error)}<\/p>` : ""}
         <div class="index" aria-label="\u793A\u4F8B\u95EE\u9898">
           ${EXAMPLES.map((example, index) => `<button type="button" data-example="${escapeHtml(example)}"><span>0${index + 1}<\/span>${escapeHtml(example)}<\/button>`).join("")}
+          <button type="submit" class="cast">\u8D77\u5366<\/button>
         <\/div>
-        <button type="submit" class="cast">\u8D77\u5366<\/button>
       <\/form>
     <\/section>`);
     const form = root.querySelector("#ask-form");
@@ -1046,6 +1042,7 @@
       <\/div>
       <p class="hint">\u7B7E\u3001\u5366\u3001\u724C\u5728\u6309\u4E0B\u8D77\u5366\u65F6\u5DF2\u5728\u672C\u673A\u751F\u6210\u3002${DEMO_VERSION}\uFF0C\u4E0D\u8BF7\u6C42\u6A21\u578B\u3002<\/p>
       <\/section>`);
+      document.getElementById("act")?.focus();
       root.querySelector("#act")?.addEventListener("click", act);
       root.querySelector("#auto")?.addEventListener("click", () => {
         auto = true;
@@ -1106,31 +1103,32 @@
     const view = item.result;
     shell(`
     <div class="reading">
-    <p class="status" role="status">${DEMO_LABEL} \xB7 ${DEMO_VERSION}<\/p>
     ${warning ? `<p class="hint" role="status">${escapeHtml(warning)}<\/p>` : ""}
     <article class="sheet" id="reading">
       <header class="sheet-head">
         <p class="seal">${escapeHtml(view.verdict)}<\/p>
         <div>
           <p class="asked">${escapeHtml(item.question)}${item.date ? ` \xB7 ${escapeHtml(item.date)}` : ""}<\/p>
-          <h1>${escapeHtml(view.title)}<\/h1>
+          <h1 id="reading-title" tabindex="-1">${escapeHtml(view.title)}<\/h1>
         <\/div>
       <\/header>
-      <p class="core">${escapeHtml(view.summary)}<\/p>
-      <section class="advice"><h2>\u53EF\u4EE5\u5148\u505A<\/h2><p>${escapeHtml(view.advice)}<\/p><\/section>
       <blockquote>${view.poem.map((line) => `<span>${escapeHtml(line)}<\/span>`).join("")}<\/blockquote>
-      <section class="basis"><h2>\u62BD\u51FA\u7684\u4F9D\u636E<\/h2>
-      ${view.arts.map((art2) => `<article><h3><small>${escapeHtml(ART_NAMES[art2.key] ?? "")}<\/small>${escapeHtml(art2.headline)}<\/h3><p>${escapeHtml(art2.text)}<\/p><\/article>`).join("")}
-      <\/section>
-      <dl class="strip">
-        <div><dt>\u732B\u7B7E<\/dt><dd>\u7B2C ${details.lot.number} \u7B7E \xB7 ${details.lot.level}<\/dd><\/div>
-        <div><dt>\u94DC\u94B1\u5366<\/dt><dd>${fullName(details.coins.primary)}${details.coins.resulting ? ` \u2192 ${fullName(details.coins.resulting)}` : ""}<\/dd><\/div>
-        <div><dt>\u6885\u82B1<\/dt><dd>${fullName(details.meihua.hexagram)}<\/dd><\/div>
-        <div><dt>\u5854\u7F57<\/dt><dd>${details.tarot.name}${details.tarot.reversed ? "\uFF08\u9006\uFF09" : "\uFF08\u6B63\uFF09"}<\/dd><\/div>
-        <div><dt>\u592A\u9633<\/dt><dd>${details.sunSign.symbol} ${details.sunSign.name}<\/dd><\/div>
-      <\/dl>
+      <section class="advice"><h2>\u8FD9\u4E00\u7B7E\u8BF4<\/h2><p>${escapeHtml(view.advice)}<\/p><\/section>
+      <p class="core">${escapeHtml(view.summary)}<\/p>
+      <details class="basis">
+        <summary>\u62BD\u51FA\u7684\u4F9D\u636E<\/summary>
+        ${view.arts.map((art2) => `<article><h3><small>${escapeHtml(ART_NAMES[art2.key] ?? "")}<\/small>${escapeHtml(art2.headline)}<\/h3><p>${escapeHtml(art2.text)}<\/p><\/article>`).join("")}
+        <dl class="strip">
+          <div><dt>\u732B\u7B7E<\/dt><dd>\u7B2C ${details.lot.number} \u7B7E \xB7 ${details.lot.level}<\/dd><\/div>
+          <div><dt>\u94DC\u94B1\u5366<\/dt><dd>${fullName(details.coins.primary)}${details.coins.resulting ? ` \u2192 ${fullName(details.coins.resulting)}` : ""}<\/dd><\/div>
+          <div><dt>\u6885\u82B1<\/dt><dd>${fullName(details.meihua.hexagram)}<\/dd><\/div>
+          <div><dt>\u5854\u7F57<\/dt><dd>${details.tarot.name}${details.tarot.reversed ? "\uFF08\u9006\uFF09" : "\uFF08\u6B63\uFF09"}<\/dd><\/div>
+          <div><dt>\u592A\u9633<\/dt><dd>${details.sunSign.symbol} ${details.sunSign.name}<\/dd><\/div>
+        <\/dl>
+      <\/details>
     <\/article>
     <\/div>`);
+    document.getElementById("reading-title")?.focus();
   }
   function renderHistory() {
     const items = loadHistory();
@@ -1142,6 +1140,8 @@
         <strong>${escapeHtml(item.question)}<\/strong>
         <span>${escapeHtml(item.result?.verdict ?? "\u7B7E")} \xB7 ${DEMO_LABEL} \xB7 ${DEMO_VERSION}<\/span>
       <\/button><\/li>`).join("")}<\/ol>` : `<div class="empty"><h2>\u7B7E\u5323\u8FD8\u7A7A\u7740<\/h2><p>\u95EE\u8FC7\u4E00\u5366\u4E4B\u540E\uFF0C\u7B7E\u6587\u4F1A\u7559\u5728\u8FD9\u91CC\u3002<\/p><\/div>`}`);
+    const saved = root.querySelector("[data-open]");
+    saved?.focus();
     root.querySelectorAll("[data-open]").forEach((button) => {
       button.addEventListener("click", () => {
         const item = loadHistory()[Number(button.dataset.open)];

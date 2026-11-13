@@ -55,14 +55,14 @@ export function demoReadingFromDraw(question: string, draw: DrawResult, targetDa
   const reading: OracleReading = {
     verdict: verdictFor(details),
     title: clip(`${details.lot.level}签·${details.tarot.catName}`, 20),
-    summary: `所问「${subject}」。第 ${details.lot.number} 签为${details.lot.level}签；铜钱本卦「${primary}」${
+    summary: `记下「${subject}」，不替这句话作判断。第 ${details.lot.number} 签为${details.lot.level}签；铜钱本卦「${primary}」${
       resulting ? `，之卦「${resulting}」` : "，无变爻"
     }；塔罗${details.tarot.name}${facing}。`,
     arts: [
       art(
         "ziwei",
         `第${details.lot.number}签${details.lot.level}`,
-        `${DEMO_LABEL}。${DEMO_VERSION}。不排紫微命盘。这一支是第 ${details.lot.number} 签，${details.lot.level}签。签诗起句「${details.lot.poem[0]}」。`,
+        `不排紫微命盘。这一支是第 ${details.lot.number} 签，${details.lot.level}签。签诗起句「${details.lot.poem[0]}」。`,
       ),
       art(
         "qimen",
@@ -88,7 +88,7 @@ export function demoReadingFromDraw(question: string, draw: DrawResult, targetDa
       ),
     ],
     poem: [...details.lot.poem],
-    advice: `先做一件和「${subject}」有关的小事。`,
+    advice: `牌面自己写着：${meaning}。`,
     lucky: { color: luck.color, direction: luck.direction, hour: `${branch}时` },
   };
   const valid = validateReading(reading);

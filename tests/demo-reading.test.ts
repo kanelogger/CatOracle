@@ -25,8 +25,11 @@ describe("demo v0.1 local reading", () => {
     expect(joined).toContain(fullName(details.meihua.hexagram));
     expect(joined).toContain(details.tarot.name);
     expect(joined).toContain("天蝎座");
-    expect(joined).toContain(DEMO_LABEL);
-    expect(joined).toContain(DEMO_VERSION);
+    expect(joined).not.toContain(DEMO_LABEL);
+    expect(joined).not.toContain(DEMO_VERSION);
+    const meaning = details.tarot.reversed ? details.tarot.reversedMeaning : details.tarot.uprightMeaning;
+    expect(reading.advice).toBe(`牌面自己写着：${meaning}。`);
+    expect(reading.advice).not.toContain("面试");
     expect(reading.arts.map((art) => art.key)).toEqual(["ziwei", "qimen", "meihua", "astro", "tarot"]);
   });
 

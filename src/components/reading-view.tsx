@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useMemo, useRef, useState } from "react";
+import { forwardRef, useMemo, useRef, useState, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import { ArrowLeft, Check, Copy, Download, ImageDown, LoaderCircle, RotateCcw, Square } from "lucide-react";
 import {
@@ -49,7 +49,7 @@ function DrawStrip({ details }: { details: DrawDetails }) {
   );
 }
 
-function Sheet({ view, question, date, streaming }: { view: PartialReading; question: string; date?: string; streaming: boolean }) {
+function Sheet({ view, question, date, streaming, facts }: { view: PartialReading; question: string; date?: string; streaming: boolean; facts?: ReactNode }) {
   const arts = ART_KEYS.map((key) => view.arts?.find((art) => art.key === key));
   return (
     <>
@@ -62,20 +62,21 @@ function Sheet({ view, question, date, streaming }: { view: PartialReading; ques
           <h1 id="reading-title" tabIndex={-1}>{view.title ?? "猫道士正在落笔…"}</h1>
         </div>
       </header>
-      {view.summary && <p className={styles.summary}>{view.summary}</p>}
-      {view.advice && (
-        <section className={styles.advice}>
-          <h2>可以先做</h2>
-          <p>{view.advice}</p>
-        </section>
-      )}
       {!!view.poem?.length && (
         <blockquote className={styles.poem}>
           {view.poem.map((line, index) => <span key={index}>{line}</span>)}
         </blockquote>
       )}
-      <section aria-labelledby="basis-title" className={styles.arts}>
-        <h2 id="basis-title" className={styles.basisTitle}>抽出的依据</h2>
+      {view.advice && (
+        <section className={styles.advice}>
+          <h2>这一签说</h2>
+          <p>{view.advice}</p>
+        </section>
+      )}
+      {view.summary && <p className={styles.summary}>{view.summary}</p>}
+      <details className={styles.basis}>
+        <summary>抽出的依据</summary>
+        <div className={styles.arts}>
         {arts.map((art, index) =>
           art?.headline || art?.text ? (
             <article key={ART_KEYS[index]} className={styles.artCard}>
@@ -88,14 +89,16 @@ function Sheet({ view, question, date, streaming }: { view: PartialReading; ques
             </article>
           ) : null,
         )}
-      </section>
-      {view.lucky && (view.lucky.color || view.lucky.direction || view.lucky.hour) && (
-        <dl className={styles.lucky}>
-          {view.lucky.color && <div><dt>幸运色</dt><dd>{view.lucky.color}</dd></div>}
-          {view.lucky.direction && <div><dt>吉方</dt><dd>{view.lucky.direction}</dd></div>}
-          {view.lucky.hour && <div><dt>吉时</dt><dd>{view.lucky.hour}</dd></div>}
-        </dl>
-      )}
+        </div>
+        {view.lucky && (view.lucky.color || view.lucky.direction || view.lucky.hour) && (
+          <dl className={styles.lucky}>
+            {view.lucky.color && <div><dt>幸运色</dt><dd>{view.lucky.color}</dd></div>}
+            {view.lucky.direction && <div><dt>吉方</dt><dd>{view.lucky.direction}</dd></div>}
+            {view.lucky.hour && <div><dt>吉时</dt><dd>{view.lucky.hour}</dd></div>}
+          </dl>
+        )}
+        {facts}
+      </details>
     </>
   );
 }
@@ -182,11 +185,13 @@ export function ReadingView(props: ReadingViewProps) {
       </div>
 
       <div className={styles.sheet}>
-        <p className={styles.status} role="status">
-          {busy && <LoaderCircle className="spin" size={14} aria-hidden="true" />}{status}
-        </p>
+        {!reading.isDemo && (
+          <p className={styles.status} role="status">
+            {busy && <LoaderCircle className="spin" size={14} aria-hidden="true" />}{status}
+          </p>
+        )}
         {view ? (
-          <Sheet view={view} question={reading.question} date={reading.date} streaming={busy} />
+          <Sheet view={view} question={reading.question} date={reading.date} streaming={busy} facts={details && <DrawStrip details={details} />} />
         ) : (
           <>
             <header className={styles.sheetHeader}>
@@ -203,7 +208,7 @@ export function ReadingView(props: ReadingViewProps) {
             )}
           </>
         )}
-        {details && <DrawStrip details={details} />}
+        {!view && details && <DrawStrip details={details} />}
         <p className={styles.disclaimer}>猫咪只负责脑洞，现实请交给事实。本签仅供娱乐。</p>
       </div>
 

@@ -20,52 +20,47 @@ export function AskForm(props: AskFormProps) {
   const { question, date, error, inputRef } = props;
   const pickerRef = useRef<HTMLInputElement>(null);
   return (
-    <section className={styles.slip} aria-labelledby="ask-title">
-      <div className={styles.mast}>
-        <OraclePortrait className={styles.mark} />
-        <div>
-          <p className={styles.meta}>示例签 · 未调用模型</p>
-          <h1 id="ask-title" tabIndex={-1}>问一句</h1>
-        </div>
+    <section className={styles.stage} aria-labelledby="ask-title">
+      <div className={styles.hero}>
+        <OraclePortrait className={styles.heroArt} />
+        <h1 id="ask-title" tabIndex={-1}>喵玄子</h1>
       </div>
       <form className={styles.askForm} onSubmit={props.onSubmit} noValidate>
-        <div className={styles.askHead}>
-          <label htmlFor="question">问什么</label>
-          <div className={styles.when}>
-            <label htmlFor="date">哪一天</label>
-            <input
-              id="date"
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              size={8}
-              placeholder="今天"
-              value={date}
-              onChange={(event) => props.onDateChange(event.target.value)}
-            />
-            <button
-              type="button"
-              className={styles.datePick}
-              onClick={() => {
-                const picker = pickerRef.current;
-                if (!picker) return;
-                if (typeof picker.showPicker === "function") picker.showPicker();
-                else picker.click();
-              }}
-            >
-              选
-            </button>
-            <input
-              ref={pickerRef}
-              className={styles.dateNative}
-              type="date"
-              tabIndex={-1}
-              aria-hidden="true"
-              value={/^\d{4}-\d{2}-\d{2}$/.test(date) ? date : ""}
-              onChange={(event) => props.onDateChange(event.target.value)}
-            />
-          </div>
+        <div className={styles.when}>
+          <label htmlFor="date">哪一天</label>
+          <input
+            id="date"
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            size={8}
+            placeholder="今天"
+            value={date}
+            onChange={(event) => props.onDateChange(event.target.value)}
+          />
+          <button
+            type="button"
+            className={styles.datePick}
+            onClick={() => {
+              const picker = pickerRef.current;
+              if (!picker) return;
+              if (typeof picker.showPicker === "function") picker.showPicker();
+              else picker.click();
+            }}
+          >
+            选
+          </button>
+          <input
+            ref={pickerRef}
+            className={styles.dateNative}
+            type="date"
+            tabIndex={-1}
+            aria-hidden="true"
+            value={/^\d{4}-\d{2}-\d{2}$/.test(date) ? date : ""}
+            onChange={(event) => props.onDateChange(event.target.value)}
+          />
         </div>
+        <label className={styles.qLabel} htmlFor="question">问什么</label>
         <textarea
           id="question"
           ref={inputRef}
@@ -84,8 +79,8 @@ export function AskForm(props: AskFormProps) {
               <span>0{index + 1}</span>{example}
             </button>
           ))}
+          <button type="submit" className={styles.cast}>起卦</button>
         </div>
-        <button type="submit" className={styles.cast}>起卦</button>
       </form>
     </section>
   );

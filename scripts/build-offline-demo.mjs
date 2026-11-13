@@ -48,26 +48,25 @@ const html = `<!DOCTYPE html>
     .top strong { font-size: 1rem; font-weight: 600; }
     nav { display: flex; gap: 18px; margin-left: auto; }
     nav button { min-height: 44px; border: 0; border-bottom: 1px solid transparent; background: none; color: var(--muted); padding: 8px 2px; }
-    main { width: min(40rem, 100%); margin: 0 auto; padding: 28px 20px 64px; }
-    .slip { width: 100%; }
-    .mast { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: end; margin-bottom: 22px; }
-    .mark { margin: 0; }
-    .mark img { display: block; width: 72px; height: auto; outline: 1px solid var(--line); outline-offset: 4px; }
-    .meta { font-size: 12px; letter-spacing: .04em; color: var(--muted); margin-bottom: 2px; }
-    .mast h1 { font-size: 1.35rem; }
-    .ask-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-    .ask-head > label, .when label { font-size: 12px; letter-spacing: .06em; color: var(--muted); }
-    .when { position: relative; display: flex; align-items: baseline; gap: 8px; }
+    main { width: min(1080px, 100%); margin: 0 auto; padding: 28px 40px 64px; }
+    .hero { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: end; }
+    .hero-art { margin: 0; }
+    .hero-art img { display: block; width: 220px; height: auto; outline: 1px solid var(--line); outline-offset: 8px; }
+    .hero h1 { font-family: var(--display); font-weight: 400; font-size: clamp(72px, 9vw, 120px); line-height: .92; }
+    .when { position: relative; display: flex; align-items: baseline; gap: 8px; margin-top: 28px; }
+    .when label, .q-label { font-size: 12px; letter-spacing: .08em; color: var(--muted); }
+    .q-label { display: block; margin-top: 16px; }
     .when input[type="text"] { width: 6.5rem; min-width: 0; border: 0; border-bottom: 1px solid var(--ink); background: transparent; padding: 0 0 2px; font-size: 15px; }
     #pick-date { border: 0; background: none; min-height: 44px; padding: 0 2px; text-decoration: underline; text-underline-offset: 3px; }
     .date-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-    textarea { width: 100%; min-height: 0; margin-top: 4px; resize: vertical; border: 0; border-bottom: 1px solid var(--ink); background: transparent; padding: 6px 0 8px; font-family: var(--display); font-size: clamp(1.45rem, 3vw, 1.85rem); line-height: 1.4; }
+    textarea { width: 100%; min-height: 0; margin-top: 8px; resize: vertical; border: 0; border-bottom: 1px solid var(--ink); background: transparent; padding: 8px 0 10px; font-family: var(--display); font-size: clamp(28px, 3vw, 40px); line-height: 1.25; }
     textarea::placeholder { color: var(--muted); }
     #ask-error { color: var(--error); margin: 8px 0 0; }
-    .index { display: grid; margin-top: 4px; }
-    .index button { width: 100%; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 8px; align-items: center; min-height: 46px; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; font-size: 16px; }
-    .index button span { font-size: 12px; color: var(--muted); }
-    .cast, .primary { width: 100%; min-height: 52px; border: 0; background: var(--ink); color: #f7f3ea; font-size: 16px; font-weight: 600; letter-spacing: .12em; }
+    .index { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 12px; }
+    .index button { min-height: 44px; padding: 0; border: 0; background: none; text-align: left; font-size: 15px; }
+    .index button span { margin-right: 6px; font-size: 12px; color: var(--muted); }
+    .index .cast { margin-left: auto; min-height: 48px; min-width: 7.5rem; padding: 0 22px; border: 0; background: var(--ink); color: #f7f3ea; font-size: 16px; font-weight: 600; letter-spacing: .12em; text-align: center; }
+    .primary { min-height: 48px; min-width: 7.5rem; padding: 0 18px; border: 0; background: var(--ink); color: #f7f3ea; font-weight: 600; letter-spacing: .08em; }
     .ritual { text-align: center; }
     .ritual h1 { font-family: var(--display); font-weight: 400; font-size: clamp(1.45rem, 3vw, 1.9rem); }
     .kicker, .hint { color: var(--muted); font-size: 13px; }
@@ -106,6 +105,8 @@ const html = `<!DOCTYPE html>
     .actions .primary { width: auto; min-width: 8rem; padding: 0 18px; }
     .actions button:not(.primary) { min-height: 44px; border: 0; border-bottom: 1px solid var(--ink); background: transparent; color: var(--ink); padding: 0 0 2px; }
     .reading { max-width: 40rem; }
+    details.basis { margin-top: 22px; border-top: 1px solid var(--line); }
+    details.basis summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
     .sheet { display: grid; gap: 12px; }
     .sheet-head { display: flex; gap: 16px; align-items: center; }
     .sheet-head h1, .advice p, blockquote { font-family: var(--display); font-weight: 400; }
@@ -128,7 +129,7 @@ const html = `<!DOCTYPE html>
     @keyframes rattle { 50% { transform: rotate(8deg); } }
     @keyframes flip { to { transform: rotateY(360deg); } }
     @keyframes wobble { 50% { transform: translateY(-8px) rotate(-3deg); } }
-    @media (max-width: 860px) { .mast { grid-template-columns: 56px minmax(0, 1fr); } .mark img { width: 56px; } .altar { grid-template-columns: 1fr; } }
+    @media (max-width: 860px) { main { padding-inline: 16px; } .hero { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; } .hero-art img { width: 96px; outline-offset: 4px; } .hero h1 { font-size: 40px; } textarea { font-size: 22px; } .index .cast { margin-left: 0; width: 100%; } .altar { grid-template-columns: 1fr; } }
     @media (max-width: 380px) { main, .top, footer { padding-inline: 16px; } nav { gap: 12px; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
   </style>
