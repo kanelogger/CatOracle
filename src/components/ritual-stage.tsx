@@ -5,6 +5,7 @@ import { LoaderCircle } from "lucide-react";
 import { fullName, LINE_NAMES } from "@/lib/ritual/iching";
 import { describeDraw, type DrawResult } from "@/lib/ritual/draw";
 import { CardMotif, LotTube, RitualCoin } from "./art";
+import { cardShadowInner, facesForToss, RITUAL_MS, ritualStepMs, type CoinFace } from "./ritual-objects";
 import styles from "./oracle.module.css";
 
 type Step = 0 | 1 | 2 | 3;
@@ -67,7 +68,7 @@ export function RitualStage({ question, draw, targetDate, waiting, onDone, onSto
 
   function act() {
     if (animating || step === 3) return;
-    const duration = prefersReducedMotion() ? 60 : step === 1 ? 650 : 1000;
+    const duration = ritualStepMs(step, prefersReducedMotion());
     setAnimating(true);
     timer.current = setTimeout(() => {
       setAnimating(false);
@@ -78,18 +79,21 @@ export function RitualStage({ question, draw, targetDate, waiting, onDone, onSto
         if (next === 6) setStep(2);
       } else {
         setStep(3);
-        timer.current = setTimeout(() => doneRef.current(), prefersReducedMotion() ? 60 : 900);
+        timer.current = setTimeout(() => doneRef.current(), prefersReducedMotion() ? RITUAL_MS.reduced : RITUAL_MS.settle);
       }
     }, duration);
   }
 
   useEffect(() => {
     if (!auto || animating || step === 3) return;
-    const pause = setTimeout(act, prefersReducedMotion() ? 0 : step === 1 && tosses > 0 ? 120 : 380);
+    const pause = setTimeout(act, prefersReducedMotion() ? 0 : step === 1 && tosses > 0 ? RITUAL_MS.autoCoin : RITUAL_MS.autoStep);
     return () => clearTimeout(pause);
   });
 
-  const heads = step === 1 && !animating && tosses > 0 ? draw.coins[tosses - 1] - 6 : -1;
+  const settledToss = step === 1 && tosses > 0 ? draw.coins[tosses - 1] : null;
+  const incomingToss = step === 1 && animating && tosses < 6 ? draw.coins[tosses] : null;
+  const settledFaces: Array<CoinFace | null> = settledToss == null ? [null, null, null] : facesForToss(settledToss);
+  const incomingFaces = incomingToss == null ? null : facesForToss(incomingToss);
   const revealed = [
     step > 0 ? `第 ${details.lot.number} 签 · ${details.lot.level}` : "",
     step > 1 ? `本卦「${fullName(details.coins.primary)}」${details.coins.resulting ? `，之卦「${fullName(details.coins.resulting)}」` : ""}` : "",
@@ -111,10 +115,12 @@ export function RitualStage({ question, draw, targetDate, waiting, onDone, onSto
           <>
             <div className={styles.coins} data-flipping={animating} aria-hidden="true">
               {[0, 1, 2].map((coin) => {
-                const face = (heads < 0 ? "blank" : coin < heads ? "head" : "tail") as "blank" | "head" | "tail";
+                const face: CoinFace = animating
+                  ? (tosses > 0 ? settledFaces[coin]! : "blank")
+                  : (settledFaces[coin] ?? "blank");
                 return (
                   <span key={coin} className={styles.coin} data-face={face}>
-                    <RitualCoin face={face} />
+                    <RitualCoin face={face} incoming={incomingFaces ? incomingFaces[coin] : null} index={coin} />
                   </span>
                 );
               })}
@@ -124,6 +130,7 @@ export function RitualStage({ question, draw, targetDate, waiting, onDone, onSto
         )}
         {step >= 2 && (
           <div className={styles.tarot} data-flipped={step === 3} data-flipping={step === 2 && animating}>
+            <svg className={styles.tarotShadow} viewBox="0 0 120 16" aria-hidden="true" dangerouslySetInnerHTML={{ __html: cardShadowInner() }} />
             <div className={styles.tarotBack} aria-hidden="true"><CardMotif /></div>
             <div className={styles.tarotFace} data-reversed={details.tarot.reversed}>
               <small>{details.tarot.numeral}</small>

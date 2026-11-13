@@ -1,4 +1,5 @@
 import portraitUrl from "../public/art/cat-daoist-oracle.jpg";
+import { cardMotifInner, cardShadowInner, facesForToss, lotTubeInner, RITUAL_MS, ritualCoinSlot, ritualStepMs, type CoinFace } from "../src/components/ritual-objects";
 import { DEMO_LABEL, DEMO_VERSION, demoReadingFromDraw } from "../src/lib/demo-reading";
 import { beijingDate } from "../src/lib/ritual/astro";
 import { createDraw, describeDraw, drawSummary, type DrawResult } from "../src/lib/ritual/draw";
@@ -177,17 +178,14 @@ function startRitual(trimmed: string, dateValue: string) {
 
   const paint = () => {
     const cardShown = step === 3;
-    const heads = step === 1 && !animating && tosses > 0 ? draw.coins[tosses - 1] - 6 : -1;
+    const settled = step === 1 && tosses > 0 ? facesForToss(draw.coins[tosses - 1]) : null;
+    const incoming = step === 1 && animating && tosses < 6 ? facesForToss(draw.coins[tosses]) : null;
     const coinMarks = [0, 1, 2].map((coin) => {
-      const blank = heads < 0;
-      const face = blank ? "blank" : coin < heads ? "head" : "tail";
-      const label = face === "head" ? "字" : face === "tail" ? "背" : "";
-      const brass = face === "tail" ? "#a8844e" : "#d4b06a";
-      const paper = face === "tail" ? "#ead7b8" : "#f6f0e4";
-      return `<svg class="coin" data-face="${face}" width="52" height="52" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="${brass}" stroke="#5c4636" stroke-width="1.4"/><circle cx="32" cy="32" r="22" fill="${paper}" stroke="#8d6a3e" stroke-width="1"/>${label ? `<text x="32" y="37" text-anchor="middle" font-size="14" fill="#5c4636">${label}</text>` : ""}</svg>`;
+      const face: CoinFace = animating ? (tosses > 0 && settled ? settled[coin] : "blank") : (settled ? settled[coin] : "blank");
+      return ritualCoinSlot(coin, face, incoming ? incoming[coin] : null);
     }).join("");
     const tube = step === 0
-      ? `<svg class="tube${animating ? " live" : ""}" width="128" height="168" viewBox="0 0 128 168" aria-hidden="true"><ellipse cx="64" cy="150" rx="36" ry="7" fill="#e4d5bf"/><path d="M70 28c2 16 1 28-2 36M58 34c1 14 2 24 0 32M82 32c1 12 0 22-2 30" stroke="#b08960" stroke-width="3.2" stroke-linecap="round"/><path d="M38 70c-6 8-8 28-4 52 3 18 12 30 30 32 20 2 32-10 36-28 5-22 2-44-6-56-6-8-16-12-28-12s-22 4-28 12z" fill="#8d5a3c" stroke="#5c4636" stroke-width="1.5"/><path d="M48 92c8 4 24 6 36 2M50 118c10 6 22 6 34 0" fill="none" stroke="#c4a15a" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="64" cy="72" rx="22" ry="7" fill="#6e4632"/><ellipse cx="64" cy="70" rx="16" ry="4" fill="#3e2a22"/></svg>`
+      ? `<svg class="tube${animating ? " live" : ""}" width="128" height="168" viewBox="0 0 128 168" aria-hidden="true">${lotTubeInner()}</svg>`
       : `<div class="lotstick"><strong>第 ${details.lot.number} 签</strong><em>${details.lot.level}签</em></div>`;
     const hex = draw.coins.slice(0, step > 1 ? 6 : tosses).map((value) => {
       const yang = value % 2 === 1;
@@ -195,7 +193,8 @@ function startRitual(trimmed: string, dateValue: string) {
       return `<li class="hex-line" data-yang="${yang}" data-changing="${changing}"><i></i><i></i>${changing ? `<b>${value === 9 ? "○" : "×"}</b>` : ""}</li>`;
     }).join("");
     const card = `<div class="tarot" data-flipped="${step === 3}" data-flipping="${step === 2 && animating}">
-      <div class="tarot-back" aria-hidden="true"><svg width="88" height="120" viewBox="0 0 88 120" aria-hidden="true"><path d="M44 28c8 8 14 14 14 24a14 14 0 0 1-28 0c0-10 6-16 14-24z" fill="none" stroke="#c4a15a" stroke-width="1.6"/><path d="M44 18l1.2 3.2H48l-2.6 1.8.9 3-3.3-2-3.3 2 .9-3L38 21.2h2.8z" fill="#c4a15a"/></svg></div>
+      <svg class="tarot-shadow" viewBox="0 0 120 16" aria-hidden="true">${cardShadowInner()}</svg>
+      <div class="tarot-back" aria-hidden="true"><svg viewBox="0 0 120 190" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${cardMotifInner()}</svg></div>
       <div class="tarot-face" data-reversed="${details.tarot.reversed}"><small>${escapeHtml(details.tarot.numeral)}</small><strong>${escapeHtml(details.tarot.catName)}</strong><span>${escapeHtml(details.tarot.name)}</span></div>
     </div>`;
     const revealed = [
@@ -255,7 +254,7 @@ function startRitual(trimmed: string, dateValue: string) {
     if (animating || step === 3) return;
     animating = true;
     paint();
-    const duration = reduced() ? 20 : step === 1 ? 650 : 1000;
+    const duration = ritualStepMs(step, reduced());
     window.clearTimeout(timer);
     timer = window.setTimeout(() => {
       animating = false;
@@ -280,11 +279,11 @@ function startRitual(trimmed: string, dateValue: string) {
         const saved = saveHistory([item, ...loadHistory().filter((record) => record.id !== item.id)]);
         paint();
         const warning = saved ? "" : "浏览器未能保存签匣，这张签文仍可在本页阅读。";
-        window.setTimeout(() => renderReading(item, warning), reduced() ? 40 : 900);
+        window.setTimeout(() => renderReading(item, warning), reduced() ? RITUAL_MS.reduced : RITUAL_MS.settle);
         return;
       }
       paint();
-      if (auto) timer = window.setTimeout(act, reduced() ? 0 : step === 1 && tosses > 0 ? 120 : 380);
+      if (auto) timer = window.setTimeout(act, reduced() ? 0 : step === 1 && tosses > 0 ? RITUAL_MS.autoCoin : RITUAL_MS.autoStep);
     }, duration);
   };
   paint();
