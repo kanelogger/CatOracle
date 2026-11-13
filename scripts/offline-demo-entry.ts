@@ -75,9 +75,11 @@ function shell(main: string) {
 
 function renderAsk() {
   shell(`
+    <section class="ask">
     <figure class="portrait">
       <img src="${portraitUrl}" width="864" height="1152" alt="蓝袍猫道士完整坐姿，手持签筒，身旁有铜钱与竹签。原创示例插画。模型生成，不是手绘。">
     </figure>
+    <div class="ask-body">
     <h1>问猫道士</h1>
     <form id="ask-form">
       <label for="date">哪一天 <span>不填就是今天</span></label>
@@ -91,7 +93,9 @@ function renderAsk() {
       <div class="actions">
         <button type="submit" class="primary">起卦</button>
       </div>
-    </form>`);
+    </form>
+    </div>
+    </section>`);
   const form = root!.querySelector<HTMLFormElement>("#ask-form")!;
   const questionInput = root!.querySelector<HTMLTextAreaElement>("#question")!;
   const dateInput = root!.querySelector<HTMLInputElement>("#date")!;

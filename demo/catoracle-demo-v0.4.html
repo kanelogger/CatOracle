@@ -9,25 +9,30 @@
     :root { color-scheme: light; --paper:#f4efe6; --card:#fffdf8; --ink:#2f261c; --muted:#5c5146; --line:#e0d4c2; --gold:#7a5b2e; --error:#8f2f22; }
     * { box-sizing: border-box; }
     body { margin: 0; min-width: 320px; background: var(--paper); color: var(--ink); font: 16px/1.75 "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif; }
-    h1, h2 { font-weight: 700; line-height: 1.35; }
+    h1, h2 { font-weight: 700; line-height: 1.3; margin: 0; }
+    .ask-body h1 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); letter-spacing: .02em; }
     button, input, textarea { font: inherit; color: inherit; }
-    button { cursor: pointer; min-height: 44px; }
+    button { cursor: pointer; }
     .top, footer { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--line); }
     footer { border-bottom: 0; border-top: 1px solid var(--line); color: var(--muted); }
     .badge { border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; font-size: .75rem; font-weight: 700; }
     nav { display: flex; gap: 18px; margin-left: auto; }
     nav button { border: 0; border-bottom: 1px solid transparent; background: none; color: var(--muted); padding: 8px 2px; }
-    .primary { min-height: 48px; padding: 0 22px; border: 0; border-radius: 8px; background: #3d3228; color: #f7f3eb; font-weight: 700; }
-    .actions button:not(.primary) { border: 1px solid var(--gold); background: var(--card); color: var(--ink); border-radius: 8px; padding: 0 14px; }
-    main { width: min(880px, 100%); margin: 0 auto; padding: 32px 18px 72px; }
-    .portrait { width: min(280px, 78vw); margin: 0 auto 28px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 12px 32px rgb(61 50 40 / 8%); }
+    .primary { min-height: 48px; padding: 0 26px; border: 0; border-radius: 8px; background: #3d3228; color: #f7f3eb; font-weight: 600; box-shadow: 0 8px 20px rgb(61 50 40 / 12%); }
+    .ask .primary { min-width: 160px; font-size: 1.1rem; letter-spacing: .3em; }
+    .actions button:not(.primary) { min-height: 44px; border: 1px solid var(--gold); background: var(--card); color: var(--ink); border-radius: 8px; padding: 0 14px; }
+    main { width: min(1080px, 100%); margin: 0 auto; padding: clamp(24px, 4vw, 48px) 18px 64px; }
+    .ask { display: grid; grid-template-columns: minmax(140px, 180px) 1fr; gap: clamp(20px, 4vw, 48px); align-items: start; }
+    .portrait { width: 100%; margin: 0; padding: 12px 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 12px 32px rgb(61 50 40 / 8%); }
     .portrait img { display: block; width: 100%; height: auto; object-fit: contain; }
     .portrait figcaption, .hint, .kicker, footer { color: var(--muted); }
     .portrait figcaption { margin-top: 8px; text-align: center; font-size: .8rem; }
-    textarea, input { width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
-    textarea { min-height: 84px; }
+    textarea, input { width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+    textarea { min-height: 84px; font-size: 1.1rem; resize: vertical; }
+    label { font-size: .9rem; }
     .examples, .actions, .altar, .strip { display: flex; flex-wrap: wrap; gap: 8px; }
-    .examples button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 8px 12px; }
+    .examples button { min-height: 40px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 8px 12px; font-size: .85rem; }
+    .actions { margin-top: 12px; }
     #ask-error { color: var(--error); }
     .altar article, .sheet, .history button, .empty { border: 1px solid var(--line); border-radius: 8px; padding: 16px; background: var(--card); box-shadow: 0 8px 24px rgb(61 50 40 / 6%); }
     .altar { display: grid; grid-template-columns: repeat(3, 1fr); }
@@ -38,7 +43,7 @@
     .history { list-style: none; padding: 0; display: grid; gap: 10px; }
     .history button { width: 100%; text-align: left; color: var(--ink); }
     .source { white-space: pre-wrap; font: 13px/1.6 serif; color: var(--muted); }
-    @media (max-width: 700px) { .altar { grid-template-columns: 1fr; } .portrait { width: min(88px, 24vw); } }
+    @media (max-width: 860px) { .ask { grid-template-columns: 1fr; } .portrait { width: min(88px, 24vw); margin: 0 auto 8px; padding: 6px; } .altar { grid-template-columns: 1fr; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
   </style>
 </head>
@@ -860,9 +865,11 @@
   }
   function renderAsk() {
     shell(`
+    <section class="ask">
     <figure class="portrait">
       <img src="${cat_daoist_oracle_default}" width="864" height="1152" alt="\u84DD\u888D\u732B\u9053\u58EB\u5B8C\u6574\u5750\u59FF\uFF0C\u624B\u6301\u7B7E\u7B52\uFF0C\u8EAB\u65C1\u6709\u94DC\u94B1\u4E0E\u7AF9\u7B7E\u3002\u539F\u521B\u793A\u4F8B\u63D2\u753B\u3002\u6A21\u578B\u751F\u6210\uFF0C\u4E0D\u662F\u624B\u7ED8\u3002">
     <\/figure>
+    <div class="ask-body">
     <h1>\u95EE\u732B\u9053\u58EB<\/h1>
     <form id="ask-form">
       <label for="date">\u54EA\u4E00\u5929 <span>\u4E0D\u586B\u5C31\u662F\u4ECA\u5929<\/span><\/label>
@@ -876,7 +883,9 @@
       <div class="actions">
         <button type="submit" class="primary">\u8D77\u5366<\/button>
       <\/div>
-    <\/form>`);
+    <\/form>
+    <\/div>
+    <\/section>`);
     const form = root.querySelector("#ask-form");
     const questionInput = root.querySelector("#question");
     const dateInput = root.querySelector("#date");
