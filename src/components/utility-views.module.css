@@ -83,7 +83,7 @@
 .historyRow > svg { color: var(--gold); flex: none; }
 .historySeal {
   flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 0;
-  background: var(--cinnabar); color: #f7f3ea; font-family: var(--font-display); font-weight: 600; transform: none;
+  background: var(--cinnabar); color: #f7f3ea; font-family: var(--font-poem); font-size: 13px; letter-spacing: 0; font-weight: 400; transform: none;
 }
 .historyContent { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .historyContent strong { font-family: var(--font-ui); font-weight: 500; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }

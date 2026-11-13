@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Trash2 } from "lucide-react";
 import { DEMO_LABEL, DEMO_VERSION } from "@/lib/demo-reading";
+import { gradeFromLotNumber } from "@/lib/ritual/grade";
 import type { Reading } from "@/lib/types";
 import { OraclePortrait } from "./art";
 import styles from "./utility-views.module.css";
@@ -64,7 +65,7 @@ export function HistoryPanel({ records, busy, onOpen, onClear, onBack }: History
             {records.map((record) => (
               <li key={record.id}>
                 <button className={styles.historyRow} type="button" disabled={busy} onClick={() => onOpen(record)}>
-                  <span className={styles.historySeal}>{record.result?.verdict ?? "签"}</span>
+                  <span className={styles.historySeal}>{gradeFromLotNumber(record.draw?.lot) ?? "签"}</span>
                   <span className={styles.historyContent}>
                     <strong>{record.question}</strong>
                     <span className={styles.historyMeta}>

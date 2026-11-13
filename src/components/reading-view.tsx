@@ -13,6 +13,7 @@ import { beijingDate } from "@/lib/ritual/astro";
 import { describeDraw, type DrawDetails } from "@/lib/ritual/draw";
 import { fullName } from "@/lib/ritual/iching";
 import { DEMO_LABEL, DEMO_VERSION } from "@/lib/demo-reading";
+import { gradeTone } from "@/lib/ritual/grade";
 import type { Reading } from "@/lib/types";
 import { HexagramLines } from "./ritual-stage";
 import styles from "./oracle.module.css";
@@ -49,13 +50,15 @@ function DrawStrip({ details }: { details: DrawDetails }) {
   );
 }
 
-function Sheet({ view, question, date, streaming, facts }: { view: PartialReading; question: string; date?: string; streaming: boolean; facts?: ReactNode }) {
+function Sheet({ view, question, date, streaming, facts, grade }: { view: PartialReading; question: string; date?: string; streaming: boolean; facts?: ReactNode; grade?: string }) {
   const arts = ART_KEYS.map((key) => view.arts?.find((art) => art.key === key));
+  const seal = grade ?? view.verdict ?? "…";
+  const tone = grade ? gradeTone(grade) : view.verdict ? VERDICT_TONE[view.verdict] : "pending";
   return (
     <>
       <header className={styles.sheetHeader}>
-        <div className={styles.seal} data-tone={view.verdict ? VERDICT_TONE[view.verdict] : "pending"} aria-label={view.verdict ? `吉凶：${view.verdict}` : "吉凶推演中"}>
-          {view.verdict ?? "…"}
+        <div className={styles.seal} data-tone={tone} aria-label={grade ? `签等：${grade}` : view.verdict ? `吉凶：${view.verdict}` : "吉凶推演中"}>
+          {seal}
         </div>
         <div>
           <p className={styles.sheetQuestion}>{question}{date ? ` · ${date}` : ""}</p>
@@ -110,7 +113,7 @@ const ShareCard = forwardRef<HTMLDivElement, { reading: Reading; view: PartialRe
         <div ref={ref} className={styles.shareCard}>
           <p className={styles.shareBrand}>喵玄子 · CatOracle{reading.isDemo ? ` · ${DEMO_VERSION}` : ""}</p>
           {reading.isDemo && <p className={styles.shareFoot}>{DEMO_LABEL}</p>}
-          <div className={styles.seal} data-tone={view.verdict ? VERDICT_TONE[view.verdict] : "even"}>{view.verdict}</div>
+          <div className={styles.seal} data-tone={details ? gradeTone(details.lot.level) : "even"}>{details?.lot.level ?? view.verdict}</div>
           <p className={styles.sheetQuestion}>{reading.question}{reading.date ? ` · ${reading.date}` : ""}</p>
           <h2 className={styles.shareTitle}>{view.title}</h2>
           {!!view.poem?.length && (
@@ -191,7 +194,7 @@ export function ReadingView(props: ReadingViewProps) {
           </p>
         )}
         {view ? (
-          <Sheet view={view} question={reading.question} date={reading.date} streaming={busy} facts={details && <DrawStrip details={details} />} />
+          <Sheet view={view} question={reading.question} date={reading.date} streaming={busy} grade={details?.lot.level} facts={details && <DrawStrip details={details} />} />
         ) : (
           <>
             <header className={styles.sheetHeader}>

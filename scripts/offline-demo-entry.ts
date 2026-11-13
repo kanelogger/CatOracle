@@ -1,9 +1,14 @@
 import { applyQuestionField } from "../src/components/question-field";
 import portraitUrl from "../public/art/cat-daoist-oracle.jpg";
-import { cardMotifInner, cardShadowInner, facesForToss, lotTubeInner, RITUAL_MS, ritualCoinSlot, ritualStepMs, type CoinFace } from "../src/components/ritual-objects";
+import tubeUrl from "../public/art/lot-tube.png";
+import coinUrl from "../public/art/coin.png";
+import coinShadowUrl from "../public/art/coin-shadow.png";
+import cardUrl from "../public/art/card-back.png";
+import { facesForToss, RITUAL_MS, ritualCoinSlot, ritualStepMs, type CoinFace } from "../src/components/ritual-objects";
 import { DEMO_LABEL, DEMO_VERSION, demoReadingFromDraw } from "../src/lib/demo-reading";
 import { beijingDate } from "../src/lib/ritual/astro";
-import { createDraw, describeDraw, drawSummary, type DrawResult } from "../src/lib/ritual/draw";
+import { createDraw, describeDraw, type DrawResult } from "../src/lib/ritual/draw";
+import { gradeFromLotNumber } from "../src/lib/ritual/grade";
 import { fullName } from "../src/lib/ritual/iching";
 import type { OracleReading } from "../src/lib/reading-schema";
 
@@ -23,6 +28,10 @@ interface StoredReading {
   createdAt: string;
   modelName: string;
   isDemo: true;
+}
+
+function assetSrc(value: string | { src: string }): string {
+  return typeof value === "string" ? value : value.src;
 }
 
 const root = document.querySelector<HTMLElement>("#app");
@@ -55,14 +64,14 @@ function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]!));
 }
 
-function shell(main: string) {
+function shell(main: string, current: "ask" | "history" | "settings" = "ask") {
   root!.innerHTML = `
     <header class="top">
       <p class="brand">喵玄子</p>
       <nav>
-        <button type="button" data-go="ask">问卦</button>
-        <button type="button" data-go="history">签匣</button>
-        <button type="button" data-go="settings">请神</button>
+        <button type="button" data-go="ask"${current === "ask" ? ' aria-current="page"' : ""}>问卦</button>
+        <button type="button" data-go="history"${current === "history" ? ' aria-current="page"' : ""}>签匣</button>
+        <button type="button" data-go="settings"${current === "settings" ? ' aria-current="page"' : ""}>请神</button>
       </nav>
     </header>
     <main>${main}</main>
@@ -170,7 +179,7 @@ function renderSettings() {
   shell(`
     <h1>请神</h1>
     <p>${DEMO_VERSION} 是不可连接的示例。这里不收集 API Key，也不连接模型。</p>
-    <p class="hint">问卦会在本机完成摇签、掷钱和翻牌，并给出当次示例签。</p>`);
+    <p class="hint">问卦会在本机完成摇签、掷钱和翻牌，并给出当次示例签。</p>`, "settings");
 }
 
 function startRitual(trimmed: string, dateValue: string) {
@@ -189,10 +198,10 @@ function startRitual(trimmed: string, dateValue: string) {
     const incoming = step === 1 && animating && tosses < 6 ? facesForToss(draw.coins[tosses]) : null;
     const coinMarks = [0, 1, 2].map((coin) => {
       const face: CoinFace = animating ? (tosses > 0 && settled ? settled[coin] : "blank") : (settled ? settled[coin] : "blank");
-      return ritualCoinSlot(coin, face, incoming ? incoming[coin] : null);
+      return ritualCoinSlot(face, incoming ? incoming[coin] : null, assetSrc(coinUrl), assetSrc(coinShadowUrl));
     }).join("");
     const tube = step === 0
-      ? `<svg class="tube${animating ? " live" : ""}" width="128" height="168" viewBox="0 0 128 168" aria-hidden="true">${lotTubeInner()}</svg>`
+      ? `<img class="tube${animating ? " live" : ""}" src="${assetSrc(tubeUrl)}" alt="" width="210" height="410">`
       : `<div class="lotstick"><strong>第 ${details.lot.number} 签</strong><em>${details.lot.level}签</em></div>`;
     const hex = draw.coins.slice(0, step > 1 ? 6 : tosses).map((value) => {
       const yang = value % 2 === 1;
@@ -200,8 +209,7 @@ function startRitual(trimmed: string, dateValue: string) {
       return `<li class="hex-line" data-yang="${yang}" data-changing="${changing}"><i></i><i></i>${changing ? `<b>${value === 9 ? "○" : "×"}</b>` : ""}</li>`;
     }).join("");
     const card = `<div class="tarot" data-flipped="${step === 3}" data-flipping="${step === 2 && animating}">
-      <svg class="tarot-shadow" viewBox="0 0 120 16" aria-hidden="true">${cardShadowInner()}</svg>
-      <div class="tarot-back" aria-hidden="true"><svg viewBox="0 0 120 190" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${cardMotifInner()}</svg></div>
+      <div class="tarot-back" aria-hidden="true"><img src="${assetSrc(cardUrl)}" alt="" width="617" height="920"></div>
       <div class="tarot-face" data-reversed="${details.tarot.reversed}"><small>${escapeHtml(details.tarot.numeral)}</small><strong>${escapeHtml(details.tarot.catName)}</strong><span>${escapeHtml(details.tarot.name)}</span></div>
     </div>`;
     const revealed = [
@@ -213,21 +221,16 @@ function startRitual(trimmed: string, dateValue: string) {
       : step === 1
         ? `<div class="coins${animating ? " live" : ""}" aria-hidden="true">${coinMarks}</div><ol class="hex">${hex}</ol>`
         : card;
-    const caption = step === 0 ? "签筒待摇" : step === 1 ? `第 ${Math.min(tosses + 1, 6)} / 6 掷` : cardShown ? `${details.tarot.name} · ${details.tarot.reversed ? "逆位" : "正位"}` : "牌面朝下";
+    const caption = cardShown ? `${details.tarot.name} · ${details.tarot.reversed ? "逆位" : "正位"}` : "";
     shell(`
       <section class="ritual">
       <p class="kicker">为你所问</p>
       <p class="asked">${escapeHtml(trimmed)}</p>
-      <ol class="steps">
-        <li data-state="${step > 0 ? "done" : "current"}">一 · 摇签</li>
-        <li data-state="${step > 1 ? "done" : step === 1 ? "current" : "todo"}">二 · 掷钱起卦</li>
-        <li data-state="${step > 2 ? "done" : step === 2 ? "current" : "todo"}">三 · 翻牌</li>
-      </ol>
       <div class="now">
         <h1>${["一 · 摇签", "二 · 掷钱起卦", "三 · 翻牌", "作法完成"][step]}</h1>
         ${object}
       </div>
-      <p class="caption">${caption}</p>
+      ${caption ? `<p class="caption">${escapeHtml(caption)}</p>` : ""}
       ${revealed ? `<p class="revealed">已揭：${escapeHtml(revealed)}</p>` : ""}
       <div class="actions">
         ${step < 3 ? `<button type="button" class="primary" id="act" aria-disabled="${animating || auto ? "true" : "false"}" aria-busy="${animating ? "true" : "false"}">${["摇签筒", "掷铜钱", "翻开塔罗"][step]}${step === 1 ? `（${tosses}/6）` : ""}</button>` : `<p id="ritual-status" tabindex="-1">签文已至</p>`}
@@ -305,7 +308,7 @@ function renderReading(item: StoredReading, warning = "") {
     ${warning ? `<p class="hint" role="status">${escapeHtml(warning)}</p>` : ""}
     <article class="sheet" id="reading">
       <header class="sheet-head">
-        <p class="seal">${escapeHtml(view.verdict)}</p>
+        <p class="seal" aria-label="签等：${escapeHtml(details.lot.level)}">${escapeHtml(details.lot.level)}</p>
         <div>
           <p class="asked">${escapeHtml(item.question)}${item.date ? ` · ${escapeHtml(item.date)}` : ""}</p>
           <h1 id="reading-title" tabindex="-1">${escapeHtml(view.title)}</h1>
@@ -338,8 +341,8 @@ function renderHistory() {
     ${items.length ? `<ol class="history">${items.map((item, index) => `
       <li><button type="button" data-open="${index}">
         <strong>${escapeHtml(item.question)}</strong>
-        <span>${escapeHtml(item.result?.verdict ?? "签")} · ${DEMO_LABEL} · ${DEMO_VERSION}</span>
-      </button></li>`).join("")}</ol>` : `<div class="empty"><h2>签匣还空着</h2><p>问过一卦之后，签文会留在这里。</p></div>`}`);
+        <span>${escapeHtml(gradeFromLotNumber(item.draw.lot) ? `${gradeFromLotNumber(item.draw.lot)}签` : "签")} · ${DEMO_LABEL} · ${DEMO_VERSION}</span>
+      </button></li>`).join("")}</ol>` : `<div class="empty"><h2>签匣还空着</h2><p>问过一卦之后，签文会留在这里。</p></div>`}`, "history");
   const saved = root!.querySelector<HTMLButtonElement>("[data-open]");
   saved?.focus();
   root!.querySelectorAll<HTMLButtonElement>("[data-open]").forEach((button) => {

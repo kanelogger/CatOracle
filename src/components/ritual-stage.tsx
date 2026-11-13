@@ -5,7 +5,7 @@ import { LoaderCircle } from "lucide-react";
 import { fullName, LINE_NAMES } from "@/lib/ritual/iching";
 import { describeDraw, type DrawResult } from "@/lib/ritual/draw";
 import { CardMotif, LotTube, RitualCoin } from "./art";
-import { cardShadowInner, facesForToss, RITUAL_MS, ritualStepMs, type CoinFace } from "./ritual-objects";
+import { facesForToss, RITUAL_MS, ritualStepMs, type CoinFace } from "./ritual-objects";
 import styles from "./oracle.module.css";
 
 type Step = 0 | 1 | 2 | 3;
@@ -103,11 +103,6 @@ export function RitualStage({ question, draw, targetDate, waiting, onDone, onSto
     <section className={styles.ritual} aria-labelledby="ritual-title">
       <p className={styles.kicker}>为你所问</p>
       <p className={styles.asked}>{question}</p>
-      <ol className={styles.steps} aria-label="作法进度">
-        {STEP_TITLES.slice(0, 3).map((title, index) => (
-          <li key={title} data-state={index < step ? "done" : index === step ? "current" : "todo"}>{title}</li>
-        ))}
-      </ol>
       <div className={styles.now}>
         <h1 id="ritual-title" tabIndex={-1}>{STEP_TITLES[step]}</h1>
         {step === 0 && <LotTube className={styles.tube} shaking={animating} />}
@@ -120,7 +115,7 @@ export function RitualStage({ question, draw, targetDate, waiting, onDone, onSto
                   : (settledFaces[coin] ?? "blank");
                 return (
                   <span key={coin} className={styles.coin} data-face={face}>
-                    <RitualCoin face={face} incoming={incomingFaces ? incomingFaces[coin] : null} index={coin} />
+                    <RitualCoin face={face} incoming={incomingFaces ? incomingFaces[coin] : null} />
                   </span>
                 );
               })}
@@ -130,7 +125,6 @@ export function RitualStage({ question, draw, targetDate, waiting, onDone, onSto
         )}
         {step >= 2 && (
           <div className={styles.tarot} data-flipped={step === 3} data-flipping={step === 2 && animating}>
-            <svg className={styles.tarotShadow} viewBox="0 0 120 16" aria-hidden="true" dangerouslySetInnerHTML={{ __html: cardShadowInner() }} />
             <div className={styles.tarotBack} aria-hidden="true"><CardMotif /></div>
             <div className={styles.tarotFace} data-reversed={details.tarot.reversed}>
               <small>{details.tarot.numeral}</small>
@@ -140,12 +134,9 @@ export function RitualStage({ question, draw, targetDate, waiting, onDone, onSto
           </div>
         )}
       </div>
-      <p className={styles.slotCaption}>
-        {step === 0 && "签筒待摇"}
-        {step === 1 && `第 ${Math.min(tosses + 1, 6)} / 6 掷`}
-        {step === 2 && "牌面朝下"}
-        {step === 3 && `${details.tarot.name} · ${details.tarot.reversed ? "逆位" : "正位"}`}
-      </p>
+      {step === 3 && (
+        <p className={styles.slotCaption}>{details.tarot.name} · {details.tarot.reversed ? "逆位" : "正位"}</p>
+      )}
       {revealed && <p className={styles.revealed}>已揭：{revealed}</p>}
 
       <div className={styles.ritualActions}>

@@ -21,11 +21,27 @@ export function nextQuestionLengthMode(current: "short" | "long", value: string)
   return current;
 }
 
+function measuredLine(element: HTMLTextAreaElement, text: string): number {
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d");
+  const size = parseFloat(getComputedStyle(element).fontSize) || 16;
+  if (!context) return [...text].length * size;
+  context.font = getComputedStyle(element).font;
+  const widest = Math.max(...text.split("\n").map((line) => context.measureText(line || " ").width));
+  return widest + size * 0.35;
+}
+
 export function applyQuestionField(element: HTMLTextAreaElement, composing: boolean) {
   const current = element.dataset.length === "long" ? "long" : "short";
   const next = composing ? current : nextQuestionLengthMode(current, element.value);
   if (next === "long") element.dataset.length = "long";
   else delete element.dataset.length;
+  const limit = element.parentElement?.clientWidth || element.clientWidth || 320;
+  if (next === "long") element.style.width = "100%";
+  else {
+    const sample = element.value.length > 0 ? element.value : (element.placeholder || "例如：我明天的面试");
+    element.style.width = `${Math.min(limit, Math.ceil(measuredLine(element, sample)))}px`;
+  }
   const atEnd = element.selectionStart === element.value.length && element.selectionEnd === element.value.length;
   const scroll = element.scrollTop;
   element.style.height = "auto";

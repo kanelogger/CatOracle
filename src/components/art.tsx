@@ -1,5 +1,5 @@
 import type { CoinFace } from "./ritual-objects";
-import { cardMotifInner, cardShadowInner, coinDiscInner, coinShadowInner, lotTubeInner } from "./ritual-objects";
+import { coinFaceMark } from "./ritual-objects";
 
 /** 为 CatOracle 生成的原创示例插画。模型生成，不是人类手绘。 */
 export const ORACLE_PORTRAIT_SRC = "/art/cat-daoist-oracle.jpg";
@@ -74,46 +74,38 @@ export function BaguaRing({ size = 360, className }: { size?: number; className?
   );
 }
 
-/** 原创矢量器物。分层透明色、断开的边和纸色空隙，不是手绘，也不是滤镜。 */
+/** 签筒、铜钱取自首页猫画的像素。牌背是按同一张画生成的原创位图。来源见 public/art/ritual-sources.json。 */
+export const LOT_TUBE_SRC = "/art/lot-tube.png";
+export const COIN_SRC = "/art/coin.png";
+export const COIN_SHADOW_SRC = "/art/coin-shadow.png";
+export const CARD_BACK_SRC = "/art/card-back.png";
+
 export function LotTube({ shaking = false, className }: { shaking?: boolean; className?: string }) {
   return (
-    <svg
+    <img
       className={className}
       data-shaking={shaking}
-      width="128"
-      height="168"
-      viewBox="0 0 128 168"
-      aria-hidden="true"
-      dangerouslySetInnerHTML={{ __html: lotTubeInner() }}
+      src={LOT_TUBE_SRC}
+      alt=""
+      width={210}
+      height={410}
     />
   );
 }
 
-export function RitualCoin({ face, incoming = null, index = 0 }: { face: CoinFace; incoming?: CoinFace | null; index?: number }) {
+export function RitualCoin({ face, incoming = null }: { face: CoinFace; incoming?: CoinFace | null; index?: number }) {
   return (
     <>
-      <svg className="coin-shadow" viewBox="0 0 52 16" width="52" height="14" aria-hidden="true" dangerouslySetInnerHTML={{ __html: coinShadowInner() }} />
-      <svg
-        className="coin-disc"
-        width="52"
-        height="52"
-        viewBox="0 0 64 64"
-        aria-hidden="true"
-        dangerouslySetInnerHTML={{ __html: coinDiscInner(index, face, incoming) }}
-      />
+      <img className="coin-shadow" src={COIN_SHADOW_SRC} alt="" />
+      <span className="coin-disc">
+        <img src={COIN_SRC} alt="" />
+        <span className="coin-mark coin-mark-out">{coinFaceMark(face)}</span>
+        <span className="coin-mark coin-mark-in">{coinFaceMark(incoming)}</span>
+      </span>
     </>
   );
 }
 
 export function CardMotif() {
-  return (
-    <svg
-      viewBox="0 0 120 190"
-      width="100%"
-      height="100%"
-      preserveAspectRatio="xMidYMid meet"
-      aria-hidden="true"
-      dangerouslySetInnerHTML={{ __html: cardMotifInner() }}
-    />
-  );
+  return <img src={CARD_BACK_SRC} alt="" width={617} height={920} />;
 }

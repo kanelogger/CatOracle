@@ -1,0 +1,34 @@
+{
+  "cat": {
+    "path": "public/art/cat-daoist-oracle.jpg",
+    "method": "既有首页图，模型生成，不是手绘。本轮不改、不放大。"
+  },
+  "lotTube": {
+    "path": "public/art/lot-tube.png",
+    "method": "从 cat-daoist-oracle.jpg 右侧签筒连同竹签和罐底水色裁出，纸纹做成透明。不是矢量，也不是把旧 SVG 导出成 PNG。",
+    "sourceBox": {
+      "x": 640,
+      "y": 490,
+      "width": 208,
+      "height": 546
+    }
+  },
+  "coin": {
+    "path": "public/art/coin.png",
+    "method": "原画底部三枚钱叠在一起，没有一枚是完整分开的。取最上面一枚的可见像素；被挡住的下缘用同一枚钱上缘的像素补上。方孔是原画的孔。钱上没有「字」「背」，这两个字是页面用字体叠在钱面上，方便分辨正反。",
+    "center": {
+      "x": 610,
+      "y": 1004,
+      "radius": 34
+    }
+  },
+  "coinShadow": {
+    "path": "public/art/coin-shadow.png",
+    "method": "用这枚钱的轮廓压扁后淡淡铺在下方，颜色取罐底阴影的褐色。原画的阴影是三枚钱共用的，拆不开。"
+  },
+  "cardBack": {
+    "path": "public/art/card-back.png",
+    "method": "原画里没有牌。用图像生成按猫画的纸色、色温和光源做了一张原创牌背，再裁掉周围的纸。不是手绘，不是文物，也不是旧矢量。云纹和细边比猫画更整齐，这是残留差距。",
+    "generator": "Cursor GenerateImage，参考 public/art/cat-daoist-oracle.jpg"
+  }
+}

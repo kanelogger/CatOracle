@@ -99,7 +99,7 @@ p { margin: 0; }
   color: var(--text-muted); font-size: 0.95rem; min-height: 44px; white-space: nowrap;
 }
 .nav-item:hover { color: var(--text); }
-.nav-item.active { color: var(--text); background: none; border-bottom-color: var(--text); }
+.nav-item.active { color: var(--text); background: none; border-bottom-color: transparent; font-weight: 500; }
 
 main { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: clamp(24px, 4vw, 48px) var(--space-page) 64px; }
 
@@ -124,8 +124,8 @@ main { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: clamp(2
 }
 .primary-button:not(:disabled):hover { background: #3a2e24; }
 .secondary-button {
-  min-height: 44px; padding: 0 0 4px;
-  border: 0; border-bottom: 1px solid var(--ink); border-radius: 0;
+  min-height: 44px; padding: 0 2px;
+  border: 0; border-radius: 0;
   background: transparent; color: var(--text);
 }
 .secondary-button:not(:disabled):hover { background: transparent; color: var(--cinnabar); }
