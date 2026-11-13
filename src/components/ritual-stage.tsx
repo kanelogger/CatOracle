@@ -90,52 +90,36 @@ export function RitualStage({ question, draw, targetDate, waiting, onDone, onSto
   });
 
   const heads = step === 1 && !animating && tosses > 0 ? draw.coins[tosses - 1] - 6 : -1;
+  const revealed = [
+    step > 0 ? `第 ${details.lot.number} 签 · ${details.lot.level}` : "",
+    step > 1 ? `本卦「${fullName(details.coins.primary)}」${details.coins.resulting ? `，之卦「${fullName(details.coins.resulting)}」` : ""}` : "",
+  ].filter(Boolean).join("。");
 
   return (
     <section className={styles.ritual} aria-labelledby="ritual-title">
-      <header className={styles.ritualHeader}>
-        <p className={styles.kicker}>猫道士开坛 · 为你所问</p>
-        <h1 id="ritual-title" tabIndex={-1}>「{question}」</h1>
-        <ol className={styles.steps} aria-label="作法进度">
-          {STEP_TITLES.slice(0, 3).map((title, index) => (
-            <li key={title} data-state={index < step ? "done" : index === step ? "current" : "todo"}>{title}</li>
-          ))}
-        </ol>
-      </header>
-
-      <div className={styles.altar}>
-        <div className={styles.altarSlot} data-active={step === 0}>
-          <h2>猫签</h2>
-          {step === 0 ? (
-            <LotTube className={styles.tube} shaking={animating} />
-          ) : (
-            <div className={styles.lotStick} data-level={details.lot.level}>
-              <strong>第 {details.lot.number} 签</strong>
-              <span>{details.lot.level}签</span>
+      <p className={styles.kicker}>为你所问</p>
+      <p className={styles.asked}>{question}</p>
+      <ol className={styles.steps} aria-label="作法进度">
+        {STEP_TITLES.slice(0, 3).map((title, index) => (
+          <li key={title} data-state={index < step ? "done" : index === step ? "current" : "todo"}>{title}</li>
+        ))}
+      </ol>
+      <div className={styles.now}>
+        <h1 id="ritual-title" tabIndex={-1}>{STEP_TITLES[step]}</h1>
+        {step === 0 && <LotTube className={styles.tube} shaking={animating} />}
+        {step === 1 && (
+          <>
+            <div className={styles.coins} data-flipping={animating} aria-hidden="true">
+              {[0, 1, 2].map((coin) => (
+                <span key={coin} className={styles.coin} data-face={heads < 0 ? "blank" : coin < heads ? "head" : "tail"}>
+                  {heads < 0 ? "" : coin < heads ? "字" : "背"}
+                </span>
+              ))}
             </div>
-          )}
-          {step > 0 && <p className={styles.slotCaption}>{details.lot.poem.join("，")}</p>}
-        </div>
-
-        <div className={styles.altarSlot} data-active={step === 1}>
-          <h2>铜钱卦</h2>
-          <div className={styles.coins} data-flipping={step === 1 && animating} aria-hidden="true">
-            {[0, 1, 2].map((coin) => (
-              <span key={coin} className={styles.coin} data-face={heads < 0 ? "blank" : coin < heads ? "head" : "tail"}>
-                {heads < 0 ? "" : coin < heads ? "字" : "背"}
-              </span>
-            ))}
-          </div>
-          <HexagramLines lines={draw.coins.slice(0, step > 1 ? 6 : tosses)} active={step === 1 ? tosses - 1 : undefined} />
-          <p className={styles.slotCaption}>
-            {step > 1
-              ? `本卦「${fullName(details.coins.primary)}」${details.coins.resulting ? ` → 之卦「${fullName(details.coins.resulting)}」` : ""}`
-              : step === 1 ? `第 ${Math.min(tosses + 1, 6)} / 6 掷` : "等待摇签"}
-          </p>
-        </div>
-
-        <div className={styles.altarSlot} data-active={step === 2}>
-          <h2>塔罗</h2>
+            <HexagramLines lines={draw.coins.slice(0, tosses)} active={tosses - 1} />
+          </>
+        )}
+        {step >= 2 && (
           <div className={styles.tarot} data-flipped={step === 3} data-flipping={step === 2 && animating}>
             <div className={styles.tarotBack} aria-hidden="true"><span className={styles.tarotMark} /></div>
             <div className={styles.tarotFace} data-reversed={details.tarot.reversed}>
@@ -144,11 +128,15 @@ export function RitualStage({ question, draw, targetDate, waiting, onDone, onSto
               <span>{details.tarot.name}</span>
             </div>
           </div>
-          <p className={styles.slotCaption}>
-            {step === 3 ? `${details.tarot.name} · ${details.tarot.reversed ? "逆位" : "正位"}` : "牌面朝下"}
-          </p>
-        </div>
+        )}
       </div>
+      <p className={styles.slotCaption}>
+        {step === 0 && "签筒待摇"}
+        {step === 1 && `第 ${Math.min(tosses + 1, 6)} / 6 掷`}
+        {step === 2 && "牌面朝下"}
+        {step === 3 && `${details.tarot.name} · ${details.tarot.reversed ? "逆位" : "正位"}`}
+      </p>
+      {revealed && <p className={styles.revealed}>已揭：{revealed}</p>}
 
       <div className={styles.ritualActions}>
         {step < 3 ? (

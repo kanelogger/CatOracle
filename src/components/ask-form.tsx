@@ -1,7 +1,6 @@
 "use client";
 
-import { useRef, type FormEvent, RefObject } from "react";
-import { OraclePortrait } from "./art";
+import { useEffect, useRef, type FormEvent, type RefObject } from "react";
 import styles from "./oracle.module.css";
 
 const EXAMPLES = ["我明天的面试", "这周我的桃花运", "我家猫今天会不会拆家"];
@@ -16,14 +15,28 @@ interface AskFormProps {
   onSubmit: (event: FormEvent) => void;
 }
 
+function fitQuestion(element: HTMLTextAreaElement | null) {
+  if (!element) return;
+  element.style.height = "auto";
+  element.style.height = `${element.scrollHeight}px`;
+}
+
 export function AskForm(props: AskFormProps) {
   const { question, date, error, inputRef } = props;
   const pickerRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    fitQuestion(inputRef.current);
+    let cancel = false;
+    document.fonts?.ready.then(() => {
+      if (!cancel) fitQuestion(inputRef.current);
+    });
+    return () => { cancel = true; };
+  }, [question, inputRef]);
+
   return (
-    <section className={styles.board} aria-labelledby="ask-title">
-      <OraclePortrait className={styles.figure} />
-      <div className={styles.askCol}>
-      <h1 id="ask-title" tabIndex={-1}>喵玄子</h1>
+    <section className={styles.stage} aria-labelledby="ask-title">
+      <h1 id="ask-title" className="visually-hidden" tabIndex={-1}>问卦</h1>
       <form className={styles.askForm} onSubmit={props.onSubmit} noValidate>
         <div className={styles.when}>
           <label htmlFor="date">哪一天</label>
@@ -60,17 +73,20 @@ export function AskForm(props: AskFormProps) {
           />
         </div>
         <label className={styles.qLabel} htmlFor="question">问什么</label>
-        <textarea
-          id="question"
-          ref={inputRef}
-          value={question}
-          onChange={(event) => props.onQuestionChange(event.target.value)}
-          placeholder="例如：我明天的面试"
-          rows={1}
-          maxLength={1200}
-          aria-invalid={!!error}
-          aria-describedby={error ? "ask-error" : undefined}
-        />
+        <div className={styles.askRow}>
+          <textarea
+            id="question"
+            ref={inputRef}
+            value={question}
+            onChange={(event) => props.onQuestionChange(event.target.value)}
+            placeholder="例如：我明天的面试"
+            rows={1}
+            maxLength={1200}
+            aria-invalid={!!error}
+            aria-describedby={error ? "ask-error" : undefined}
+          />
+          <button type="submit" className={styles.cast}>起卦</button>
+        </div>
         {error && <p id="ask-error" className={styles.error} role="alert">{error}</p>}
         <div className={styles.index} aria-label="示例问题">
           {EXAMPLES.map((example, index) => (
@@ -78,10 +94,8 @@ export function AskForm(props: AskFormProps) {
               <span>0{index + 1}</span>{example}
             </button>
           ))}
-          <button type="submit" className={styles.cast}>起卦</button>
         </div>
       </form>
-      </div>
     </section>
   );
 }

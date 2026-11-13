@@ -20,6 +20,14 @@
   --font-display: "LXGW WenKai", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", serif;
   --font-ui: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "WenQuanYi Micro Hei", sans-serif;
   --font-body: var(--font-ui);
+  --type-label: 15px;
+  --type-aux: 15px;
+  --type-question: clamp(30px, 4.6vw, 40px);
+  --type-poem: clamp(22px, 2.2vw, 26px);
+  --type-advice: 18px;
+  --type-title: 20px;
+  --lead-display: 1.4;
+  --lead-read: 1.8;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --space-page: clamp(18px, 3.2vw, 40px);
   --radius: 8px;
@@ -76,7 +84,7 @@ p { margin: 0; }
   display: flex; align-items: baseline; gap: 10px; padding: 0; border: 0; background: none;
   font-family: var(--font-ui); color: var(--ink); white-space: nowrap; flex: none;
 }
-.brand span { font-size: 1rem; letter-spacing: 0.02em; font-weight: 600; }
+.brand span { font-family: var(--font-display); font-size: 20px; letter-spacing: 0.14em; font-weight: 400; line-height: 1; }
 .site-header nav { display: flex; gap: 22px; }
 .nav-item {
   border: 0; border-bottom: 1px solid transparent; background: none; padding: 10px 0; border-radius: 0;
@@ -123,10 +131,19 @@ main { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: clamp(2
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .site-footer {
-  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px;
-  padding: 22px var(--space-page); border-top: 1px solid var(--night-line);
-  color: var(--text-muted); font-size: .85rem;
+  padding: 8px var(--space-page) 36px; border-top: 0;
+  color: var(--text-muted); font-size: var(--type-aux); line-height: 1.5;
 }
+.colophon {
+  display: flex; align-items: center; gap: 14px;
+  width: min(1080px, 100%); margin: 0 auto;
+}
+.colophon img {
+  width: 64px; height: auto; flex: none;
+  outline: 1px solid var(--night-line); outline-offset: 3px;
+}
+.colophon figcaption { display: grid; gap: 2px; max-width: 28em; }
+.colophon p { font-size: var(--type-aux); line-height: 1.5; color: var(--text-muted); }
 .site-footer small { display: block; opacity: .75; letter-spacing: .08em; }
 .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
 .footer-links a { display: inline-flex; align-items: center; gap: 4px; }

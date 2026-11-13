@@ -19,45 +19,46 @@
 .askForm textarea:focus-visible, .field input:focus-visible, .datePick:focus-visible { outline: 2px solid #241c16; outline-offset: 3px; }
 
 /* ---------- ask ---------- */
-.board { display: grid; grid-template-columns: 240px minmax(0, 1fr); column-gap: 48px; row-gap: 0; align-items: start; width: min(880px, 100%); }
-.figure { margin: 0; grid-row: 1 / span 2; }
-.figure img { display: block; width: 240px; height: auto; object-fit: contain; outline: 1px solid var(--night-line); outline-offset: 8px; }
-.askCol { display: contents; }
-.askCol h1 { font-family: var(--font-display); font-weight: 400; font-size: 56px; line-height: 1; margin: 4px 0 22px; }
-.askForm { display: grid; gap: 0; min-width: 0; }
-.when { position: relative; display: flex; align-items: center; gap: 12px; }
-.when label, .qLabel { font-family: var(--font-ui); font-size: 16px; letter-spacing: 0; color: var(--ink); }
-.qLabel { display: block; margin-top: 18px; }
+.stage { width: min(40rem, 100%); }
+.askForm { display: grid; gap: 0; min-width: 0; justify-items: start; }
+.when { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 18px; }
+.when label, .qLabel { font-family: var(--font-ui); font-size: var(--type-label); font-weight: 400; letter-spacing: 0.04em; color: var(--text-muted); }
+.qLabel { display: block; margin: 0 0 6px; }
 .when input[type="text"] {
-  width: 8.5rem; min-width: 0; min-height: 44px; border: 0; border-bottom: 1px solid var(--ink);
-  background: transparent; padding: 0 0 2px; font-family: var(--font-ui); font-size: 16px;
+  width: 7rem; min-width: 0; min-height: 44px; border: 0; border-bottom: 1px solid var(--night-line);
+  background: transparent; padding: 0 0 2px; font-family: var(--font-ui); font-size: 16px; color: var(--ink);
 }
-.datePick { border: 1px solid var(--ink); background: transparent; min-height: 44px; padding: 0 12px; font-family: var(--font-ui); font-size: 16px; }
+.datePick { border: 0; border-bottom: 1px solid transparent; background: transparent; min-height: 44px; padding: 0 2px; font-family: var(--font-ui); font-size: var(--type-label); color: var(--text-muted); }
 .dateNative { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.askRow { display: grid; grid-template-columns: minmax(0, 10em) auto; gap: 14px 16px; align-items: end; width: max-content; max-width: 100%; font-size: var(--type-question); }
 .askForm textarea {
-  width: 100%; min-height: 0; margin-top: 6px; resize: vertical;
+  width: 100%; max-width: 100%; min-height: 1.4em; margin: 0; resize: none; overflow: hidden;
   border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; background: transparent;
-  padding: 8px 0 10px; font-family: var(--font-ui); font-weight: 400; font-size: 22px; line-height: 1.5; overflow-wrap: anywhere; max-width: 100%;
+  padding: 0 0 0.08em; font-family: var(--font-ui); font-weight: 400; font-size: 1em;
+  line-height: var(--lead-display); overflow-wrap: break-word; line-break: strict;
 }
-.askForm textarea::placeholder { color: var(--text-muted); }
-.index { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 12px; }
+.askForm textarea::placeholder { color: rgb(36 28 22 / 72%); opacity: 1; }
+.index { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; margin-top: 16px; max-width: 36em; }
 .index button {
   min-height: 44px; padding: 0; border: 0; background: none; text-align: left;
-  font-family: var(--font-ui); font-size: 15px;
+  font-family: var(--font-ui); font-size: var(--type-aux); font-weight: 400; color: var(--text-muted);
 }
-.index button span { margin-right: 6px; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.index .cast {
-  margin-left: auto; min-height: 48px; min-width: 7.5rem; padding: 0 22px; border: 0; background: var(--ink); color: #f7f3ea;
-  font-family: var(--font-ui); font-size: 16px; font-weight: 600; letter-spacing: 0.12em; text-align: center;
+.index button span { margin-right: 8px; font-size: var(--type-aux); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.cast {
+  min-height: 48px; min-width: 6.5rem; padding: 0 18px; border: 0; background: var(--ink); color: #f7f3ea;
+  font-family: var(--font-ui); font-size: 16px; font-weight: 500; letter-spacing: 0.12em; text-align: center;
 }
 
 /* ---------- ritual ---------- */
-.ritual { text-align: center; }
-.ritualHeader h1 { font-family: var(--font-ui); font-weight: 600; font-size: clamp(1.3rem, 2.8vw, 1.9rem); color: var(--ink); max-width: 100%; margin: 0 auto; overflow-wrap: anywhere; }
-.steps { display: flex; justify-content: center; gap: 28px; list-style: none; padding: 0; margin: 22px 0 0; flex-wrap: wrap; }
-.steps li { padding: 0 0 2px; border: 0; border-bottom: 1px solid transparent; border-radius: 0; color: var(--text-muted); font-size: .95rem; background: none; }
+.ritual { width: min(40rem, 100%); text-align: left; }
+.ritual .kicker { font-size: var(--type-label); letter-spacing: 0.06em; margin-bottom: 4px; }
+.asked { font-family: var(--font-ui); font-size: var(--type-aux); line-height: 1.5; color: var(--text-muted); overflow-wrap: anywhere; max-width: 36em; }
+.ritual h1 { font-family: var(--font-ui); font-weight: 500; font-size: var(--type-question); line-height: var(--lead-display); margin: 10px 0 12px; }
+.steps { display: flex; gap: 18px; list-style: none; padding: 0; margin: 14px 0 0; flex-wrap: wrap; }
+.steps li { padding: 0 0 2px; border: 0; border-bottom: 1px solid transparent; border-radius: 0; color: var(--text-muted); font-size: var(--type-aux); background: none; }
 .steps li[data-state="current"] { color: var(--ink); border-bottom-color: var(--ink); }
 .steps li[data-state="done"] { color: var(--ink); }
+.now { display: grid; justify-items: start; gap: 12px; margin-top: 8px; min-height: 0; }
 
 .altar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; margin: 36px 0 28px; align-items: end; }
 .altarSlot {
@@ -67,7 +68,7 @@
 }
 .altarSlot[data-active="true"] { border: 0; }
 .altarSlot h2 { font-size: 1rem; color: var(--ink); letter-spacing: 0.08em; font-weight: 700; }
-.slotCaption { color: var(--text); font-size: .9rem; max-width: 18em; }
+.slotCaption { color: var(--text-muted); font-size: var(--type-aux); line-height: 1.5; max-width: 36em; margin-top: 8px; }
 
 .tube { transform-origin: 50% 90%; }
 .tube[data-shaking="true"] { animation: shake .25s ease-in-out infinite; }
@@ -138,9 +139,10 @@
 .tarot[data-flipped="true"] .tarotFace { transform: rotateY(360deg); }
 .tarot[data-flipped="true"] .tarotFace[data-reversed="true"] { transform: rotateY(360deg) rotate(180deg); }
 
-.ritualActions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; }
-.waiting { display: inline-flex; align-items: center; gap: 8px; color: var(--gold-bright); font-family: var(--font-display); font-size: 1.1rem; }
-.ritualNote { margin-top: 18px; color: var(--text-muted); font-size: .86rem; }
+.ritualActions { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 16px; margin-top: 18px; }
+.revealed { margin-top: 12px; font-size: var(--type-aux); line-height: 1.5; color: var(--text-muted); max-width: 36em; overflow-wrap: anywhere; }
+.waiting { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-family: var(--font-ui); font-size: 16px; }
+.ritualNote { margin-top: 16px; color: var(--text-muted); font-size: var(--type-aux); line-height: 1.5; max-width: 36em; }
 
 /* ---------- reading ---------- */
 .reader { max-width: 40rem; margin: 0 auto; }
@@ -160,8 +162,8 @@
 }
 .status { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--ink-muted); margin-bottom: 14px; }
 .sheetHeader { display: flex; gap: 20px; align-items: center; }
-.sheetHeader h1 { font-family: var(--font-display); font-size: 1.65rem; font-weight: 400; line-height: 1.3; color: var(--ink); }
-.sheetQuestion { font-family: var(--font-ui); color: var(--ink-muted); font-size: 13px; line-height: 1.5; margin-bottom: 2px; overflow-wrap: anywhere; }
+.sheetHeader h1 { font-family: var(--font-ui); font-size: var(--type-title); font-weight: 500; line-height: 1.4; color: var(--ink); }
+.sheetQuestion { font-family: var(--font-ui); color: var(--ink-muted); font-size: var(--type-aux); line-height: 1.5; margin-bottom: 2px; overflow-wrap: anywhere; }
 .seal {
   flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
   font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; letter-spacing: 0.04em;
@@ -171,11 +173,11 @@
 .seal[data-tone="even"] { background: #6d5738; }
 .seal[data-tone="bad"] { background: #3d3a52; }
 .seal[data-tone="pending"] { background: transparent; color: var(--ink-muted); box-shadow: inset 0 0 0 1.5px var(--ink); }
-.summary { margin-top: 8px; max-width: 36em; font-family: var(--font-ui); font-size: 13px; line-height: 1.55; color: var(--ink-muted); overflow-wrap: anywhere; }
+.summary { margin-top: 8px; max-width: 34em; font-family: var(--font-ui); font-size: var(--type-aux); line-height: 1.65; color: var(--ink-muted); overflow-wrap: anywhere; }
 .poem {
-  margin: 16px 0 10px; padding: 12px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink);
-  display: grid; gap: 4px; font-family: var(--font-display); font-size: 1.45rem; line-height: 1.75; letter-spacing: 0;
-  background: none;
+  margin: 18px 0 8px; padding: 14px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink);
+  display: grid; gap: 2px; font-family: var(--font-ui); font-weight: 400; font-size: var(--type-poem);
+  line-height: var(--lead-read); letter-spacing: 0; background: none; max-width: 16em;
 }
 .arts { display: grid; grid-template-columns: 1fr; gap: 0; margin-top: 8px; }
 .basis { margin-top: 22px; border-top: 1px solid var(--paper-edge); }
@@ -187,12 +189,12 @@
 .artCard { padding: 16px 0; border: 0; border-top: 1px solid var(--paper-edge); border-radius: 0; background: none; animation: rise .5s var(--ease-out); }
 .artCard:last-child:nth-child(odd) { grid-column: auto; }
 .artCard h2 { font-family: var(--font-ui); font-size: 1rem; font-weight: 600; color: var(--ink); display: grid; gap: 2px; margin-bottom: 4px; }
-.artCard h2 small { font-family: var(--font-ui); font-size: 12px; letter-spacing: 0.08em; color: var(--cinnabar-deep); font-weight: 500; }
-.artCard p { font-family: var(--font-ui); font-size: .95rem; line-height: 1.7; max-width: 40em; }
+.artCard h2 small { font-family: var(--font-ui); font-size: var(--type-aux); letter-spacing: 0.04em; color: var(--cinnabar-deep); font-weight: 500; }
+.artCard p { font-family: var(--font-ui); font-size: 16px; line-height: 1.7; max-width: 36em; }
 .artCard[data-pending="true"] { opacity: .5; }
 .advice { margin-top: 16px; padding: 12px 0 4px; }
-.advice h2 { font-family: var(--font-ui); font-size: 13px; font-weight: 500; color: var(--cinnabar-deep); margin-bottom: 2px; letter-spacing: 0.06em; }
-.advice p { font-family: var(--font-ui); font-weight: 400; font-size: 16px; line-height: 1.6; max-width: 36em; }
+.advice h2 { font-family: var(--font-ui); font-size: var(--type-aux); font-weight: 500; color: var(--cinnabar-deep); margin-bottom: 4px; letter-spacing: 0.04em; }
+.advice p { font-family: var(--font-ui); font-weight: 400; font-size: var(--type-advice); line-height: 1.7; max-width: 32em; }
 .lucky { display: grid; gap: 0; margin: 16px 0 0; }
 .lucky div, .drawStrip div { display: grid; grid-template-columns: 4.5em 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid var(--paper-edge); }
 .lucky dt, .drawStrip dt { color: var(--ink-muted); }
@@ -205,7 +207,7 @@
 .markdown { margin-top: 18px; }
 .markdown h2, .markdown h3 { margin: 18px 0 6px; }
 .markdown p { margin: 0 0 10px; }
-.disclaimer { margin-top: 20px; font-size: .78rem; color: var(--ink-muted); }
+.disclaimer { margin-top: 20px; font-size: var(--type-aux); line-height: 1.5; color: var(--ink-muted); max-width: 36em; }
 .readerActions { display: flex; justify-content: center; margin-top: 28px; }
 
 /* ---------- share card (rendered off-screen for export) ---------- */
@@ -228,22 +230,16 @@
 .shareFoot { font-family: var(--font-body); font-size: .75rem; color: var(--ink-muted); }
 
 /* ---------- responsive ---------- */
-@media (max-width: 860px) {
-  .board { grid-template-columns: 72px minmax(0, 1fr); column-gap: 14px; width: 100%; }
-  .figure { grid-row: 1; }
-  .figure img { width: 72px; outline-offset: 4px; }
-  .askCol h1 { font-size: 32px; margin-bottom: 12px; }
-  .askForm { grid-column: 1 / -1; }
-  .askForm textarea { font-size: 20px; }
-  .index .cast { margin-left: 0; width: 100%; }
+@media (max-width: 720px) {
+  .askRow { grid-template-columns: minmax(0, 1fr); width: 100%; }
+  .askForm textarea { width: 100%; }
+  .cast { width: 100%; }
   .altar { grid-template-columns: 1fr; }
   .altarSlot { min-height: 0; grid-template-rows: auto auto auto; }
 }
 @media (max-width: 420px) {
-  .when { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; align-items: center; }
-  .when label { white-space: nowrap; }
-  .when input[type="text"] { width: 100%; }
-  .datePick { grid-column: 1 / -1; width: 100%; white-space: nowrap; }
+  .when { display: flex; }
+  .when input[type="text"] { width: 6.5rem; }
 }
 @media (max-width: 560px) {
   .askRow, .arts { grid-template-columns: 1fr; }

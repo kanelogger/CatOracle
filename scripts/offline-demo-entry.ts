@@ -56,7 +56,7 @@ function escapeHtml(value: string): string {
 function shell(main: string) {
   root!.innerHTML = `
     <header class="top">
-      <strong>喵玄子</strong>
+      <p class="brand">喵玄子</p>
       <nav>
         <button type="button" data-go="ask">问卦</button>
         <button type="button" data-go="history">签匣</button>
@@ -64,7 +64,15 @@ function shell(main: string) {
       </nav>
     </header>
     <main>${main}</main>
-    <footer>${DEMO_VERSION} · ${DEMO_LABEL}。仅供娱乐。模型生成，不是手绘。</footer>`;
+    <footer>
+      <figure class="colophon">
+        <img src="${portraitUrl}" width="864" height="1152" alt="蓝袍猫道士完整坐姿，手持签筒，身旁有铜钱与竹签。原创示例插画。">
+        <figcaption>
+          <p>模型生成，不是手绘</p>
+          <p>${DEMO_VERSION} · ${DEMO_LABEL}。仅供娱乐。</p>
+        </figcaption>
+      </figure>
+    </footer>`;
   root!.querySelectorAll<HTMLButtonElement>("[data-go]").forEach((button) => {
     button.addEventListener("click", () => {
       window.clearTimeout(timer);
@@ -75,14 +83,15 @@ function shell(main: string) {
   });
 }
 
+function fitQuestion(element: HTMLTextAreaElement) {
+  element.style.height = "auto";
+  element.style.height = `${element.scrollHeight}px`;
+}
+
 function renderAsk() {
   shell(`
-    <section class="board">
-      <figure class="figure">
-        <img src="${portraitUrl}" width="864" height="1152" alt="蓝袍猫道士完整坐姿，手持签筒，身旁有铜钱与竹签。原创示例插画。模型生成，不是手绘。">
-      </figure>
-      <div class="ask-col">
-      <h1 id="ask-title" tabindex="-1">喵玄子</h1>
+    <section class="stage">
+      <h1 id="ask-title" class="visually-hidden" tabindex="-1">问卦</h1>
       <form id="ask-form">
         <div class="when">
           <label for="date">哪一天</label>
@@ -91,14 +100,15 @@ function renderAsk() {
           <input id="date-native" class="date-native" type="date" tabindex="-1" aria-hidden="true" value="${/^\d{4}-\d{2}-\d{2}$/.test(date) ? date : ""}">
         </div>
         <label class="q-label" for="question">问什么</label>
-        <textarea id="question" rows="1" maxlength="1200" placeholder="例如：我明天的面试" ${error ? 'aria-invalid="true" aria-describedby="ask-error"' : ""}>${escapeHtml(question)}</textarea>
+        <div class="ask-row">
+          <textarea id="question" rows="1" maxlength="1200" placeholder="例如：我明天的面试" ${error ? 'aria-invalid="true" aria-describedby="ask-error"' : ""}>${escapeHtml(question)}</textarea>
+          <button type="submit" class="cast">起卦</button>
+        </div>
         ${error ? `<p id="ask-error" role="alert">${escapeHtml(error)}</p>` : ""}
         <div class="index" aria-label="示例问题">
           ${EXAMPLES.map((example, index) => `<button type="button" data-example="${escapeHtml(example)}"><span>0${index + 1}</span>${escapeHtml(example)}</button>`).join("")}
-          <button type="submit" class="cast">起卦</button>
         </div>
       </form>
-      </div>
     </section>`);
   const form = root!.querySelector<HTMLFormElement>("#ask-form")!;
   const questionInput = root!.querySelector<HTMLTextAreaElement>("#question")!;
@@ -127,12 +137,15 @@ function renderAsk() {
   });
   questionInput.addEventListener("input", () => {
     question = questionInput.value;
+    fitQuestion(questionInput);
     if (!error) return;
     error = "";
     questionInput.removeAttribute("aria-invalid");
     questionInput.removeAttribute("aria-describedby");
     document.getElementById("ask-error")?.remove();
   });
+  fitQuestion(questionInput);
+  document.fonts?.ready.then(() => fitQuestion(questionInput));
   if (error) questionInput.focus();
   root!.querySelectorAll<HTMLButtonElement>("[data-example]").forEach((button) => {
     button.addEventListener("click", () => {
@@ -162,8 +175,6 @@ function startRitual(trimmed: string, dateValue: string) {
   const details = describeDraw(draw, target);
 
   const paint = () => {
-    const lotShown = step > 0;
-    const coinsShown = step > 1 ? 6 : tosses;
     const cardShown = step === 3;
     const heads = step === 1 && !animating && tosses > 0 ? draw.coins[tosses - 1] - 6 : -1;
     const coinMarks = [0, 1, 2].map((coin) => {
@@ -184,20 +195,31 @@ function startRitual(trimmed: string, dateValue: string) {
       <div class="tarot-back" aria-hidden="true"><i></i></div>
       <div class="tarot-face" data-reversed="${details.tarot.reversed}"><small>${escapeHtml(details.tarot.numeral)}</small><strong>${escapeHtml(details.tarot.catName)}</strong><span>${escapeHtml(details.tarot.name)}</span></div>
     </div>`;
+    const revealed = [
+      step > 0 ? `第 ${details.lot.number} 签 · ${details.lot.level}` : "",
+      step > 1 ? `本卦「${fullName(details.coins.primary)}」${details.coins.resulting ? `，之卦「${fullName(details.coins.resulting)}」` : ""}` : "",
+    ].filter(Boolean).join("。");
+    const object = step === 0
+      ? tube
+      : step === 1
+        ? `<div class="coins${animating ? " live" : ""}" aria-hidden="true">${coinMarks}</div><ol class="hex">${hex}</ol>`
+        : card;
+    const caption = step === 0 ? "签筒待摇" : step === 1 ? `第 ${Math.min(tosses + 1, 6)} / 6 掷` : cardShown ? `${details.tarot.name} · ${details.tarot.reversed ? "逆位" : "正位"}` : "牌面朝下";
     shell(`
       <section class="ritual">
-      <p class="kicker">猫道士开坛 · 为你所问</p>
-      <h1>「${escapeHtml(trimmed)}」</h1>
+      <p class="kicker">为你所问</p>
+      <p class="asked">${escapeHtml(trimmed)}</p>
       <ol class="steps">
         <li data-state="${step > 0 ? "done" : "current"}">一 · 摇签</li>
         <li data-state="${step > 1 ? "done" : step === 1 ? "current" : "todo"}">二 · 掷钱起卦</li>
         <li data-state="${step > 2 ? "done" : step === 2 ? "current" : "todo"}">三 · 翻牌</li>
       </ol>
-      <section class="altar">
-        <article><h2>猫签</h2>${tube}<p id="lot-caption">${lotShown ? `第 ${details.lot.number} 签 · ${details.lot.level}签` : "签筒待摇"}</p></article>
-        <article><h2>铜钱卦</h2><div class="coins${step === 1 && animating ? " live" : ""}" aria-hidden="true">${coinMarks}</div><ol class="hex">${hex}</ol><p>${step > 1 ? `本卦「${fullName(details.coins.primary)}」${details.coins.resulting ? ` → 之卦「${fullName(details.coins.resulting)}」` : ""}` : step === 1 ? `第 ${Math.min(tosses + 1, 6)} / 6 掷` : "等待摇签"}</p></article>
-        <article><h2>塔罗</h2>${card}<p id="tarot-caption">${cardShown ? `${details.tarot.name} · ${details.tarot.reversed ? "逆位" : "正位"}` : "牌面朝下"}</p></article>
-      </section>
+      <div class="now">
+        <h1>${["一 · 摇签", "二 · 掷钱起卦", "三 · 翻牌", "作法完成"][step]}</h1>
+        ${object}
+      </div>
+      <p class="caption">${caption}</p>
+      ${revealed ? `<p class="revealed">已揭：${escapeHtml(revealed)}</p>` : ""}
       <div class="actions">
         ${step < 3 ? `<button type="button" class="primary" id="act" aria-disabled="${animating || auto ? "true" : "false"}" aria-busy="${animating ? "true" : "false"}">${["摇签筒", "掷铜钱", "翻开塔罗"][step]}${step === 1 ? `（${tosses}/6）` : ""}</button>` : `<p id="ritual-status" tabindex="-1">签文已至</p>`}
         ${step < 3 && !auto ? `<button type="button" id="auto">一键作法</button>` : ""}

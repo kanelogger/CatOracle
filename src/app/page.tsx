@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { X } from "lucide-react";
+import { ORACLE_PORTRAIT_SRC } from "@/components/art";
 import { AskForm } from "@/components/ask-form";
 import { HistoryPanel } from "@/components/history-panel";
 import { ReadingView } from "@/components/reading-view";
@@ -317,7 +318,13 @@ export default function Home() {
         )}
       </main>
       <footer className="site-footer">
-        <span>{DEMO_VERSION} · {DEMO_LABEL}。仅供娱乐。模型生成，不是手绘。</span>
+        <figure className="colophon">
+          <img src={ORACLE_PORTRAIT_SRC} width={864} height={1152} alt="蓝袍猫道士完整坐姿，手持签筒，身旁有铜钱与竹签。原创示例插画。" />
+          <figcaption>
+            <p>模型生成，不是手绘</p>
+            <p>{DEMO_VERSION} · {DEMO_LABEL}。仅供娱乐。</p>
+          </figcaption>
+        </figure>
       </footer>
     </div>
   );

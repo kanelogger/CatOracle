@@ -1,6 +1,6 @@
 .page { max-width: 980px; margin: 0 auto; }
 .pageHeader { margin-bottom: 26px; }
-.title { font-size: clamp(1.7rem, 3.4vw, 2.3rem); color: var(--gold-bright); }
+.title { font-family: var(--font-ui); font-size: var(--type-title); font-weight: 500; color: var(--ink); }
 .intro { color: var(--text-muted); margin-top: 8px; max-width: 40em; }
 .busyNote { padding: 10px 14px; border-radius: 8px; background: #f3ead8; color: var(--text); margin-bottom: 18px; font-size: .9rem; }
 .fieldError { color: var(--error); font-size: .85rem; }
@@ -86,8 +86,8 @@
   background: var(--cinnabar); color: #f7f3ea; font-family: var(--font-display); font-weight: 600; transform: none;
 }
 .historyContent { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.historyContent strong { font-family: var(--font-ui); font-weight: 600; font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.historyMeta { display: flex; flex-wrap: wrap; gap: 2px 12px; color: var(--text-muted); font-size: .8rem; }
+.historyContent strong { font-family: var(--font-ui); font-weight: 500; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+.historyMeta { display: flex; flex-wrap: wrap; gap: 2px 12px; color: var(--text-muted); font-size: var(--type-aux); }
 .emptyPortrait { width: min(180px, 60vw); margin: 0; }
 .emptyPortrait img { width: 100%; height: auto; object-fit: contain; }
 .emptyPortrait figcaption { color: var(--text-muted); font-size: .78rem; }
