@@ -4,7 +4,7 @@ import { fullName, LINE_NAMES } from "./ritual/iching";
 import type { LotLevel } from "./ritual/lots";
 import { validateReading, type ArtKey, type OracleReading, type Verdict } from "./reading-schema";
 
-export const DEMO_VERSION = "demo v0.4";
+export const DEMO_VERSION = "demo v0.5";
 export const DEMO_LABEL = "示例签 · 未调用模型";
 
 const VERDICT_ORDER = ["大吉", "吉", "小吉", "平", "小凶", "凶"] as const satisfies readonly Verdict[];
@@ -55,9 +55,9 @@ export function demoReadingFromDraw(question: string, draw: DrawResult, targetDa
   const reading: OracleReading = {
     verdict: verdictFor(details),
     title: clip(`${details.lot.level}签·${details.tarot.catName}`, 20),
-    summary: `${DEMO_LABEL}。${DEMO_VERSION}。所问「${subject}」，第 ${details.lot.number} 签为${details.lot.level}签；铜钱本卦「${primary}」${
+    summary: `所问「${subject}」。第 ${details.lot.number} 签为${details.lot.level}签；铜钱本卦「${primary}」${
       resulting ? `，之卦「${resulting}」` : "，无变爻"
-    }；塔罗${details.tarot.name}${facing}。下面只复述这次抽出的结果。`,
+    }；塔罗${details.tarot.name}${facing}。${DEMO_LABEL}。`,
     arts: [
       art(
         "ziwei",
@@ -88,7 +88,7 @@ export function demoReadingFromDraw(question: string, draw: DrawResult, targetDa
       ),
     ],
     poem: [...details.lot.poem],
-    advice: `先做一件和「${subject}」有关的小事。${DEMO_LABEL}，${DEMO_VERSION}。`,
+    advice: `先做一件和「${subject}」有关的小事。`,
     lucky: { color: luck.color, direction: luck.direction, hour: `${branch}时` },
   };
   const valid = validateReading(reading);

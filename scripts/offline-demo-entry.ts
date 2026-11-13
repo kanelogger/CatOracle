@@ -54,7 +54,6 @@ function shell(main: string) {
   root!.innerHTML = `
     <header class="top">
       <strong>喵玄子</strong>
-      <span class="badge">${DEMO_VERSION}</span>
       <nav>
         <button type="button" data-go="ask">问卦</button>
         <button type="button" data-go="history">签匣</button>
@@ -62,7 +61,7 @@ function shell(main: string) {
       </nav>
     </header>
     <main>${main}</main>
-    <footer>${DEMO_LABEL}。仅供娱乐。模型生成，不是手绘。</footer>`;
+    <footer>${DEMO_VERSION} · ${DEMO_LABEL}。仅供娱乐。模型生成，不是手绘。</footer>`;
   root!.querySelectorAll<HTMLButtonElement>("[data-go]").forEach((button) => {
     button.addEventListener("click", () => {
       window.clearTimeout(timer);
@@ -83,7 +82,11 @@ function renderAsk() {
     <h1>问猫道士</h1>
     <form id="ask-form">
       <label for="date">哪一天 <span>不填就是今天</span></label>
-      <input id="date" type="date" value="${escapeHtml(date)}">
+      <div class="date-line">
+        <input id="date" type="text" inputmode="numeric" autocomplete="off" size="8" value="${escapeHtml(date)}">
+        <button type="button" id="pick-date">选日子</button>
+        <input id="date-native" class="date-native" type="date" tabindex="-1" aria-hidden="true" value="${/^\d{4}-\d{2}-\d{2}$/.test(date) ? date : ""}">
+      </div>
       <label for="question">问什么</label>
       <textarea id="question" maxlength="1200" placeholder="例如：我明天的面试" ${error ? 'aria-invalid="true" aria-describedby="ask-error"' : ""}>${escapeHtml(question)}</textarea>
       ${error ? `<p id="ask-error" role="alert">${escapeHtml(error)}</p>` : ""}
@@ -99,6 +102,15 @@ function renderAsk() {
   const form = root!.querySelector<HTMLFormElement>("#ask-form")!;
   const questionInput = root!.querySelector<HTMLTextAreaElement>("#question")!;
   const dateInput = root!.querySelector<HTMLInputElement>("#date")!;
+  const nativeDate = root!.querySelector<HTMLInputElement>("#date-native")!;
+  root!.querySelector("#pick-date")!.addEventListener("click", () => {
+    if (typeof nativeDate.showPicker === "function") nativeDate.showPicker();
+    else nativeDate.click();
+  });
+  nativeDate.addEventListener("change", () => {
+    date = nativeDate.value;
+    dateInput.value = date;
+  });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     question = questionInput.value;
@@ -151,7 +163,21 @@ function startRitual(trimmed: string, dateValue: string) {
     const lotShown = step > 0;
     const coinsShown = step > 1 ? 6 : tosses;
     const cardShown = step === 3;
+    const heads = step === 1 && !animating && tosses > 0 ? draw.coins[tosses - 1] - 6 : -1;
+    const coinMarks = [0, 1, 2].map((coin) => {
+      const blank = heads < 0;
+      const face = blank ? "blank" : coin < heads ? "head" : "tail";
+      const label = blank ? "" : coin < heads ? "字" : "背";
+      return `<i data-face="${face}">${label}</i>`;
+    }).join("");
+    const tube = step === 0
+      ? `<svg class="tube${animating ? " live" : ""}" width="96" height="128" viewBox="0 0 120 160" aria-hidden="true"><rect x="27" y="18" width="6" height="62" fill="#c4a574"/><rect x="41" y="26" width="6" height="62" fill="#c4a574"/><rect x="55" y="18" width="6" height="62" fill="#c4a574"/><rect x="69" y="26" width="6" height="62" fill="#c4a574"/><rect x="83" y="18" width="6" height="62" fill="#c4a574"/><rect x="30" y="8" width="8" height="22" fill="#8e3a2a"/><path d="M20 60h80l-8 92H28Z" fill="#6b442c" stroke="#241c16" stroke-width="2"/><text x="60" y="118" text-anchor="middle" font-size="22" fill="#f6efe2">签</text></svg>`
+      : `<div class="lotstick"><strong>第 ${details.lot.number} 签</strong><em>${details.lot.level}签</em></div>`;
+    const card = cardShown
+      ? `<div class="card face"><b>${escapeHtml(details.tarot.name)}</b><span>${details.tarot.reversed ? "逆位" : "正位"}</span></div>`
+      : `<div class="card" aria-hidden="true"><i></i></div>`;
     shell(`
+      <section class="ritual">
       <p class="kicker">猫道士开坛 · 为你所问</p>
       <h1>「${escapeHtml(trimmed)}」</h1>
       <ol class="steps">
@@ -160,16 +186,17 @@ function startRitual(trimmed: string, dateValue: string) {
         <li data-state="${step > 2 ? "done" : step === 2 ? "current" : "todo"}">三 · 翻牌</li>
       </ol>
       <section class="altar">
-        <article><h2>猫签</h2><p id="lot-caption">${lotShown ? `第 ${details.lot.number} 签 · ${details.lot.level}签` : "签筒待摇"}</p></article>
-        <article><h2>铜钱卦</h2><p>${step > 1 ? `本卦「${fullName(details.coins.primary)}」${details.coins.resulting ? ` → 之卦「${fullName(details.coins.resulting)}」` : ""}` : step === 1 ? `第 ${Math.min(tosses + 1, 6)} / 6 掷` : "等待摇签"}</p><p>已见 ${coinsShown} 爻</p></article>
-        <article><h2>塔罗</h2><p id="tarot-caption">${cardShown ? `${details.tarot.name} · ${details.tarot.reversed ? "逆位" : "正位"}` : "牌面朝下"}</p></article>
+        <article><h2>猫签</h2>${tube}<p id="lot-caption">${lotShown ? `第 ${details.lot.number} 签 · ${details.lot.level}签` : "签筒待摇"}</p></article>
+        <article><h2>铜钱卦</h2><div class="coins${step === 1 && animating ? " live" : ""}" aria-hidden="true">${coinMarks}</div><p>${step > 1 ? `本卦「${fullName(details.coins.primary)}」${details.coins.resulting ? ` → 之卦「${fullName(details.coins.resulting)}」` : ""}` : step === 1 ? `第 ${Math.min(tosses + 1, 6)} / 6 掷` : "等待摇签"}</p>${coinsShown > 0 ? `<p>已见 ${coinsShown} 爻</p>` : ""}</article>
+        <article><h2>塔罗</h2>${card}<p id="tarot-caption">${cardShown ? `${details.tarot.name} · ${details.tarot.reversed ? "逆位" : "正位"}` : "牌面朝下"}</p></article>
       </section>
       <div class="actions">
         ${step < 3 ? `<button type="button" class="primary" id="act" ${animating || auto ? "disabled" : ""}>${["摇签筒", "掷铜钱", "翻开塔罗"][step]}${step === 1 ? `（${tosses}/6）` : ""}</button>` : `<p>签文已至</p>`}
         ${step < 3 && !auto ? `<button type="button" id="auto">一键作法</button>` : ""}
         <button type="button" id="cancel">取消这一卦</button>
       </div>
-      <p class="hint">签、卦、牌在按下起卦时已在本机生成。${DEMO_VERSION}，不请求模型。</p>`);
+      <p class="hint">签、卦、牌在按下起卦时已在本机生成。${DEMO_VERSION}，不请求模型。</p>
+      </section>`);
     root!.querySelector("#act")?.addEventListener("click", act);
     root!.querySelector("#auto")?.addEventListener("click", () => {
       auto = true;
@@ -231,6 +258,7 @@ function renderReading(item: StoredReading, warning = "") {
   const details = describeDraw(item.draw, target);
   const view = item.result;
   shell(`
+    <div class="reading">
     <p class="status" role="status">${DEMO_LABEL} · ${DEMO_VERSION}</p>
     ${warning ? `<p class="hint" role="status">${escapeHtml(warning)}</p>` : ""}
     <article class="sheet" id="reading">
@@ -249,8 +277,8 @@ function renderReading(item: StoredReading, warning = "") {
         <div><dt>塔罗</dt><dd>${details.tarot.name}${details.tarot.reversed ? "（逆）" : "（正）"}</dd></div>
         <div><dt>太阳</dt><dd>${details.sunSign.symbol} ${details.sunSign.name}</dd></div>
       </dl>
-      <pre class="source">${escapeHtml(drawSummary(details))}</pre>
-    </article>`);
+    </article>
+    </div>`);
 }
 
 function renderHistory() {

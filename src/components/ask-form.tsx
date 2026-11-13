@@ -1,6 +1,6 @@
 "use client";
 
-import type { FormEvent, RefObject } from "react";
+import { useRef, type FormEvent, RefObject } from "react";
 import { OraclePortrait } from "./art";
 import styles from "./oracle.module.css";
 
@@ -18,6 +18,7 @@ interface AskFormProps {
 
 export function AskForm(props: AskFormProps) {
   const { question, date, error, inputRef } = props;
+  const pickerRef = useRef<HTMLInputElement>(null);
   return (
     <section className={styles.ask} aria-labelledby="ask-title">
       <OraclePortrait className={styles.hero} />
@@ -26,7 +27,38 @@ export function AskForm(props: AskFormProps) {
         <form className={styles.askForm} onSubmit={props.onSubmit} noValidate>
           <div className={styles.field}>
             <label htmlFor="date">哪一天 <span>不填就是今天</span></label>
-            <input id="date" type="date" value={date} onChange={(event) => props.onDateChange(event.target.value)} />
+            <div className={styles.dateLine}>
+              <input
+                id="date"
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                size={8}
+                value={date}
+                onChange={(event) => props.onDateChange(event.target.value)}
+              />
+              <button
+                type="button"
+                className={styles.datePick}
+                onClick={() => {
+                  const picker = pickerRef.current;
+                  if (!picker) return;
+                  if (typeof picker.showPicker === "function") picker.showPicker();
+                  else picker.click();
+                }}
+              >
+                选日子
+              </button>
+              <input
+                ref={pickerRef}
+                className={styles.dateNative}
+                type="date"
+                tabIndex={-1}
+                aria-hidden="true"
+                value={/^\d{4}-\d{2}-\d{2}$/.test(date) ? date : ""}
+                onChange={(event) => props.onDateChange(event.target.value)}
+              />
+            </div>
           </div>
           <label htmlFor="question">问什么</label>
           <textarea

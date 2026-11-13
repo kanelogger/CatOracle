@@ -277,7 +277,7 @@ export default function Home() {
       <a className="skip-link" href="#main">跳到主要内容</a>
       <header className="site-header">
         <button className="brand" type="button" onClick={() => backToAsk()} disabled={busy} aria-label="喵玄子 CatOracle，回到问卦">
-          <span>喵玄子</span><small>CatOracle</small><span className="demo-badge">{DEMO_VERSION}</span>
+          <span>喵玄子</span>
         </button>
         <nav aria-label="主导航">
           {([["oracle", "问卦"], ["history", "签匣"], ["settings", "请神"]] as const).map(([key, label]) => (
@@ -317,7 +317,7 @@ export default function Home() {
         )}
       </main>
       <footer className="site-footer">
-        <span>{DEMO_LABEL}。仅供娱乐。模型生成，不是手绘。</span>
+        <span>{DEMO_VERSION} · {DEMO_LABEL}。仅供娱乐。模型生成，不是手绘。</span>
       </footer>
     </div>
   );

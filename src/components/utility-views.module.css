@@ -9,7 +9,7 @@
 
 /* ---------- settings ---------- */
 .settingsLayout { display: grid; grid-template-columns: 240px 1fr; gap: 24px; align-items: start; }
-.configSidebar { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--night-line); border-radius: var(--radius); background: #fffdf8; box-shadow: 0 8px 24px rgb(61 50 40 / 5%); }
+.configSidebar { display: grid; gap: 10px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .sidebarHeading { display: flex; justify-content: space-between; align-items: baseline; }
 .sidebarHeading h2 { font-size: 1rem; color: var(--gold); }
 .sidebarHeading span { color: var(--text-muted); font-size: .8rem; }
@@ -25,7 +25,7 @@
 .configItem svg { color: var(--gold); flex: none; }
 .unsaved { font-size: .82rem; color: var(--gold); padding: 4px 12px; }
 
-.settingsForm { display: grid; gap: 20px; padding: clamp(18px, 3vw, 28px); border: 1px solid var(--night-line); border-radius: var(--radius); background: #fffdf8; box-shadow: 0 8px 24px rgb(61 50 40 / 5%); }
+.settingsForm { display: grid; gap: 20px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .providerGrid { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; }
 .providerGrid legend { font-size: .9rem; color: var(--gold-bright); margin-bottom: 8px; }
 .providerCard {
@@ -45,8 +45,8 @@
 .field > label { font-size: .9rem; color: var(--gold-bright); }
 .field > label span { color: var(--text-muted); font-size: .8rem; margin-left: 6px; }
 .field input:not([type="checkbox"]) {
-  width: 100%; min-height: 44px; border: 1px solid var(--night-line); border-radius: 10px;
-  background: #fffdf8; padding: 10px 12px;
+  width: 100%; min-height: 44px; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0;
+  background: transparent; padding: 10px 0;
 }
 .field input:focus { border-color: var(--gold); outline: none; }
 .field input[readonly] { color: var(--text-muted); }
@@ -77,13 +77,13 @@
 .historyList { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .historyRow {
   width: 100%; display: flex; align-items: center; gap: 16px; text-align: left; padding: 14px 16px;
-  border-radius: var(--radius); border: 1px solid var(--night-line); background: #fffdf8; color: var(--text);
+  border-radius: 0; border: 0; border-bottom: 1px solid var(--night-line); background: transparent; color: var(--text);
 }
 .historyRow:not(:disabled):hover { border-color: var(--gold); }
 .historyRow > svg { color: var(--gold); flex: none; }
 .historySeal {
-  flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 8px;
-  background: var(--cinnabar); color: #fff4e6; font-family: var(--font-display); font-weight: 700; transform: rotate(-5deg);
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 0;
+  background: var(--cinnabar); color: #f7f3ea; font-family: var(--font-display); font-weight: 600; transform: none;
 }
 .historyContent { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .historyContent strong { font-family: var(--font-display); font-size: 1.08rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
