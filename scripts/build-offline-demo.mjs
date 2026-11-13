@@ -36,7 +36,7 @@ const html = `<!DOCTYPE html>
   <style>
     /* LXGW WenKai subset, SIL OFL 1.1. License: public/fonts/lxgw-wenkai-screen-OFL.txt */
     ${fontCss}
-    :root { color-scheme: light; --paper:#f7f3ea; --ink:#241c16; --muted:#5a4e43; --line:#d5c7b4; --error:#8d3b2c; --ui: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "WenQuanYi Micro Hei", sans-serif; --display: "LXGW WenKai", "Songti SC", "STSong", "Noto Serif CJK SC", serif; --type-label: 15px; --type-aux: 15px; --type-question: clamp(30px, 4.6vw, 40px); --type-poem: clamp(22px, 2.2vw, 26px); --type-advice: 18px; --type-title: 20px; --lead-display: 1.4; --lead-read: 1.8; }
+    :root { color-scheme: light; --paper:#f7f3ea; --ink:#241c16; --muted:#5a4e43; --line:#d5c7b4; --error:#8d3b2c; --ui: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "WenQuanYi Micro Hei", sans-serif; --display: "LXGW WenKai", "Songti SC", "STSong", "Noto Serif CJK SC", serif; --type-label: 15px; --type-aux: 15px; --type-question: clamp(34px, 6.5vw, 84px); --type-poem: clamp(26px, 2.6vw, 34px); --type-advice: 18px; --type-title: 22px; --lead-display: 1.22; --lead-read: 1.8; }
     * { box-sizing: border-box; }
     body { margin: 0; min-width: 320px; background: #efe6d6; color: var(--ink); font: 400 16px/1.65 var(--ui); }
     h1, h2, h3 { font-family: var(--ui); font-weight: 500; line-height: 1.4; margin: 0; }
@@ -55,22 +55,22 @@ const html = `<!DOCTYPE html>
     .colophon img { width: 64px; height: auto; outline: 1px solid var(--line); outline-offset: 3px; }
     .colophon figcaption { display: grid; gap: 2px; }
     .colophon p { font-size: var(--type-aux); line-height: 1.5; color: var(--muted); }
-    .stage { width: min(40rem, 100%); }
+    .stage { width: 100%; padding-top: clamp(28px, 6vh, 64px); }
     .when { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 18px; }
     .when label, .q-label { font-size: var(--type-label); color: var(--muted); letter-spacing: .04em; }
     .q-label { display: block; margin: 0 0 6px; }
     .when input[type="text"] { width: 7rem; min-width: 0; min-height: 44px; border: 0; border-bottom: 1px solid var(--line); background: transparent; padding: 0 0 2px; font-size: 16px; }
     #pick-date { border: 0; background: transparent; min-height: 44px; padding: 0 2px; font-size: var(--type-label); color: var(--muted); }
     .date-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-    .ask-row { display: grid; grid-template-columns: minmax(0, 10em) auto; gap: 14px 16px; align-items: end; width: max-content; max-width: 100%; font-size: var(--type-question); }
+    .ask-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; font-size: var(--type-question); }
     textarea { width: 100%; max-width: 100%; min-height: 1.4em; margin: 0; resize: none; overflow: hidden; border: 0; border-bottom: 1px solid var(--ink); background: transparent; padding: 0 0 .08em; font-family: var(--ui); font-weight: 400; font-size: 1em; line-height: var(--lead-display); overflow-wrap: break-word; line-break: strict; }
     textarea::placeholder { color: rgb(36 28 22 / 72%); opacity: 1; }
     #ask-error { color: var(--error); margin: 8px 0 0; font-size: var(--type-aux); }
     .index { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; margin-top: 16px; max-width: 36em; }
     .index button { min-height: 44px; padding: 0; border: 0; background: none; text-align: left; font-size: var(--type-aux); color: var(--muted); }
     .index button span { margin-right: 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .cast, .primary { min-height: 48px; min-width: 6.5rem; padding: 0 18px; border: 0; background: var(--ink); color: #f7f3ea; font-size: 16px; font-weight: 500; letter-spacing: .12em; }
-    .ritual { width: min(40rem, 100%); text-align: left; }
+    .cast, .primary { justify-self: start; min-height: 52px; min-width: 7.25rem; padding: 0 22px; border: 0; background: var(--ink); color: #f7f3ea; font-size: 16px; font-weight: 500; letter-spacing: .12em; }
+    .ritual { width: 100%; text-align: left; }
     .ritual h1 { font-family: var(--ui); font-weight: 500; font-size: var(--type-question); line-height: var(--lead-display); margin: 10px 0 12px; }
     .kicker { color: var(--muted); font-size: var(--type-label); letter-spacing: .06em; margin-bottom: 4px; }
     .hint, .caption, .revealed { color: var(--muted); font-size: var(--type-aux); line-height: 1.5; max-width: 36em; }
@@ -111,7 +111,7 @@ const html = `<!DOCTYPE html>
     .actions button:not(.primary) { min-height: 44px; border: 0; background: transparent; color: var(--muted); padding: 0 2px; }
     #auto { border-bottom: 1px solid var(--ink); color: var(--ink); border-radius: 0; }
     .ritual .hint { display: block; margin-top: 14px; }
-    .reading { max-width: 40rem; }
+    .reading { width: 100%; max-width: none; }
     details.basis { margin-top: 22px; border-top: 1px solid var(--line); }
     details.basis summary { min-height: 44px; display: list-item; list-style: none; cursor: pointer; font-size: 15px; }
     details.basis summary::-webkit-details-marker { display: none; }
@@ -143,7 +143,7 @@ const html = `<!DOCTYPE html>
     @keyframes rattle { 50% { transform: rotate(8deg); } }
     @keyframes flip { to { transform: rotateY(360deg); } }
     @keyframes wobble { 50% { transform: translateY(-8px) rotate(-3deg); } }
-    @media (max-width: 720px) { main, .top, footer { padding-inline: 16px; } .ask-row { grid-template-columns: minmax(0, 1fr); width: 100%; } textarea { width: 100%; } .cast, .actions .primary { width: 100%; } }
+    @media (max-width: 720px) { :root { --type-question: clamp(36px, 9.2vw, 40px); } main, .top, footer { padding-inline: 16px; } .stage { padding-top: 12px; } textarea { width: 100%; } .cast, .actions .primary { width: 100%; } }
     @media (max-width: 380px) { nav { gap: 12px; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
   </style>
