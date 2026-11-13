@@ -133,6 +133,7 @@ function renderAsk() {
     questionInput.removeAttribute("aria-describedby");
     document.getElementById("ask-error")?.remove();
   });
+  if (error) questionInput.focus();
   root!.querySelectorAll<HTMLButtonElement>("[data-example]").forEach((button) => {
     button.addEventListener("click", () => {
       question = button.dataset.example ?? "";
@@ -198,14 +199,17 @@ function startRitual(trimmed: string, dateValue: string) {
         <article><h2>塔罗</h2>${card}<p id="tarot-caption">${cardShown ? `${details.tarot.name} · ${details.tarot.reversed ? "逆位" : "正位"}` : "牌面朝下"}</p></article>
       </section>
       <div class="actions">
-        ${step < 3 ? `<button type="button" class="primary" id="act" ${animating || auto ? "disabled" : ""}>${["摇签筒", "掷铜钱", "翻开塔罗"][step]}${step === 1 ? `（${tosses}/6）` : ""}</button>` : `<p>签文已至</p>`}
+        ${step < 3 ? `<button type="button" class="primary" id="act" aria-disabled="${animating || auto ? "true" : "false"}" aria-busy="${animating ? "true" : "false"}">${["摇签筒", "掷铜钱", "翻开塔罗"][step]}${step === 1 ? `（${tosses}/6）` : ""}</button>` : `<p id="ritual-status" tabindex="-1">签文已至</p>`}
         ${step < 3 && !auto ? `<button type="button" id="auto">一键作法</button>` : ""}
         <button type="button" id="cancel">取消这一卦</button>
       </div>
       <p class="hint">签、卦、牌在按下起卦时已在本机生成。${DEMO_VERSION}，不请求模型。</p>
       </section>`);
-    document.getElementById("act")?.focus();
-    root!.querySelector("#act")?.addEventListener("click", act);
+    (document.getElementById("act") ?? document.getElementById("ritual-status"))?.focus();
+    root!.querySelector("#act")?.addEventListener("click", () => {
+      if (document.getElementById("act")?.getAttribute("aria-disabled") === "true") return;
+      act();
+    });
     root!.querySelector("#auto")?.addEventListener("click", () => {
       auto = true;
       paint();

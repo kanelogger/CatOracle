@@ -59,7 +59,7 @@ const html = `<!DOCTYPE html>
     .when input[type="text"] { width: 6.5rem; min-width: 0; border: 0; border-bottom: 1px solid var(--ink); background: transparent; padding: 0 0 2px; font-size: 15px; }
     #pick-date { border: 0; background: none; min-height: 44px; padding: 0 2px; text-decoration: underline; text-underline-offset: 3px; }
     .date-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-    textarea { width: 100%; min-height: 0; margin-top: 8px; resize: vertical; border: 0; border-bottom: 1px solid var(--ink); background: transparent; padding: 8px 0 10px; font-family: var(--display); font-size: clamp(28px, 3vw, 40px); line-height: 1.25; }
+    textarea { width: 100%; min-height: 0; max-width: 100%; margin-top: 8px; resize: vertical; border: 0; border-bottom: 1px solid var(--ink); background: transparent; padding: 8px 0 10px; font-family: var(--ui); font-weight: 400; font-size: clamp(22px, 3vw, 32px); line-height: 1.5; overflow-wrap: anywhere; }
     textarea::placeholder { color: var(--muted); }
     #ask-error { color: var(--error); margin: 8px 0 0; }
     .index { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 12px; }
@@ -68,7 +68,7 @@ const html = `<!DOCTYPE html>
     .index .cast { margin-left: auto; min-height: 48px; min-width: 7.5rem; padding: 0 22px; border: 0; background: var(--ink); color: #f7f3ea; font-size: 16px; font-weight: 600; letter-spacing: .12em; text-align: center; }
     .primary { min-height: 48px; min-width: 7.5rem; padding: 0 18px; border: 0; background: var(--ink); color: #f7f3ea; font-weight: 600; letter-spacing: .08em; }
     .ritual { text-align: center; }
-    .ritual h1 { font-family: var(--display); font-weight: 400; font-size: clamp(1.45rem, 3vw, 1.9rem); }
+    .ritual h1 { font-family: var(--ui); font-weight: 600; font-size: clamp(1.35rem, 3vw, 1.8rem); max-width: 100%; overflow-wrap: anywhere; }
     .kicker, .hint { color: var(--muted); font-size: 13px; }
     ol.steps { display: flex; justify-content: center; gap: 22px; list-style: none; padding: 0; margin: 14px 0 8px; color: var(--muted); font-size: 14px; }
     ol.steps li { border-bottom: 1px solid transparent; padding-bottom: 2px; }
@@ -106,7 +106,13 @@ const html = `<!DOCTYPE html>
     .actions button:not(.primary) { min-height: 44px; border: 0; border-bottom: 1px solid var(--ink); background: transparent; color: var(--ink); padding: 0 0 2px; }
     .reading { max-width: 40rem; }
     details.basis { margin-top: 22px; border-top: 1px solid var(--line); }
-    details.basis summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+    details.basis summary { min-height: 44px; display: list-item; list-style: none; cursor: pointer; font-size: 15px; }
+    details.basis summary::-webkit-details-marker { display: none; }
+    details.basis summary::before { content: "▸"; display: inline-block; width: 1.2em; }
+    details.basis[open] summary::before { content: "▾"; }
+    details.basis summary:focus-visible { outline: 2px solid #241c16; outline-offset: 4px; }
+    button[aria-disabled="true"] { cursor: progress; }
+    .asked, .core { overflow-wrap: anywhere; max-width: 100%; }
     .sheet { display: grid; gap: 12px; }
     .sheet-head { display: flex; gap: 16px; align-items: center; }
     .sheet-head h1, .advice p, blockquote { font-family: var(--display); font-weight: 400; }

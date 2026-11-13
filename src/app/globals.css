@@ -50,7 +50,7 @@ body {
 button, input, textarea, select { font: inherit; color: inherit; }
 button { touch-action: manipulation; cursor: pointer; }
 a { color: var(--gold); text-underline-offset: 4px; }
-button:disabled { cursor: not-allowed; opacity: .45; }
+button:disabled, button[aria-disabled="true"] { cursor: progress; }
 :focus-visible { outline: 2px solid #241c16; outline-offset: 3px; border-radius: 0; }
 h1, h2, h3 { font-family: var(--font-ui); font-weight: 600; line-height: 1.35; margin: 0; }
 p { margin: 0; }

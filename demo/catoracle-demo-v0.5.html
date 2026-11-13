@@ -31,7 +31,7 @@
     .when input[type="text"] { width: 6.5rem; min-width: 0; border: 0; border-bottom: 1px solid var(--ink); background: transparent; padding: 0 0 2px; font-size: 15px; }
     #pick-date { border: 0; background: none; min-height: 44px; padding: 0 2px; text-decoration: underline; text-underline-offset: 3px; }
     .date-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-    textarea { width: 100%; min-height: 0; margin-top: 8px; resize: vertical; border: 0; border-bottom: 1px solid var(--ink); background: transparent; padding: 8px 0 10px; font-family: var(--display); font-size: clamp(28px, 3vw, 40px); line-height: 1.25; }
+    textarea { width: 100%; min-height: 0; max-width: 100%; margin-top: 8px; resize: vertical; border: 0; border-bottom: 1px solid var(--ink); background: transparent; padding: 8px 0 10px; font-family: var(--ui); font-weight: 400; font-size: clamp(22px, 3vw, 32px); line-height: 1.5; overflow-wrap: anywhere; }
     textarea::placeholder { color: var(--muted); }
     #ask-error { color: var(--error); margin: 8px 0 0; }
     .index { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 12px; }
@@ -40,7 +40,7 @@
     .index .cast { margin-left: auto; min-height: 48px; min-width: 7.5rem; padding: 0 22px; border: 0; background: var(--ink); color: #f7f3ea; font-size: 16px; font-weight: 600; letter-spacing: .12em; text-align: center; }
     .primary { min-height: 48px; min-width: 7.5rem; padding: 0 18px; border: 0; background: var(--ink); color: #f7f3ea; font-weight: 600; letter-spacing: .08em; }
     .ritual { text-align: center; }
-    .ritual h1 { font-family: var(--display); font-weight: 400; font-size: clamp(1.45rem, 3vw, 1.9rem); }
+    .ritual h1 { font-family: var(--ui); font-weight: 600; font-size: clamp(1.35rem, 3vw, 1.8rem); max-width: 100%; overflow-wrap: anywhere; }
     .kicker, .hint { color: var(--muted); font-size: 13px; }
     ol.steps { display: flex; justify-content: center; gap: 22px; list-style: none; padding: 0; margin: 14px 0 8px; color: var(--muted); font-size: 14px; }
     ol.steps li { border-bottom: 1px solid transparent; padding-bottom: 2px; }
@@ -78,7 +78,13 @@
     .actions button:not(.primary) { min-height: 44px; border: 0; border-bottom: 1px solid var(--ink); background: transparent; color: var(--ink); padding: 0 0 2px; }
     .reading { max-width: 40rem; }
     details.basis { margin-top: 22px; border-top: 1px solid var(--line); }
-    details.basis summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+    details.basis summary { min-height: 44px; display: list-item; list-style: none; cursor: pointer; font-size: 15px; }
+    details.basis summary::-webkit-details-marker { display: none; }
+    details.basis summary::before { content: "▸"; display: inline-block; width: 1.2em; }
+    details.basis[open] summary::before { content: "▾"; }
+    details.basis summary:focus-visible { outline: 2px solid #241c16; outline-offset: 4px; }
+    button[aria-disabled="true"] { cursor: progress; }
+    .asked, .core { overflow-wrap: anywhere; max-width: 100%; }
     .sheet { display: grid; gap: 12px; }
     .sheet-head { display: flex; gap: 16px; align-items: center; }
     .sheet-head h1, .advice p, blockquote { font-family: var(--display); font-weight: 400; }
@@ -976,6 +982,7 @@
       questionInput.removeAttribute("aria-describedby");
       document.getElementById("ask-error")?.remove();
     });
+    if (error) questionInput.focus();
     root.querySelectorAll("[data-example]").forEach((button) => {
       button.addEventListener("click", () => {
         question = button.dataset.example ?? "";
@@ -1036,14 +1043,17 @@
         <article><h2>\u5854\u7F57<\/h2>${card}<p id="tarot-caption">${cardShown ? `${details.tarot.name} \xB7 ${details.tarot.reversed ? "\u9006\u4F4D" : "\u6B63\u4F4D"}` : "\u724C\u9762\u671D\u4E0B"}<\/p><\/article>
       <\/section>
       <div class="actions">
-        ${step < 3 ? `<button type="button" class="primary" id="act" ${animating || auto ? "disabled" : ""}>${["\u6447\u7B7E\u7B52", "\u63B7\u94DC\u94B1", "\u7FFB\u5F00\u5854\u7F57"][step]}${step === 1 ? `\uFF08${tosses}/6\uFF09` : ""}<\/button>` : `<p>\u7B7E\u6587\u5DF2\u81F3<\/p>`}
+        ${step < 3 ? `<button type="button" class="primary" id="act" aria-disabled="${animating || auto ? "true" : "false"}" aria-busy="${animating ? "true" : "false"}">${["\u6447\u7B7E\u7B52", "\u63B7\u94DC\u94B1", "\u7FFB\u5F00\u5854\u7F57"][step]}${step === 1 ? `\uFF08${tosses}/6\uFF09` : ""}<\/button>` : `<p id="ritual-status" tabindex="-1">\u7B7E\u6587\u5DF2\u81F3<\/p>`}
         ${step < 3 && !auto ? `<button type="button" id="auto">\u4E00\u952E\u4F5C\u6CD5<\/button>` : ""}
         <button type="button" id="cancel">\u53D6\u6D88\u8FD9\u4E00\u5366<\/button>
       <\/div>
       <p class="hint">\u7B7E\u3001\u5366\u3001\u724C\u5728\u6309\u4E0B\u8D77\u5366\u65F6\u5DF2\u5728\u672C\u673A\u751F\u6210\u3002${DEMO_VERSION}\uFF0C\u4E0D\u8BF7\u6C42\u6A21\u578B\u3002<\/p>
       <\/section>`);
-      document.getElementById("act")?.focus();
-      root.querySelector("#act")?.addEventListener("click", act);
+      (document.getElementById("act") ?? document.getElementById("ritual-status"))?.focus();
+      root.querySelector("#act")?.addEventListener("click", () => {
+        if (document.getElementById("act")?.getAttribute("aria-disabled") === "true") return;
+        act();
+      });
       root.querySelector("#auto")?.addEventListener("click", () => {
         auto = true;
         paint();

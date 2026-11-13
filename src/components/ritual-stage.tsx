@@ -53,8 +53,15 @@ export function RitualStage({ question, draw, targetDate, waiting, onDone, onSto
   const [animating, setAnimating] = useState(false);
   const [auto, setAuto] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const actRef = useRef<HTMLButtonElement>(null);
+  const statusRef = useRef<HTMLParagraphElement>(null);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
+
+  useEffect(() => {
+    if (step < 3) actRef.current?.focus();
+    else statusRef.current?.focus();
+  }, [step]);
 
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
@@ -146,17 +153,17 @@ export function RitualStage({ question, draw, targetDate, waiting, onDone, onSto
       <div className={styles.ritualActions}>
         {step < 3 ? (
           <>
-            <button type="button" className="primary-button" onClick={act} disabled={animating || auto}>
+            <button type="button" className="primary-button" ref={actRef} onClick={() => { if (!animating && !auto) act(); }} aria-disabled={animating || auto} aria-busy={animating}>
               {ACTION_LABELS[step]}{step === 1 ? `（${tosses}/6）` : ""}
             </button>
             {!auto && (
-              <button type="button" className="secondary-button" onClick={() => setAuto(true)}>
+              <button type="button" className="secondary-button" onClick={() => { setAuto(true); requestAnimationFrame(() => actRef.current?.focus()); }}>
                 一键作法
               </button>
             )}
           </>
         ) : (
-          <p className={styles.waiting} role="status">
+          <p className={styles.waiting} role="status" tabIndex={-1} ref={statusRef}>
             {waiting && <LoaderCircle size={18} className="spin" aria-hidden="true" />}
             {waiting ? "猫道士正在推演五术…" : "签文已至"}
           </p>
