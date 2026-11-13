@@ -12,6 +12,7 @@ import {
 import { beijingDate } from "@/lib/ritual/astro";
 import { describeDraw, type DrawDetails } from "@/lib/ritual/draw";
 import { fullName } from "@/lib/ritual/iching";
+import { DEMO_LABEL, DEMO_VERSION } from "@/lib/demo-reading";
 import type { Reading } from "@/lib/types";
 import { HexagramLines } from "./ritual-stage";
 import styles from "./oracle.module.css";
@@ -103,7 +104,8 @@ const ShareCard = forwardRef<HTMLDivElement, { reading: Reading; view: PartialRe
     return (
       <div className={styles.shareStage} aria-hidden="true" inert>
         <div ref={ref} className={styles.shareCard}>
-          <p className={styles.shareBrand}>喵玄子 · CatOracle</p>
+          <p className={styles.shareBrand}>喵玄子 · CatOracle{reading.isDemo ? ` · ${DEMO_VERSION}` : ""}</p>
+          {reading.isDemo && <p className={styles.shareFoot}>{DEMO_LABEL}</p>}
           <div className={styles.seal} data-tone={view.verdict ? VERDICT_TONE[view.verdict] : "even"}>{view.verdict}</div>
           <p className={styles.sheetQuestion}>{reading.question}{reading.date ? ` · ${reading.date}` : ""}</p>
           <h2 className={styles.shareTitle}>{view.title}</h2>
@@ -133,7 +135,7 @@ export function ReadingView(props: ReadingViewProps) {
     [reading.draw, reading.date, reading.createdAt],
   );
   const status = reading.isDemo
-    ? "示例签 · 未调用模型"
+    ? `${DEMO_LABEL} · ${DEMO_VERSION}`
     : busy ? "签文书写中" : reading.interrupted ? "已中断 · 部分内容" : `${reading.modelName} 所书`;
 
   async function exportImage() {

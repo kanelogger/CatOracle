@@ -1,0 +1,255 @@
+import { DEMO_QUESTION } from "../src/lib/demo";
+import { DEMO_LABEL, DEMO_VERSION, demoReadingFromDraw } from "../src/lib/demo-reading";
+import { beijingDate } from "../src/lib/ritual/astro";
+import { createDraw, describeDraw, drawSummary, type DrawResult } from "../src/lib/ritual/draw";
+import { fullName } from "../src/lib/ritual/iching";
+import type { OracleReading } from "../src/lib/reading-schema";
+
+const HISTORY_KEY = "catoracle.history.v1";
+const EXAMPLES = [
+  { question: "黄仁勋的吉凶", date: "2026-11-19" },
+  { question: "我明天的面试", date: "" },
+  { question: "这周我的桃花运", date: "" },
+  { question: "我家猫今天会不会拆家", date: "" },
+];
+
+interface StoredReading {
+  id: string;
+  question: string;
+  date?: string;
+  draw: DrawResult;
+  result: OracleReading;
+  content: string;
+  createdAt: string;
+  modelName: string;
+  isDemo: true;
+}
+
+const root = document.querySelector<HTMLElement>("#app");
+if (!root) throw new Error("missing #app");
+
+let question = "";
+let date = "";
+let error = "";
+let timer = 0;
+
+function loadHistory(): StoredReading[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter((item) => item && typeof item === "object").slice(0, 20) as StoredReading[] : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory(items: StoredReading[]) {
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, 20)));
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]!));
+}
+
+function shell(main: string) {
+  root!.innerHTML = `
+    <header class="top">
+      <strong>喵玄子</strong>
+      <span class="badge">${DEMO_VERSION}</span>
+      <nav>
+        <button type="button" data-go="ask">问卦</button>
+        <button type="button" data-go="history">签匣</button>
+      </nav>
+    </header>
+    <main>${main}</main>
+    <footer>猫言猫语，仅供娱乐。${DEMO_LABEL}。不连接模型。</footer>`;
+  root!.querySelectorAll<HTMLButtonElement>("[data-go]").forEach((button) => {
+    button.addEventListener("click", () => {
+      window.clearTimeout(timer);
+      if (button.dataset.go === "history") renderHistory();
+      else renderAsk();
+    });
+  });
+}
+
+function renderAsk() {
+  shell(`
+    <h1>问猫道士，某人某天，是吉是凶</h1>
+    <p class="hint">未填写 API Key。点「起卦」会在本机走完示例作法，不调用模型。${DEMO_VERSION}。</p>
+    <form id="ask-form">
+      <label for="question">问谁，问什么</label>
+      <textarea id="question" maxlength="1200">${escapeHtml(question)}</textarea>
+      <div class="examples">
+        ${EXAMPLES.map((example) => `<button type="button" data-example="${escapeHtml(example.question)}" data-date="${example.date}">${escapeHtml(example.question)}${example.date ? ` · ${example.date.slice(5)}` : ""}</button>`).join("")}
+      </div>
+      <label for="date">哪一天 <span>不填就是今天</span></label>
+      <input id="date" type="date" value="${escapeHtml(date)}">
+      ${error ? `<p id="ask-error" role="alert">${escapeHtml(error)}</p>` : ""}
+      <div class="actions">
+        <button type="submit" class="primary">起卦</button>
+        <button type="button" id="sample">示例起卦</button>
+      </div>
+    </form>`);
+  const form = root!.querySelector<HTMLFormElement>("#ask-form")!;
+  const questionInput = root!.querySelector<HTMLTextAreaElement>("#question")!;
+  const dateInput = root!.querySelector<HTMLInputElement>("#date")!;
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    question = questionInput.value;
+    date = dateInput.value;
+    const trimmed = question.trim();
+    if (!trimmed) {
+      error = "先写下想问谁、问什么。";
+      renderAsk();
+      return;
+    }
+    error = "";
+    startRitual(trimmed, date);
+  });
+  root!.querySelectorAll<HTMLButtonElement>("[data-example]").forEach((button) => {
+    button.addEventListener("click", () => {
+      question = button.dataset.example ?? "";
+      date = button.dataset.date ?? "";
+      error = "";
+      renderAsk();
+    });
+  });
+  root!.querySelector("#sample")!.addEventListener("click", () => {
+    question = questionInput.value.trim() || DEMO_QUESTION;
+    date = dateInput.value;
+    error = "";
+    startRitual(question, date);
+  });
+}
+
+function startRitual(trimmed: string, dateValue: string) {
+  const createdAt = new Date().toISOString();
+  const draw = createDraw(trimmed);
+  const target = dateValue || beijingDate(new Date(createdAt));
+  let step = 0;
+  let tosses = 0;
+  let animating = false;
+  let auto = false;
+  const details = describeDraw(draw, target);
+
+  const paint = () => {
+    const lotShown = step > 0;
+    const coinsShown = step > 1 ? 6 : tosses;
+    const cardShown = step === 3;
+    shell(`
+      <p class="kicker">猫道士开坛 · 为你所问</p>
+      <h1>「${escapeHtml(trimmed)}」</h1>
+      <ol class="steps">
+        <li data-state="${step > 0 ? "done" : "current"}">一 · 摇签</li>
+        <li data-state="${step > 1 ? "done" : step === 1 ? "current" : "todo"}">二 · 掷钱起卦</li>
+        <li data-state="${step > 2 ? "done" : step === 2 ? "current" : "todo"}">三 · 翻牌</li>
+      </ol>
+      <section class="altar">
+        <article><h2>猫签</h2><p id="lot-caption">${lotShown ? `第 ${details.lot.number} 签 · ${details.lot.level}签` : "签筒待摇"}</p></article>
+        <article><h2>铜钱卦</h2><p>${step > 1 ? `本卦「${fullName(details.coins.primary)}」${details.coins.resulting ? ` → 之卦「${fullName(details.coins.resulting)}」` : ""}` : step === 1 ? `第 ${Math.min(tosses + 1, 6)} / 6 掷` : "等待摇签"}</p><p>已见 ${coinsShown} 爻</p></article>
+        <article><h2>塔罗</h2><p id="tarot-caption">${cardShown ? `${details.tarot.name} · ${details.tarot.reversed ? "逆位" : "正位"}` : "牌面朝下"}</p></article>
+      </section>
+      <div class="actions">
+        ${step < 3 ? `<button type="button" class="primary" id="act" ${animating || auto ? "disabled" : ""}>${["摇签筒", "掷铜钱", "翻开塔罗"][step]}${step === 1 ? `（${tosses}/6）` : ""}</button>` : `<p>签文已至</p>`}
+        ${step < 3 && !auto ? `<button type="button" id="auto">一键作法</button>` : ""}
+        <button type="button" id="cancel">取消这一卦</button>
+      </div>
+      <p class="hint">签、卦、牌在按下起卦时已在本机生成。${DEMO_VERSION}，不请求模型。</p>`);
+    root!.querySelector("#act")?.addEventListener("click", act);
+    root!.querySelector("#auto")?.addEventListener("click", () => {
+      auto = true;
+      paint();
+      window.clearTimeout(timer);
+      timer = window.setTimeout(act, reduced() ? 0 : 380);
+    });
+    root!.querySelector("#cancel")!.addEventListener("click", () => {
+      window.clearTimeout(timer);
+      question = trimmed;
+      date = dateValue;
+      renderAsk();
+    });
+  };
+
+  const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const act = () => {
+    if (animating || step === 3) return;
+    animating = true;
+    paint();
+    const duration = reduced() ? 20 : step === 1 ? 650 : 1000;
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      animating = false;
+      if (step === 0) step = 1;
+      else if (step === 1) {
+        tosses += 1;
+        if (tosses === 6) step = 2;
+      } else {
+        step = 3;
+        const result = demoReadingFromDraw(trimmed, draw, target);
+        const item: StoredReading = {
+          id: crypto.randomUUID(),
+          question: trimmed,
+          date: dateValue || undefined,
+          draw,
+          result,
+          content: JSON.stringify(result),
+          createdAt,
+          modelName: DEMO_VERSION,
+          isDemo: true,
+        };
+        saveHistory([item, ...loadHistory().filter((record) => record.id !== item.id)]);
+        paint();
+        window.setTimeout(() => renderReading(item), reduced() ? 20 : 400);
+        return;
+      }
+      paint();
+      if (auto) timer = window.setTimeout(act, reduced() ? 0 : step === 1 && tosses > 0 ? 120 : 380);
+    }, duration);
+  };
+  paint();
+}
+
+function renderReading(item: StoredReading) {
+  const target = item.date ?? beijingDate(new Date(item.createdAt));
+  const details = describeDraw(item.draw, target);
+  const view = item.result;
+  shell(`
+    <p class="status" role="status">${DEMO_LABEL} · ${DEMO_VERSION}</p>
+    <article class="sheet" id="reading">
+      <p class="seal">${escapeHtml(view.verdict)}</p>
+      <p>${escapeHtml(item.question)}${item.date ? ` · ${escapeHtml(item.date)}` : ""}</p>
+      <h1>${escapeHtml(view.title)}</h1>
+      <p>${escapeHtml(view.summary)}</p>
+      <blockquote>${view.poem.map((line) => `<span>${escapeHtml(line)}</span>`).join("")}</blockquote>
+      ${view.arts.map((art) => `<section><h2>${escapeHtml(art.headline)}</h2><p>${escapeHtml(art.text)}</p></section>`).join("")}
+      <h2>猫道士寄语</h2>
+      <p>${escapeHtml(view.advice)}</p>
+      <dl class="strip">
+        <div><dt>猫签</dt><dd>第 ${details.lot.number} 签 · ${details.lot.level}</dd></div>
+        <div><dt>铜钱卦</dt><dd>${fullName(details.coins.primary)}${details.coins.resulting ? ` → ${fullName(details.coins.resulting)}` : ""}</dd></div>
+        <div><dt>梅花</dt><dd>${fullName(details.meihua.hexagram)}</dd></div>
+        <div><dt>塔罗</dt><dd>${details.tarot.name}${details.tarot.reversed ? "（逆）" : "（正）"}</dd></div>
+        <div><dt>太阳</dt><dd>${details.sunSign.symbol} ${details.sunSign.name}</dd></div>
+      </dl>
+      <pre class="source">${escapeHtml(drawSummary(details))}</pre>
+    </article>`);
+}
+
+function renderHistory() {
+  const items = loadHistory();
+  shell(`
+    <h1>签匣</h1>
+    <p>最近 20 张签文，只保存在当前浏览器。</p>
+    ${items.length ? `<ol class="history">${items.map((item, index) => `
+      <li><button type="button" data-open="${index}">
+        <strong>${escapeHtml(item.question)}</strong>
+        <span>${escapeHtml(item.result?.verdict ?? "签")} · ${DEMO_LABEL} · ${DEMO_VERSION}</span>
+      </button></li>`).join("")}</ol>` : `<div class="empty"><h2>签匣还空着</h2><p>问过一卦之后，签文会留在这里。</p></div>`}`);
+  root!.querySelectorAll<HTMLButtonElement>("[data-open]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const item = loadHistory()[Number(button.dataset.open)];
+      if (item) renderReading(item);
+    });
+  });
+}
+
+renderAsk();

@@ -2,6 +2,7 @@
 
 import type { FormEvent, RefObject } from "react";
 import { Settings2 } from "lucide-react";
+import { DEMO_VERSION } from "@/lib/demo-reading";
 import type { ModelConfig } from "@/lib/types";
 import { BaguaRing, CatDaoist } from "./art";
 import styles from "./oracle.module.css";
@@ -95,12 +96,12 @@ export function AskForm(props: AskFormProps) {
 
           {error && <p id="ask-error" className={styles.error} role="alert">{error}</p>}
           {!active.apiKey && (
-            <p className={styles.hint}>还没有填写 API Key。点「起卦」会先带你去设置，问题会帮你留着。</p>
+            <p className={styles.hint}>未填写 API Key。点「起卦」会在本机走完示例作法，不调用模型。{DEMO_VERSION}。</p>
           )}
 
           <div className={styles.askActions}>
             <button type="submit" className="primary-button">起卦</button>
-            <button type="button" className="text-button" onClick={props.onDemo}>先看一张示例签</button>
+            <button type="button" className="text-button" onClick={props.onDemo}>示例起卦</button>
           </div>
         </form>
       </div>

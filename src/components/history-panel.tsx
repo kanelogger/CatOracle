@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Trash2 } from "lucide-react";
+import { DEMO_LABEL, DEMO_VERSION } from "@/lib/demo-reading";
 import type { Reading } from "@/lib/types";
 import { CatDaoist } from "./art";
 import styles from "./utility-views.module.css";
@@ -71,7 +72,8 @@ export function HistoryPanel({ records, busy, onOpen, onClear, onBack }: History
                       <time dateTime={record.createdAt}>{formatDate(record.createdAt)}</time>
                       {record.date && <span>所问 {record.date}</span>}
                       {record.interrupted && <span>部分内容</span>}
-                      {record.isDemo && <span>示例</span>}
+                      {record.isDemo && <span>{DEMO_LABEL}</span>}
+                      {record.isDemo && <span>{DEMO_VERSION}</span>}
                     </span>
                   </span>
                   <ArrowRight size={18} aria-hidden="true" />

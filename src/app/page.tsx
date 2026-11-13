@@ -10,7 +10,8 @@ import { SettingsPanel } from "@/components/settings-panel";
 import {
   DEFAULT_CONFIG, clearHistory, loadHistory, loadModelConfigs, saveHistory, saveModelConfigs, streamOracle,
 } from "@/lib/client";
-import { DEMO_DRAW, DEMO_QUESTION, DEMO_RESULT } from "@/lib/demo";
+import { DEMO_QUESTION } from "@/lib/demo";
+import { DEMO_LABEL, DEMO_VERSION, demoReadingFromDraw } from "@/lib/demo-reading";
 import { parseFinalReading, readingToMarkdown } from "@/lib/reading-schema";
 import { beijingDate } from "@/lib/ritual/astro";
 import { createDraw, describeDraw, drawSummary } from "@/lib/ritual/draw";
@@ -32,7 +33,7 @@ function toMarkdown(reading: Reading): string {
     ? `\n\n---\n本次作法\n\n${drawSummary(describeDraw(reading.draw, reading.date ?? beijingDate(new Date(reading.createdAt))))
         .split("\n").map((line) => `- ${line}`).join("\n")}`
     : "";
-  return `# ${reading.question}${reading.date ? `（${reading.date}）` : ""}\n\n${reading.isDemo ? "> 示例签，未调用模型。\n\n" : ""}${body}${draw}\n\n---\nCatOracle 喵玄子 · 猫咪只负责脑洞，现实请交给事实。仅供娱乐。`;
+  return `# ${reading.question}${reading.date ? `（${reading.date}）` : ""}\n\n${reading.isDemo ? `> ${DEMO_LABEL}。${DEMO_VERSION}。\n\n` : ""}${body}${draw}\n\n---\nCatOracle 喵玄子 · 猫咪只负责脑洞，现实请交给事实。仅供娱乐。`;
 }
 
 export default function Home() {
@@ -51,8 +52,10 @@ export default function Home() {
   const abortRef = useRef<AbortController | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const recordsRef = useRef<Reading[]>([]);
+  const readingRef = useRef<Reading | null>(null);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const active = configs.find((config) => config.id === activeId) ?? configs[0] ?? DEFAULT_CONFIG;
+  readingRef.current = reading;
 
   useEffect(() => {
     const saved = loadModelConfigs();
@@ -111,8 +114,7 @@ export default function Home() {
       return;
     }
     if (!active.apiKey.trim()) {
-      setNotice("先填写自己的 API Key，保存后回来起卦。问题已为你留着。");
-      navigate("settings");
+      beginDemo(trimmed, date);
       return;
     }
     const controller = new AbortController();
@@ -162,19 +164,60 @@ export default function Home() {
     }
   }
 
-  function showDemo() {
-    if (busy) return;
-    setQuestion(DEMO_QUESTION);
-    setDate("");
+  function beginDemo(trimmed: string, dateValue: string) {
+    const item: Reading = {
+      id: crypto.randomUUID(),
+      question: trimmed,
+      date: dateValue || undefined,
+      draw: createDraw(trimmed),
+      content: "",
+      createdAt: new Date().toISOString(),
+      modelName: DEMO_VERSION,
+      isDemo: true,
+    };
+    setNotice("");
     setError("");
     setCopied(false);
-    setReading({
-      id: crypto.randomUUID(), question: DEMO_QUESTION, draw: DEMO_DRAW, result: DEMO_RESULT,
-      content: JSON.stringify(DEMO_RESULT), createdAt: new Date().toISOString(), modelName: "示例", isDemo: true,
-    });
+    setReading(item);
     setTab("oracle");
+    setStage("ritual");
+    setBusy(true);
+    focusHeading();
+  }
+
+  function finishRitual() {
+    const current = readingRef.current;
+    if (current?.isDemo && current.draw) {
+      const target = current.date ?? beijingDate(new Date(current.createdAt));
+      const result = demoReadingFromDraw(current.question, current.draw, target);
+      const complete: Reading = { ...current, result, content: JSON.stringify(result) };
+      setReading(complete);
+      keepReading(complete);
+      setBusy(false);
+      setStage("read");
+      focusHeading();
+      return;
+    }
     setStage("read");
     focusHeading();
+  }
+
+  function stopRitual() {
+    if (readingRef.current?.isDemo) {
+      setBusy(false);
+      setReading(null);
+      setStage("ask");
+      setError("");
+      return;
+    }
+    abortRef.current?.abort();
+  }
+
+  function showDemo() {
+    if (busy) return;
+    const trimmed = question.trim() || DEMO_QUESTION;
+    setQuestion(trimmed);
+    beginDemo(trimmed, date);
   }
 
   function openRecord(record: Reading) {
@@ -242,7 +285,7 @@ export default function Home() {
       <a className="skip-link" href="#main">跳到主要内容</a>
       <header className="site-header">
         <button className="brand" type="button" onClick={() => backToAsk()} disabled={busy} aria-label="喵玄子 CatOracle，回到问卦">
-          <span>喵玄子</span><small>CatOracle</small>
+          <span>喵玄子</span><small>CatOracle</small><span className="demo-badge">{DEMO_VERSION}</span>
         </button>
         <nav aria-label="主导航">
           {([["oracle", "问卦"], ["history", "签匣"], ["settings", "请神"]] as const).map(([key, label]) => (
@@ -260,13 +303,14 @@ export default function Home() {
       <main id="main">
         {tab === "oracle" && stage === "ask" && (
           <AskForm question={question} date={date} error={error} configs={configs} activeId={activeId} active={active}
-            inputRef={inputRef} onQuestionChange={setQuestion} onDateChange={setDate} onSelectModel={setActiveId}
+            inputRef={inputRef} onQuestionChange={(value) => { setQuestion(value); setError(""); }}
+            onDateChange={(value) => { setDate(value); setError(""); }} onSelectModel={setActiveId}
             onSettings={() => navigate("settings")} onSubmit={ask} onDemo={showDemo} />
         )}
         {tab === "oracle" && stage === "ritual" && reading?.draw && (
           <RitualStage question={reading.question} draw={reading.draw} targetDate={reading.date ?? beijingDate()}
-            waiting={busy && !reading.content.trim()} onDone={() => { setStage("read"); focusHeading(); }}
-            onStop={() => abortRef.current?.abort()} />
+            waiting={busy && !reading.content.trim() && !reading.isDemo} onDone={finishRitual}
+            onStop={stopRitual} />
         )}
         {tab === "oracle" && stage === "read" && reading && (
           <ReadingView reading={reading} busy={busy} error={error} copied={copied} onCopy={copyReading}
