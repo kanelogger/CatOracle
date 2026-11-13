@@ -1,7 +1,6 @@
 "use client";
 
 import type { FormEvent, RefObject } from "react";
-import { DEMO_LABEL, DEMO_VERSION } from "@/lib/demo-reading";
 import { OraclePortrait } from "./art";
 import styles from "./oracle.module.css";
 
@@ -24,7 +23,6 @@ export function AskForm(props: AskFormProps) {
       <OraclePortrait className={styles.hero} />
       <div className={styles.askBody}>
         <h1 id="ask-title" tabIndex={-1}>问猫道士</h1>
-        <p className={styles.hint}>{DEMO_LABEL}。{DEMO_VERSION}。仅供娱乐。</p>
         <form className={styles.askForm} onSubmit={props.onSubmit} noValidate>
           <div className={styles.field}>
             <label htmlFor="date">哪一天 <span>不填就是今天</span></label>
@@ -42,6 +40,7 @@ export function AskForm(props: AskFormProps) {
             aria-invalid={!!error}
             aria-describedby={error ? "ask-error" : undefined}
           />
+          {error && <p id="ask-error" className={styles.error} role="alert">{error}</p>}
           <div className={styles.examples} aria-label="示例问题">
             {EXAMPLES.map((example) => (
               <button key={example} type="button" onClick={() => props.onQuestionChange(example)}>
@@ -49,7 +48,6 @@ export function AskForm(props: AskFormProps) {
               </button>
             ))}
           </div>
-          {error && <p id="ask-error" className={styles.error} role="alert">{error}</p>}
           <div className={styles.askActions}>
             <button type="submit" className="primary-button">起卦</button>
           </div>

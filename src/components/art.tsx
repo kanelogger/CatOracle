@@ -11,11 +11,6 @@ export function OraclePortrait({ className }: { className?: string }) {
         width={864}
         height={1152}
       />
-      <figcaption>
-        原创示例插画。
-        <br />
-        不是手绘。
-      </figcaption>
     </figure>
   );
 }

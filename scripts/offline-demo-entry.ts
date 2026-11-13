@@ -62,7 +62,7 @@ function shell(main: string) {
       </nav>
     </header>
     <main>${main}</main>
-    <footer>${DEMO_LABEL}。仅供娱乐。插画为 CatOracle 生成的原创示例，模型生成，不是手绘。</footer>`;
+    <footer>${DEMO_LABEL}。仅供娱乐。模型生成，不是手绘。</footer>`;
   root!.querySelectorAll<HTMLButtonElement>("[data-go]").forEach((button) => {
     button.addEventListener("click", () => {
       window.clearTimeout(timer);
@@ -76,20 +76,18 @@ function shell(main: string) {
 function renderAsk() {
   shell(`
     <figure class="portrait">
-      <img src="${portraitUrl}" width="864" height="1152" alt="蓝袍猫道士完整坐姿，手持签筒，身旁有铜钱与竹签。原创示例插画。">
-      <figcaption>原创示例插画。<br>不是手绘。</figcaption>
+      <img src="${portraitUrl}" width="864" height="1152" alt="蓝袍猫道士完整坐姿，手持签筒，身旁有铜钱与竹签。原创示例插画。模型生成，不是手绘。">
     </figure>
     <h1>问猫道士</h1>
-    <p class="hint">${DEMO_LABEL}。${DEMO_VERSION}。仅供娱乐。</p>
     <form id="ask-form">
       <label for="date">哪一天 <span>不填就是今天</span></label>
       <input id="date" type="date" value="${escapeHtml(date)}">
       <label for="question">问什么</label>
-      <textarea id="question" maxlength="1200" placeholder="例如：我明天的面试">${escapeHtml(question)}</textarea>
-      <div class="examples">
+      <textarea id="question" maxlength="1200" placeholder="例如：我明天的面试" ${error ? 'aria-invalid="true" aria-describedby="ask-error"' : ""}>${escapeHtml(question)}</textarea>
+      ${error ? `<p id="ask-error" role="alert">${escapeHtml(error)}</p>` : ""}
+      <div class="examples" aria-label="示例问题">
         ${EXAMPLES.map((example) => `<button type="button" data-example="${escapeHtml(example)}">${escapeHtml(example)}</button>`).join("")}
       </div>
-      ${error ? `<p id="ask-error" role="alert">${escapeHtml(error)}</p>` : ""}
       <div class="actions">
         <button type="submit" class="primary">起卦</button>
       </div>
@@ -103,12 +101,20 @@ function renderAsk() {
     date = dateInput.value;
     const trimmed = question.trim();
     if (!trimmed) {
-      error = "先写下想问谁、问什么。";
+      error = "先写下想问什么。";
       renderAsk();
       return;
     }
     error = "";
     startRitual(trimmed, date);
+  });
+  questionInput.addEventListener("input", () => {
+    question = questionInput.value;
+    if (!error) return;
+    error = "";
+    questionInput.removeAttribute("aria-invalid");
+    questionInput.removeAttribute("aria-describedby");
+    document.getElementById("ask-error")?.remove();
   });
   root!.querySelectorAll<HTMLButtonElement>("[data-example]").forEach((button) => {
     button.addEventListener("click", () => {

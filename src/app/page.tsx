@@ -103,7 +103,7 @@ export default function Home() {
     setError("");
     const trimmed = question.trim();
     if (!trimmed) {
-      setError("先写下想问谁、问什么。");
+      setError("先写下想问什么。");
       inputRef.current?.focus();
       return;
     }
@@ -317,8 +317,7 @@ export default function Home() {
         )}
       </main>
       <footer className="site-footer">
-        <span>{DEMO_LABEL}。仅供娱乐。</span>
-        <small>插画为 CatOracle 生成的原创示例，模型生成，不是手绘。</small>
+        <span>{DEMO_LABEL}。仅供娱乐。模型生成，不是手绘。</span>
       </footer>
     </div>
   );

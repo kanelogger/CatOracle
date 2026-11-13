@@ -212,8 +212,7 @@
 /* ---------- responsive ---------- */
 @media (max-width: 860px) {
   .ask { grid-template-columns: 1fr; }
-  .hero { width: min(132px, 34vw); margin: 0 auto 4px; padding: 8px; }
-  .hero figcaption { display: none; }
+  .hero { width: min(88px, 24vw); margin: 0 auto 8px; padding: 6px; }
   .altar { grid-template-columns: 1fr; }
   .altarSlot { min-height: 0; }
 }
