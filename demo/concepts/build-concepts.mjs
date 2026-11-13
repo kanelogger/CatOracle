@@ -62,70 +62,91 @@ const a = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>喵玄子概念 A · 书脊横句</title>
+<title>喵玄子概念 A · 问句</title>
 <style>
 ${shared}
-.sheet { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 28px 36px; width: min(1040px, calc(100% - 64px)); margin: 48px auto 32px; align-items: start; }
-.spine h1 { writing-mode: vertical-rl; font-family: var(--display); font-weight: 400; font-size: 34px; letter-spacing: .18em; line-height: 1; margin: 0 0 18px; }
-.spine figure { margin: 0; width: 96px; }
-.spine img { display: block; width: 96px; height: auto; outline: 1px solid var(--line); outline-offset: 4px; }
-.spine figcaption { margin-top: 8px; font-size: 11px; line-height: 1.45; color: var(--muted); }
-.spine figcaption span { display: block; }
-.date-row { margin-bottom: 18px; }
-.ask-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: end; }
-textarea { font-size: 32px; line-height: 1.35; padding: 4px 0 8px; border-bottom: 1px solid var(--ink); min-height: 0; }
-textarea::placeholder { color: var(--muted); }
-.index { margin-top: 14px; }
-#note { margin-top: 10px; }
+:root { --q-size: clamp(34px, 6.5vw, 84px); }
+body { min-height: 100dvh; display: flex; flex-direction: column; }
+.bar { justify-content: space-between; border-bottom: 0; padding: 20px 48px 0; }
+.brand { margin: 0; font-family: var(--display); font-weight: 400; font-size: 18px; letter-spacing: .16em; line-height: 1; }
+.bar nav { display: flex; gap: 20px; }
+.bar button { font-size: 15px; }
+.bar button[aria-current="page"] { color: var(--ink); }
+main { flex: 1 0 auto; width: min(1080px, calc(100% - 112px)); margin: 0 auto; padding: clamp(96px, 15vh, 136px) 0 16px; }
+.date-row { margin: 0 0 18px; gap: 12px 16px; flex-wrap: wrap; }
+.date-row label { font-size: 14px; color: var(--muted); letter-spacing: .06em; }
+.date-row input { width: 6.5rem; min-width: 0; font-size: 15px; border-bottom-color: var(--line); }
+.date-btn { font-size: 14px; color: var(--muted); border-bottom-color: transparent; }
+.q-label { display: block; margin: 0 0 4px; font-size: 13px; letter-spacing: .08em; color: var(--muted); }
+.ask { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 28px; align-items: end; }
+textarea { font-family: var(--ui); font-weight: 400; font-size: var(--q-size); line-height: 1.22; min-height: 1.22em; padding: 0 0 .06em; border-bottom: 1px solid var(--ink); resize: none; overflow: hidden; }
+textarea::placeholder { color: rgba(36, 28, 22, .78); opacity: 1; }
+.go { min-width: 7.25rem; min-height: 52px; margin-bottom: 1px; }
+#note { margin: 8px 0 0; min-height: 0; }
+.index { margin-top: 18px; gap: 0 28px; }
+.index button { font-size: 15px; color: var(--muted); }
+.colophon { display: flex; align-items: center; gap: 12px; margin-top: 28px; }
+.colophon img { width: 52px; height: auto; outline: 1px solid var(--line); outline-offset: 3px; }
+.colophon p { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted); white-space: nowrap; }
 @media (max-width: 720px) {
-  .bar { padding-inline: 16px; }
-  .sheet { grid-template-columns: 1fr; width: min(100% - 32px, 1040px); margin-top: 20px; gap: 16px; }
-  .spine { display: flex; align-items: center; gap: 12px; }
-  .spine h1 { writing-mode: horizontal-tb; font-size: 28px; letter-spacing: .06em; margin: 0; }
-  .spine figure { width: 56px; display: flex; align-items: center; gap: 8px; }
-  .spine img { width: 56px; }
-  .spine figcaption { margin: 0; white-space: nowrap; }
-  .spine figcaption span { display: inline; }
-  .spine figcaption span + span::before { content: "，"; }
-  .ask-row { grid-template-columns: 1fr; gap: 10px; }
-  textarea { font-size: 22px; }
+  .bar { padding: 16px 16px 0; }
+  .brand { font-size: 17px; letter-spacing: .1em; }
+  main { width: min(100% - 32px, 1080px); padding-top: clamp(48px, 7vh, 72px); }
+  .ask { grid-template-columns: minmax(0, 1fr); }
+  textarea { font-size: clamp(36px, 9.2vw, 40px); }
   .go { width: 100%; }
+  .colophon { margin-top: 28px; }
 }
 </style>
 </head>
 <body>
 <header class="bar">
+  <p class="brand">喵玄子</p>
   <nav aria-label="主导航">
-    <button type="button">问卦</button>
+    <button type="button" aria-current="page">问卦</button>
     <button type="button">签匣</button>
     <button type="button">请神</button>
   </nav>
 </header>
-<div class="sheet">
-  <div class="spine">
-    <h1>喵玄子</h1>
-    <figure>
-      <img src="data:image/jpeg;base64,${cat}" width="864" height="1152" alt="蓝袍猫道士坐姿。原创示例插画。">
-      <figcaption><span>模型生成</span><span>不是手绘</span></figcaption>
-    </figure>
-  </div>
+<main>
   <form id="ask">
     <div class="date-row">
       <label for="date">哪一天</label>
       <input id="date" type="text" inputmode="numeric" autocomplete="off" placeholder="今天" value="">
       <button type="button" class="date-btn" id="pick">选择日期</button>
-      <input id="native" type="date" tabindex="-1" aria-hidden="true" class="native">
+      <input id="native" type="date" tabindex="-1" aria-hidden="true">
     </div>
-    <div class="ask-row">
-      <textarea id="question" rows="1" placeholder="例如：我明天的面试" aria-label="问什么"></textarea>
+    <label class="q-label" for="question">问什么</label>
+    <div class="ask">
+      <textarea id="question" rows="1" placeholder="例如：我明天的面试" aria-describedby="note"></textarea>
       <button class="go" type="submit">起卦</button>
     </div>
-    <div class="index" aria-label="示例问题">${examples}</div>
     <p id="note" role="status"></p>
+    <div class="index" aria-label="示例问题">${examples}</div>
   </form>
-</div>
+  <aside class="colophon">
+    <img src="data:image/jpeg;base64,${cat}" width="864" height="1152" alt="蓝袍猫道士坐姿。原创示例插画。">
+    <p>模型生成，不是手绘</p>
+  </aside>
+</main>
 <script>
 ${script}
+function fitQuestion() {
+  question.style.height = "auto";
+  question.style.height = question.scrollHeight + "px";
+}
+question.addEventListener("input", () => {
+  note.textContent = "";
+  question.removeAttribute("aria-invalid");
+  fitQuestion();
+});
+document.querySelectorAll("[data-example]").forEach((button) => {
+  button.addEventListener("click", () => requestAnimationFrame(fitQuestion));
+});
+form.addEventListener("submit", () => {
+  if (!question.value.trim()) question.setAttribute("aria-invalid", "true");
+});
+fitQuestion();
 document.querySelector("#pick").addEventListener("click", () => {
   const native = document.querySelector("#native");
   if (native.showPicker) native.showPicker();
