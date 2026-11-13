@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url);
 const esbuild = require(process.env.ESBUILD_MODULE ?? "esbuild");
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
-const outfile = resolve(root, "demo/catoracle-demo-v0.2.html");
+const outfile = resolve(root, "demo/catoracle-demo-v0.3.html");
 
 const built = await esbuild.build({
   entryPoints: [resolve(here, "offline-demo-entry.ts")],
@@ -31,7 +31,7 @@ const html = `<!DOCTYPE html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; form-action 'none'; base-uri 'none'">
-  <title>喵玄子 CatOracle · demo v0.2 离线示例</title>
+  <title>喵玄子 CatOracle · demo v0.3 离线示例</title>
   <style>
     :root { color-scheme: light; --paper:#f4efe6; --card:#fffdf8; --ink:#2f261c; --muted:#5c5146; --line:#e0d4c2; --gold:#7a5b2e; --error:#8f2f22; }
     * { box-sizing: border-box; }
@@ -65,7 +65,7 @@ const html = `<!DOCTYPE html>
     .history { list-style: none; padding: 0; display: grid; gap: 10px; }
     .history button { width: 100%; text-align: left; color: var(--ink); }
     .source { white-space: pre-wrap; font: 13px/1.6 serif; color: var(--muted); }
-    @media (max-width: 700px) { .altar { grid-template-columns: 1fr; } }
+    @media (max-width: 700px) { .altar { grid-template-columns: 1fr; } .portrait { width: min(132px, 34vw); } .portrait figcaption { display: none; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
   </style>
 </head>

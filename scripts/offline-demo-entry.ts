@@ -1,5 +1,4 @@
 import portraitUrl from "../public/art/cat-daoist-oracle.jpg";
-import { DEMO_QUESTION } from "../src/lib/demo";
 import { DEMO_LABEL, DEMO_VERSION, demoReadingFromDraw } from "../src/lib/demo-reading";
 import { beijingDate } from "../src/lib/ritual/astro";
 import { createDraw, describeDraw, drawSummary, type DrawResult } from "../src/lib/ritual/draw";
@@ -7,12 +6,7 @@ import { fullName } from "../src/lib/ritual/iching";
 import type { OracleReading } from "../src/lib/reading-schema";
 
 const HISTORY_KEY = "catoracle.history.v1";
-const EXAMPLES = [
-  { question: "黄仁勋的吉凶", date: "2026-11-19" },
-  { question: "我明天的面试", date: "" },
-  { question: "这周我的桃花运", date: "" },
-  { question: "我家猫今天会不会拆家", date: "" },
-];
+const EXAMPLES = ["我明天的面试", "这周我的桃花运", "我家猫今天会不会拆家"];
 
 interface StoredReading {
   id: string;
@@ -64,14 +58,16 @@ function shell(main: string) {
       <nav>
         <button type="button" data-go="ask">问卦</button>
         <button type="button" data-go="history">签匣</button>
+        <button type="button" data-go="settings">请神</button>
       </nav>
     </header>
     <main>${main}</main>
-    <footer>猫言猫语，仅供娱乐。${DEMO_LABEL}。不连接模型。</footer>`;
+    <footer>${DEMO_LABEL}。仅供娱乐。插画为 CatOracle 生成的原创示例，模型生成，不是手绘。</footer>`;
   root!.querySelectorAll<HTMLButtonElement>("[data-go]").forEach((button) => {
     button.addEventListener("click", () => {
       window.clearTimeout(timer);
       if (button.dataset.go === "history") renderHistory();
+      else if (button.dataset.go === "settings") renderSettings();
       else renderAsk();
     });
   });
@@ -81,22 +77,21 @@ function renderAsk() {
   shell(`
     <figure class="portrait">
       <img src="${portraitUrl}" width="864" height="1152" alt="蓝袍猫道士完整坐姿，手持签筒，身旁有铜钱与竹签。原创示例插画。">
-      <figcaption>为 CatOracle 生成的原创示例插画。<br>模型生成，不是手绘。</figcaption>
+      <figcaption>原创示例插画。<br>不是手绘。</figcaption>
     </figure>
-    <h1>问猫道士，某人某天，是吉是凶</h1>
-    <p class="hint">未填写 API Key。点「起卦」会在本机走完示例作法，不调用模型。${DEMO_VERSION}。</p>
+    <h1>问猫道士</h1>
+    <p class="hint">${DEMO_LABEL}。${DEMO_VERSION}。仅供娱乐。</p>
     <form id="ask-form">
-      <label for="question">问谁，问什么</label>
-      <textarea id="question" maxlength="1200">${escapeHtml(question)}</textarea>
-      <div class="examples">
-        ${EXAMPLES.map((example) => `<button type="button" data-example="${escapeHtml(example.question)}" data-date="${example.date}">${escapeHtml(example.question)}${example.date ? ` · ${example.date.slice(5)}` : ""}</button>`).join("")}
-      </div>
       <label for="date">哪一天 <span>不填就是今天</span></label>
       <input id="date" type="date" value="${escapeHtml(date)}">
+      <label for="question">问什么</label>
+      <textarea id="question" maxlength="1200" placeholder="例如：我明天的面试">${escapeHtml(question)}</textarea>
+      <div class="examples">
+        ${EXAMPLES.map((example) => `<button type="button" data-example="${escapeHtml(example)}">${escapeHtml(example)}</button>`).join("")}
+      </div>
       ${error ? `<p id="ask-error" role="alert">${escapeHtml(error)}</p>` : ""}
       <div class="actions">
         <button type="submit" class="primary">起卦</button>
-        <button type="button" id="sample">示例起卦</button>
       </div>
     </form>`);
   const form = root!.querySelector<HTMLFormElement>("#ask-form")!;
@@ -118,17 +113,18 @@ function renderAsk() {
   root!.querySelectorAll<HTMLButtonElement>("[data-example]").forEach((button) => {
     button.addEventListener("click", () => {
       question = button.dataset.example ?? "";
-      date = button.dataset.date ?? "";
+      date = dateInput.value;
       error = "";
       renderAsk();
     });
   });
-  root!.querySelector("#sample")!.addEventListener("click", () => {
-    question = questionInput.value.trim() || DEMO_QUESTION;
-    date = dateInput.value;
-    error = "";
-    startRitual(question, date);
-  });
+}
+
+function renderSettings() {
+  shell(`
+    <h1>请神</h1>
+    <p>${DEMO_VERSION} 是不可连接的示例。这里不收集 API Key，也不连接模型。</p>
+    <p class="hint">问卦会在本机完成摇签、掷钱和翻牌，并给出当次示例签。</p>`);
 }
 
 function startRitual(trimmed: string, dateValue: string) {

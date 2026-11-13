@@ -8,7 +8,7 @@ describe("demo v0.1 local reading", () => {
   it("quotes this draw and does not reuse the fixed essay", () => {
     const date = "2026-11-19";
     const details = describeDraw(DEMO_DRAW, date);
-    const reading = demoReadingFromDraw("黄仁勋的吉凶", DEMO_DRAW, date);
+    const reading = demoReadingFromDraw("我明天的面试", DEMO_DRAW, date);
     const joined = [
       reading.summary,
       reading.advice,

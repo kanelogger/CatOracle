@@ -14,7 +14,7 @@
 .askForm textarea:focus, .field input:focus, .field select:focus { border-color: var(--gold); outline: none; box-shadow: 0 0 0 3px rgb(232 194 122 / 18%); }
 
 /* ---------- ask ---------- */
-.ask { display: grid; grid-template-columns: minmax(220px, 280px) 1fr; gap: clamp(28px, 5vw, 72px); align-items: start; }
+.ask { display: grid; grid-template-columns: minmax(140px, 180px) 1fr; gap: clamp(20px, 4vw, 48px); align-items: start; }
 .hero {
   margin: 0; width: min(280px, 100%); justify-self: center;
   padding: 12px 12px 14px; border: 1px solid var(--night-line); border-radius: 8px;
@@ -212,7 +212,8 @@
 /* ---------- responsive ---------- */
 @media (max-width: 860px) {
   .ask { grid-template-columns: 1fr; }
-  .hero { width: min(300px, 70vw); margin: 0 auto; }
+  .hero { width: min(132px, 34vw); margin: 0 auto 4px; padding: 8px; }
+  .hero figcaption { display: none; }
   .altar { grid-template-columns: 1fr; }
   .altarSlot { min-height: 0; }
 }

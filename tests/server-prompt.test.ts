@@ -15,11 +15,11 @@ describe("oracle prompt", () => {
   });
 
   it("keeps the inspiration prompt, the JSON contract and the draw clues", () => {
-    const [system, user] = oracleMessages("黄仁勋", DEMO_DRAW, "2026-11-19", new Date("2026-11-10T00:00:00Z"));
+    const [system, user] = oracleMessages("我明天的面试", DEMO_DRAW, "2026-11-19", new Date("2026-11-10T00:00:00Z"));
     expect(system.content).toContain("不要搜索网络");
     expect(system.content).toContain("紫微斗数、奇门遁甲、梅花易数、占星术、塔罗牌");
     expect(system.content).toContain('"verdict"');
-    expect(user.content).toContain("<对象>黄仁勋</对象> 在 2026-11-19 的吉凶");
+    expect(user.content).toContain("<对象>我明天的面试</对象> 在 2026-11-19 的吉凶");
     expect(user.content).toContain("第 24 签");
     expect(user.content).toContain("愚者");
     expect(user.content).toContain("天蝎座");

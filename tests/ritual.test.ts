@@ -68,7 +68,7 @@ describe("astrology anchor", () => {
 describe("draws", () => {
   it("creates valid draws from any random source", () => {
     for (let i = 0; i < 200; i += 1) {
-      expect(isDrawResult(createDraw("黄仁勋的吉凶"))).toBe(true);
+      expect(isDrawResult(createDraw("我明天的面试"))).toBe(true);
     }
     const fixed = createDraw("十个字的问题问问看", new Date("2026-11-10T04:00:00Z"), sequence([0]));
     expect(fixed).toMatchObject({ lot: 1, coins: [6, 6, 6, 6, 6, 6], tarot: { index: 0, reversed: false } });

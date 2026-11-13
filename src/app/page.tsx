@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ExternalLink, X } from "lucide-react";
+import { X } from "lucide-react";
 import { AskForm } from "@/components/ask-form";
 import { HistoryPanel } from "@/components/history-panel";
 import { ReadingView } from "@/components/reading-view";
@@ -10,7 +10,6 @@ import { SettingsPanel } from "@/components/settings-panel";
 import {
   DEFAULT_CONFIG, clearHistory, loadHistory, loadModelConfigs, saveHistory, saveModelConfigs, streamOracle,
 } from "@/lib/client";
-import { DEMO_QUESTION } from "@/lib/demo";
 import { DEMO_LABEL, DEMO_VERSION, demoReadingFromDraw } from "@/lib/demo-reading";
 import { parseFinalReading, readingToMarkdown } from "@/lib/reading-schema";
 import { beijingDate } from "@/lib/ritual/astro";
@@ -213,13 +212,6 @@ export default function Home() {
     abortRef.current?.abort();
   }
 
-  function showDemo() {
-    if (busy) return;
-    const trimmed = question.trim() || DEMO_QUESTION;
-    setQuestion(trimmed);
-    beginDemo(trimmed, date);
-  }
-
   function openRecord(record: Reading) {
     if (busy) return;
     setReading(record);
@@ -302,10 +294,9 @@ export default function Home() {
       )}
       <main id="main">
         {tab === "oracle" && stage === "ask" && (
-          <AskForm question={question} date={date} error={error} configs={configs} activeId={activeId} active={active}
-            inputRef={inputRef} onQuestionChange={(value) => { setQuestion(value); setError(""); }}
-            onDateChange={(value) => { setDate(value); setError(""); }} onSelectModel={setActiveId}
-            onSettings={() => navigate("settings")} onSubmit={ask} onDemo={showDemo} />
+          <AskForm question={question} date={date} error={error} inputRef={inputRef}
+            onQuestionChange={(value) => { setQuestion(value); setError(""); }}
+            onDateChange={(value) => { setDate(value); setError(""); }} onSubmit={ask} />
         )}
         {tab === "oracle" && stage === "ritual" && reading?.draw && (
           <RitualStage question={reading.question} draw={reading.draw} targetDate={reading.date ?? beijingDate()}
@@ -326,11 +317,8 @@ export default function Home() {
         )}
       </main>
       <footer className="site-footer">
-        <div><span>猫签 · 铜钱 · 塔罗，一只猫的夜观星象。</span><small>紫微斗数 · 奇门遁甲 · 梅花易数 · 占星术 · 塔罗牌</small></div>
-        <div className="footer-links">
-          <span>猫言猫语，仅供娱乐。</span>
-          <a href="https://github.com/kanelogger/CatOracle" target="_blank" rel="noopener noreferrer">开源项目 <ExternalLink size={13} aria-hidden="true" /></a>
-        </div>
+        <span>{DEMO_LABEL}。仅供娱乐。</span>
+        <small>插画为 CatOracle 生成的原创示例，模型生成，不是手绘。</small>
       </footer>
     </div>
   );

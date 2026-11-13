@@ -12,9 +12,9 @@ export function OraclePortrait({ className }: { className?: string }) {
         height={1152}
       />
       <figcaption>
-        为 CatOracle 生成的原创示例插画。
+        原创示例插画。
         <br />
-        模型生成，不是手绘。
+        不是手绘。
       </figcaption>
     </figure>
   );
