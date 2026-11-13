@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type FormEvent, type RefObject } from "react";
 import { ORACLE_PORTRAIT_SRC } from "./art";
+import { applyQuestionField } from "./question-field";
 import styles from "./oracle.module.css";
 
 const EXAMPLES = ["我明天的面试", "这周我的桃花运", "我家猫今天会不会拆家"];
@@ -16,21 +17,16 @@ interface AskFormProps {
   onSubmit: (event: FormEvent) => void;
 }
 
-function fitQuestion(element: HTMLTextAreaElement | null) {
-  if (!element) return;
-  element.style.height = "auto";
-  element.style.height = `${element.scrollHeight}px`;
-}
-
 export function AskForm(props: AskFormProps) {
   const { question, date, error, inputRef } = props;
   const pickerRef = useRef<HTMLInputElement>(null);
+  const composing = useRef(false);
 
   useEffect(() => {
-    fitQuestion(inputRef.current);
+    if (inputRef.current) applyQuestionField(inputRef.current, composing.current);
     let cancel = false;
     document.fonts?.ready.then(() => {
-      if (!cancel) fitQuestion(inputRef.current);
+      if (!cancel && inputRef.current) applyQuestionField(inputRef.current, composing.current);
     });
     return () => { cancel = true; };
   }, [question, inputRef]);
@@ -80,6 +76,12 @@ export function AskForm(props: AskFormProps) {
             ref={inputRef}
             value={question}
             onChange={(event) => props.onQuestionChange(event.target.value)}
+            onCompositionStart={() => { composing.current = true; }}
+            onCompositionEnd={(event) => {
+              composing.current = false;
+              props.onQuestionChange(event.currentTarget.value);
+              applyQuestionField(event.currentTarget, false);
+            }}
             placeholder="例如：我明天的面试"
             rows={1}
             maxLength={1200}

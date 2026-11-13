@@ -69,6 +69,7 @@ const html = `<!DOCTYPE html>
     .ask-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; font-size: var(--type-question); }
     textarea { width: 100%; max-width: 100%; min-height: 1.4em; margin: 0; resize: none; overflow: hidden; border: 0; border-bottom: 1px solid var(--ink); background: transparent; padding: 0 0 .08em; font-family: var(--ui); font-weight: 400; font-size: 1em; line-height: var(--lead-display); overflow-wrap: break-word; line-break: strict; }
     textarea::placeholder { color: rgb(36 28 22 / 72%); opacity: 1; }
+    textarea[data-length="long"] { font-size: 22px; line-height: 1.6; max-height: calc(22px * 1.6 * 7); padding-bottom: 8px; overflow-x: hidden; overflow-y: auto; transition: none !important; }
     #ask-error { color: var(--error); margin: 8px 0 0; font-size: var(--type-aux); }
     .index { display: flex; flex-wrap: wrap; align-items: center; gap: 0 22px; margin-top: 16px; max-width: 36em; }
     .index button { min-height: 44px; padding: 0; border: 0; background: none; text-align: left; font-size: var(--type-aux); color: var(--muted); }

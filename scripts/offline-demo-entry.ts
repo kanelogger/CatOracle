@@ -1,3 +1,4 @@
+import { applyQuestionField } from "../src/components/question-field";
 import portraitUrl from "../public/art/cat-daoist-oracle.jpg";
 import { cardMotifInner, cardShadowInner, facesForToss, lotTubeInner, RITUAL_MS, ritualCoinSlot, ritualStepMs, type CoinFace } from "../src/components/ritual-objects";
 import { DEMO_LABEL, DEMO_VERSION, demoReadingFromDraw } from "../src/lib/demo-reading";
@@ -76,9 +77,8 @@ function shell(main: string) {
   });
 }
 
-function fitQuestion(element: HTMLTextAreaElement) {
-  element.style.height = "auto";
-  element.style.height = `${element.scrollHeight}px`;
+function fitQuestion(element: HTMLTextAreaElement, composing = false) {
+  applyQuestionField(element, composing);
 }
 
 function renderAsk() {
@@ -137,9 +137,16 @@ function renderAsk() {
     error = "";
     startRitual(trimmed, date);
   });
+  let composing = false;
+  questionInput.addEventListener("compositionstart", () => { composing = true; });
+  questionInput.addEventListener("compositionend", () => {
+    composing = false;
+    question = questionInput.value;
+    fitQuestion(questionInput, false);
+  });
   questionInput.addEventListener("input", () => {
     question = questionInput.value;
-    fitQuestion(questionInput);
+    fitQuestion(questionInput, composing);
     if (!error) return;
     error = "";
     questionInput.removeAttribute("aria-invalid");
