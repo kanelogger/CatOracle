@@ -42,8 +42,13 @@ function loadHistory(): StoredReading[] {
   }
 }
 
-function saveHistory(items: StoredReading[]) {
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, 20)));
+function saveHistory(items: StoredReading[]): boolean {
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, 20)));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function escapeHtml(value: string): string {
@@ -158,6 +163,7 @@ function startRitual(trimmed: string, dateValue: string) {
     root!.querySelector("#auto")?.addEventListener("click", () => {
       auto = true;
       paint();
+      if (animating) return;
       window.clearTimeout(timer);
       timer = window.setTimeout(act, reduced() ? 0 : 380);
     });
@@ -196,9 +202,10 @@ function startRitual(trimmed: string, dateValue: string) {
           modelName: DEMO_VERSION,
           isDemo: true,
         };
-        saveHistory([item, ...loadHistory().filter((record) => record.id !== item.id)]);
+        const saved = saveHistory([item, ...loadHistory().filter((record) => record.id !== item.id)]);
         paint();
-        window.setTimeout(() => renderReading(item), reduced() ? 20 : 400);
+        const warning = saved ? "" : "浏览器未能保存签匣，这张签文仍可在本页阅读。";
+        window.setTimeout(() => renderReading(item, warning), reduced() ? 20 : 400);
         return;
       }
       paint();
@@ -208,12 +215,13 @@ function startRitual(trimmed: string, dateValue: string) {
   paint();
 }
 
-function renderReading(item: StoredReading) {
+function renderReading(item: StoredReading, warning = "") {
   const target = item.date ?? beijingDate(new Date(item.createdAt));
   const details = describeDraw(item.draw, target);
   const view = item.result;
   shell(`
     <p class="status" role="status">${DEMO_LABEL} · ${DEMO_VERSION}</p>
+    ${warning ? `<p class="hint" role="status">${escapeHtml(warning)}</p>` : ""}
     <article class="sheet" id="reading">
       <p class="seal">${escapeHtml(view.verdict)}</p>
       <p>${escapeHtml(item.question)}${item.date ? ` · ${escapeHtml(item.date)}` : ""}</p>

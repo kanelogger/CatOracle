@@ -827,7 +827,12 @@
     }
   }
   function saveHistory(items) {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, 20)));
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, 20)));
+      return true;
+    } catch {
+      return false;
+    }
   }
   function escapeHtml(value) {
     return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
@@ -937,6 +942,7 @@
       root.querySelector("#auto")?.addEventListener("click", () => {
         auto = true;
         paint();
+        if (animating) return;
         window.clearTimeout(timer);
         timer = window.setTimeout(act, reduced() ? 0 : 380);
       });
@@ -974,9 +980,10 @@
             modelName: DEMO_VERSION,
             isDemo: true
           };
-          saveHistory([item, ...loadHistory().filter((record) => record.id !== item.id)]);
+          const saved = saveHistory([item, ...loadHistory().filter((record) => record.id !== item.id)]);
           paint();
-          window.setTimeout(() => renderReading(item), reduced() ? 20 : 400);
+          const warning = saved ? "" : "\u6D4F\u89C8\u5668\u672A\u80FD\u4FDD\u5B58\u7B7E\u5323\uFF0C\u8FD9\u5F20\u7B7E\u6587\u4ECD\u53EF\u5728\u672C\u9875\u9605\u8BFB\u3002";
+          window.setTimeout(() => renderReading(item, warning), reduced() ? 20 : 400);
           return;
         }
         paint();
@@ -985,12 +992,13 @@
     };
     paint();
   }
-  function renderReading(item) {
+  function renderReading(item, warning = "") {
     const target = item.date ?? beijingDate(new Date(item.createdAt));
     const details = describeDraw(item.draw, target);
     const view = item.result;
     shell(`
     <p class="status" role="status">${DEMO_LABEL} \xB7 ${DEMO_VERSION}<\/p>
+    ${warning ? `<p class="hint" role="status">${escapeHtml(warning)}<\/p>` : ""}
     <article class="sheet" id="reading">
       <p class="seal">${escapeHtml(view.verdict)}<\/p>
       <p>${escapeHtml(item.question)}${item.date ? ` \xB7 ${escapeHtml(item.date)}` : ""}<\/p>
