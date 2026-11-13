@@ -17,7 +17,8 @@
   --ink: #241c16;
   --ink-muted: #5a4e43;
   --error: #8d3b2c;
-  --font-display: "LXGW WenKai", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+  --font-display: "LXGW WenKai", "Songti SC", "STSong", serif;
+  --font-poem: "Noto Serif SC Poem", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", serif;
   --font-ui: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "WenQuanYi Micro Hei", sans-serif;
   --font-body: var(--font-ui);
   --type-label: 15px;
@@ -26,7 +27,7 @@
   --type-poem: clamp(26px, 2.6vw, 34px);
   --type-advice: 18px;
   --type-title: 22px;
-  --lead-display: 1.22;
+  --lead-display: 1.32;
   --lead-read: 1.8;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --space-page: clamp(18px, 3.2vw, 40px);
@@ -43,6 +44,13 @@
   font-weight: 400;
   font-display: swap;
   src: url("/fonts/lxgw-wenkai-subset.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Noto Serif SC Poem";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/noto-serif-sc-poem.woff2") format("woff2");
 }
 
 * { box-sizing: border-box; }
@@ -131,19 +139,10 @@ main { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: clamp(2
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .site-footer {
-  padding: 8px var(--space-page) 36px; border-top: 0;
+  padding: 8px var(--space-page) 28px;
   color: var(--text-muted); font-size: var(--type-aux); line-height: 1.5;
 }
-.colophon {
-  display: flex; align-items: center; gap: 14px;
-  width: min(1080px, 100%); margin: 0 auto;
-}
-.colophon img {
-  width: 64px; height: auto; flex: none;
-  outline: 1px solid var(--night-line); outline-offset: 3px;
-}
-.colophon figcaption { display: grid; gap: 2px; max-width: 28em; }
-.colophon p { font-size: var(--type-aux); line-height: 1.5; color: var(--text-muted); }
+.site-footer p { width: min(1080px, 100%); margin: 0 auto; }
 .site-footer small { display: block; opacity: .75; letter-spacing: .08em; }
 .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
 .footer-links a { display: inline-flex; align-items: center; gap: 4px; }

@@ -71,16 +71,41 @@ export function BaguaRing({ size = 360, className }: { size?: number; className?
   );
 }
 
+/** 原创矢量器物，纸色与墨色对齐水彩猫，不是手绘。 */
 export function LotTube({ shaking = false, className }: { shaking?: boolean; className?: string }) {
   return (
-    <svg className={className} data-shaking={shaking} width="120" height="160" viewBox="0 0 120 160" aria-hidden="true">
-      {[30, 44, 58, 72, 86].map((x, index) => (
-        <rect key={x} x={x - 3} y={14 + (index % 2) * 8} width="6" height="70" rx="2" fill="#c4a574" />
-      ))}
-      <rect x="30" y="8" width="8" height="24" rx="2" fill="#8e3a2a" />
-      <path d="M20 60h80l-8 92H28Z" fill="#6b442c" stroke="#8c6a32" strokeWidth="2" />
-      <path d="M24 76h72M27 132h66" stroke="#e7d3ae" strokeWidth="1.5" />
-      <text x="60" y="112" textAnchor="middle" fontSize="20" fill="#f6efe2" fontFamily="serif">签</text>
+    <svg className={className} data-shaking={shaking} width="128" height="168" viewBox="0 0 128 168" aria-hidden="true">
+      <ellipse cx="64" cy="150" rx="36" ry="7" fill="#e4d5bf" />
+      <path d="M70 28c2 16 1 28-2 36M58 34c1 14 2 24 0 32M82 32c1 12 0 22-2 30" stroke="#b08960" strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M46 62c2-16 14-26 18-26s16 10 18 26" fill="none" stroke="#8d6a3a" strokeWidth="1.2" />
+      <path d="M38 70c-6 8-8 28-4 52 3 18 12 30 30 32 20 2 32-10 36-28 5-22 2-44-6-56-6-8-16-12-28-12s-22 4-28 12z" fill="#8d5a3c" stroke="#5c4636" strokeWidth="1.5" />
+      <path d="M48 92c8 4 24 6 36 2" fill="none" stroke="#c4a15a" strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M50 118c10 6 22 6 34 0" fill="none" stroke="#c4a15a" strokeWidth="1.2" strokeLinecap="round" opacity="0.85" />
+      <ellipse cx="64" cy="72" rx="22" ry="7" fill="#6e4632" />
+      <ellipse cx="64" cy="70" rx="16" ry="4" fill="#3e2a22" />
+    </svg>
+  );
+}
+
+export function RitualCoin({ face }: { face: "blank" | "head" | "tail" }) {
+  const brass = face === "tail" ? "#a8844e" : "#d4b06a";
+  const paper = face === "tail" ? "#ead7b8" : "#f6f0e4";
+  const label = face === "head" ? "字" : face === "tail" ? "背" : "";
+  return (
+    <svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="29" fill={brass} stroke="#5c4636" strokeWidth="1.4" />
+      <circle cx="32" cy="32" r="22" fill={paper} stroke="#8d6a3e" strokeWidth="1" />
+      {label ? <text x="32" y="37" textAnchor="middle" fontSize="14" fill="#5c4636">{label}</text> : null}
+    </svg>
+  );
+}
+
+export function CardMotif() {
+  return (
+    <svg width="88" height="120" viewBox="0 0 88 120" aria-hidden="true">
+      <path d="M44 28c8 8 14 14 14 24a14 14 0 0 1-28 0c0-10 6-16 14-24z" fill="none" stroke="#c4a15a" strokeWidth="1.6" />
+      <path d="M30 54h28" stroke="#c4a15a" strokeWidth="1" opacity="0.7" />
+      <path d="M44 18l1.2 3.2H48l-2.6 1.8.9 3-3.3-2-3.3 2 .9-3L38 21.2h2.8z" fill="#c4a15a" />
     </svg>
   );
 }

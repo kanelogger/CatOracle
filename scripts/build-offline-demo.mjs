@@ -20,7 +20,7 @@ const built = await esbuild.build({
   loader: { ".jpg": "dataurl" },
 });
 const script = built.outputFiles[0].text.replaceAll("</", "<\\/");
-const fontCss = `@font-face{font-family:"LXGW WenKai";font-style:normal;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,${readFileSync(resolve(root, "public/fonts/lxgw-wenkai-subset.woff2")).toString("base64")}) format("woff2");}`;
+const fontCss = `@font-face{font-family:"LXGW WenKai";font-style:normal;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,${readFileSync(resolve(root, "public/fonts/lxgw-wenkai-subset.woff2")).toString("base64")}) format("woff2");}@font-face{font-family:"Noto Serif SC Poem";font-style:normal;font-weight:400;font-display:swap;src:url(data:font/woff2;base64,${readFileSync(resolve(root, "public/fonts/noto-serif-sc-poem.woff2")).toString("base64")}) format("woff2");}`;
 const withoutEmbeddedImages = script.replace(/data:image\/jpeg;base64,[A-Za-z0-9+/=]+/g, "");
 if (/https?:\/\//.test(withoutEmbeddedImages)) {
   throw new Error("offline bundle contains a URL");
@@ -36,7 +36,7 @@ const html = `<!DOCTYPE html>
   <style>
     /* LXGW WenKai subset, SIL OFL 1.1. License: public/fonts/lxgw-wenkai-screen-OFL.txt */
     ${fontCss}
-    :root { color-scheme: light; --paper:#f7f3ea; --ink:#241c16; --muted:#5a4e43; --line:#d5c7b4; --error:#8d3b2c; --ui: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "WenQuanYi Micro Hei", sans-serif; --display: "LXGW WenKai", "Songti SC", "STSong", "Noto Serif CJK SC", serif; --type-label: 15px; --type-aux: 15px; --type-question: clamp(34px, 6.5vw, 84px); --type-poem: clamp(26px, 2.6vw, 34px); --type-advice: 18px; --type-title: 22px; --lead-display: 1.22; --lead-read: 1.8; }
+    :root { color-scheme: light; --paper:#f7f3ea; --ink:#241c16; --muted:#5a4e43; --line:#d5c7b4; --error:#8d3b2c; --ui: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "WenQuanYi Micro Hei", sans-serif; --display: "LXGW WenKai", "Songti SC", "STSong", serif; --poem: "Noto Serif SC Poem", "Songti SC", "STSong", "Noto Serif CJK SC", serif; --type-label: 15px; --type-aux: 15px; --type-question: clamp(34px, 6.5vw, 84px); --type-poem: clamp(26px, 2.6vw, 34px); --type-advice: 18px; --type-title: 22px; --lead-display: 1.22; --lead-read: 1.8; }
     * { box-sizing: border-box; }
     body { margin: 0; min-width: 320px; background: #efe6d6; color: var(--ink); font: 400 16px/1.65 var(--ui); }
     h1, h2, h3 { font-family: var(--ui); font-weight: 500; line-height: 1.4; margin: 0; }
@@ -50,11 +50,15 @@ const html = `<!DOCTYPE html>
     nav { display: flex; gap: 18px; }
     nav button { min-height: 44px; border: 0; border-bottom: 1px solid transparent; background: none; color: var(--muted); padding: 8px 2px; font-size: 15px; }
     main { width: min(1080px, 100%); margin: 0 auto; padding: clamp(48px, 8vh, 88px) 40px 28px; }
-    footer { padding: 8px 40px 36px; }
-    .colophon { display: flex; align-items: center; gap: 14px; width: min(1080px, 100%); margin: 0 auto; }
-    .colophon img { width: 64px; height: auto; outline: 1px solid var(--line); outline-offset: 3px; }
-    .colophon figcaption { display: grid; gap: 2px; }
-    .colophon p { font-size: var(--type-aux); line-height: 1.5; color: var(--muted); }
+    footer { padding: 8px 40px 28px; color: var(--muted); font-size: var(--type-aux); }
+    footer p { width: min(1080px, 100%); margin: 0 auto; }
+    .companion { display: flex; align-items: flex-end; gap: 14px; margin-top: 28px; }
+    .companion img { width: 96px; height: auto; outline: 1px solid var(--line); outline-offset: 3px; }
+    .companion summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; list-style: none; font-size: var(--type-aux); color: var(--muted); }
+    .companion summary::-webkit-details-marker { display: none; }
+    .companion summary::before { content: "▸"; width: 1.2em; }
+    .companion details[open] summary::before { content: "▾"; }
+    .companion p { margin: 0 0 8px 1.2em; font-size: var(--type-aux); line-height: 1.6; }
     .stage { width: 100%; padding-top: clamp(28px, 6vh, 64px); }
     .when { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 18px; }
     .when label, .q-label { font-size: var(--type-label); color: var(--muted); letter-spacing: .04em; }
@@ -86,22 +90,19 @@ const html = `<!DOCTYPE html>
     .tube.live { animation: rattle .45s ease-in-out infinite; }
     .lotstick { display: grid; justify-items: center; width: 64px; padding: 14px 0; border: 1px solid var(--ink); background: var(--paper); writing-mode: vertical-rl; font-family: var(--display); }
     .lotstick em { color: #8d3b2c; font-style: normal; }
-    .coins { display: flex; gap: 8px; justify-content: center; min-height: 44px; align-items: center; }
-    .coins i { width: 40px; height: 40px; border: 1.5px solid var(--ink); border-radius: 50%; display: grid; place-items: center; font-style: normal; background: var(--paper); }
-    .coins i[data-face="blank"] { color: transparent; }
-    .coins i[data-face="tail"] { background: #efe6d6; }
-    .coins.live i { animation: flip .35s linear infinite; }
+    .coins { display: flex; gap: 12px; min-height: 52px; align-items: center; }
+    .coins svg { display: block; }
+    .coins svg text { font-family: var(--poem); }
+    .coins.live svg { animation: flip .35s linear infinite; }
     .hex { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column-reverse; gap: 6px; min-height: 72px; }
     .hex-line { position: relative; display: flex; gap: 8px; width: 92px; height: 8px; }
-    .hex-line i { flex: 1; background: var(--ink); }
+    .hex-line i { flex: 1; background: #5c4636; border-radius: 1px; }
     .hex-line[data-yang="true"] i:last-of-type { display: none; }
     .hex-line[data-changing="true"] i { background: #8d3b2c; }
     .hex-line b { position: absolute; right: -16px; top: -6px; color: #8d3b2c; font-size: 12px; }
     .tarot { position: relative; width: 112px; height: 168px; perspective: 800px; }
-    .tarot-back, .tarot-face { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 6px; backface-visibility: hidden; border: 1.5px solid var(--ink); background: var(--paper); transition: transform .8s cubic-bezier(.16,1,.3,1); }
-    .tarot-back { background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat, linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat, var(--paper); }
-    .tarot-back i { width: 14px; height: 14px; border: 1.5px solid var(--ink); transform: rotate(45deg); }
-    .tarot-face { transform: rotateY(180deg); font-family: var(--display); padding: 8px; }
+    .tarot-back, .tarot-face { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 6px; backface-visibility: hidden; border: 1.25px solid #5c4636; background: #f6f1e6; transition: transform .8s cubic-bezier(.16,1,.3,1); }
+    .tarot-face { transform: rotateY(180deg); font-family: var(--poem); padding: 8px; color: #5c4636; }
     .tarot[data-flipping="true"] { animation: wobble .45s ease-in-out infinite; }
     .tarot[data-flipped="true"] .tarot-back { transform: rotateY(180deg); }
     .tarot[data-flipped="true"] .tarot-face { transform: rotateY(360deg); }
@@ -125,10 +126,10 @@ const html = `<!DOCTYPE html>
     .sheet-head h1 { font-family: var(--ui); font-weight: 500; font-size: var(--type-title); line-height: 1.4; }
     .advice p { font-family: var(--ui); font-weight: 400; font-size: var(--type-advice); line-height: 1.7; max-width: 32em; }
     blockquote { font-family: var(--ui); font-weight: 400; }
-    .seal { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: #8d3b2c; color: #f7f3ea; flex: none; }
+    .seal { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: #8d3b2c; color: #f7f3ea; flex: none; font-family: var(--poem); }
     .core { font-size: var(--type-aux); line-height: 1.65; max-width: 34em; color: var(--muted); }
     .advice h2, .basis > h2 { font-size: var(--type-aux); letter-spacing: .04em; color: #6f2e22; font-weight: 500; }
-    blockquote { margin: 18px 0 8px; padding: 14px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); display: grid; gap: 2px; font-size: var(--type-poem); line-height: var(--lead-read); max-width: 16em; }
+    blockquote { margin: 22px 0 10px; padding: 16px 0 14px; border-top: 1px solid #5c4636; border-bottom: 1px solid #5c4636; display: grid; gap: .28em; font-family: var(--poem); font-size: var(--type-poem); line-height: 1.85; letter-spacing: .06em; max-width: 12em; }
     .basis article { padding: 12px 0; border-top: 1px solid var(--line); }
     .basis h3 { font-size: 1rem; display: grid; gap: 2px; }
     .basis h3 small { font-size: var(--type-aux); letter-spacing: .04em; color: #6f2e22; font-weight: 500; }

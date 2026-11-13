@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import { fullName, LINE_NAMES } from "@/lib/ritual/iching";
 import { describeDraw, type DrawResult } from "@/lib/ritual/draw";
-import { LotTube } from "./art";
+import { CardMotif, LotTube, RitualCoin } from "./art";
 import styles from "./oracle.module.css";
 
 type Step = 0 | 1 | 2 | 3;
@@ -110,18 +110,21 @@ export function RitualStage({ question, draw, targetDate, waiting, onDone, onSto
         {step === 1 && (
           <>
             <div className={styles.coins} data-flipping={animating} aria-hidden="true">
-              {[0, 1, 2].map((coin) => (
-                <span key={coin} className={styles.coin} data-face={heads < 0 ? "blank" : coin < heads ? "head" : "tail"}>
-                  {heads < 0 ? "" : coin < heads ? "字" : "背"}
-                </span>
-              ))}
+              {[0, 1, 2].map((coin) => {
+                const face = (heads < 0 ? "blank" : coin < heads ? "head" : "tail") as "blank" | "head" | "tail";
+                return (
+                  <span key={coin} className={styles.coin} data-face={face}>
+                    <RitualCoin face={face} />
+                  </span>
+                );
+              })}
             </div>
             <HexagramLines lines={draw.coins.slice(0, tosses)} active={tosses - 1} />
           </>
         )}
         {step >= 2 && (
           <div className={styles.tarot} data-flipped={step === 3} data-flipping={step === 2 && animating}>
-            <div className={styles.tarotBack} aria-hidden="true"><span className={styles.tarotMark} /></div>
+            <div className={styles.tarotBack} aria-hidden="true"><CardMotif /></div>
             <div className={styles.tarotFace} data-reversed={details.tarot.reversed}>
               <small>{details.tarot.numeral}</small>
               <strong>{details.tarot.catName}</strong>

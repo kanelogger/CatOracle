@@ -64,7 +64,7 @@ function Sheet({ view, question, date, streaming, facts }: { view: PartialReadin
       </header>
       {!!view.poem?.length && (
         <blockquote className={styles.poem}>
-          {view.poem.map((line, index) => <span key={index}>{line}</span>)}
+          {view.poem.map((line, index) => <span key={index}>{line}{index % 2 === 0 ? "，" : "。"}</span>)}
         </blockquote>
       )}
       {view.advice && (
@@ -114,7 +114,7 @@ const ShareCard = forwardRef<HTMLDivElement, { reading: Reading; view: PartialRe
           <p className={styles.sheetQuestion}>{reading.question}{reading.date ? ` · ${reading.date}` : ""}</p>
           <h2 className={styles.shareTitle}>{view.title}</h2>
           {!!view.poem?.length && (
-            <blockquote className={styles.poem}>{view.poem.map((line, index) => <span key={index}>{line}</span>)}</blockquote>
+            <blockquote className={styles.poem}>{view.poem.map((line, index) => <span key={index}>{line}{index % 2 === 0 ? "，" : "。"}</span>)}</blockquote>
           )}
           {details && <HexagramLines lines={details.coins.lines} />}
           {details && <DrawStrip details={details} />}

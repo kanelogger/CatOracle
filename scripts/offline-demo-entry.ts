@@ -64,15 +64,7 @@ function shell(main: string) {
       </nav>
     </header>
     <main>${main}</main>
-    <footer>
-      <figure class="colophon">
-        <img src="${portraitUrl}" width="864" height="1152" alt="蓝袍猫道士完整坐姿，手持签筒，身旁有铜钱与竹签。原创示例插画。">
-        <figcaption>
-          <p>模型生成，不是手绘</p>
-          <p>${DEMO_VERSION} · ${DEMO_LABEL}。仅供娱乐。</p>
-        </figcaption>
-      </figure>
-    </footer>`;
+    <footer><p>示例 · 未调用模型 · 仅供娱乐</p></footer>`;
   root!.querySelectorAll<HTMLButtonElement>("[data-go]").forEach((button) => {
     button.addEventListener("click", () => {
       window.clearTimeout(timer);
@@ -109,6 +101,15 @@ function renderAsk() {
           ${EXAMPLES.map((example, index) => `<button type="button" data-example="${escapeHtml(example)}"><span>0${index + 1}</span>${escapeHtml(example)}</button>`).join("")}
         </div>
       </form>
+      <figure class="companion">
+        <img src="${portraitUrl}" width="864" height="1152" alt="蓝袍猫道士坐姿，身旁有签筒、铜钱与竹签。原创示例插画。">
+        <figcaption>
+          <details>
+            <summary>素材说明</summary>
+            <p>模型生成，不是手绘。</p>
+          </details>
+        </figcaption>
+      </figure>
     </section>`);
   const form = root!.querySelector<HTMLFormElement>("#ask-form")!;
   const questionInput = root!.querySelector<HTMLTextAreaElement>("#question")!;
@@ -180,11 +181,13 @@ function startRitual(trimmed: string, dateValue: string) {
     const coinMarks = [0, 1, 2].map((coin) => {
       const blank = heads < 0;
       const face = blank ? "blank" : coin < heads ? "head" : "tail";
-      const label = blank ? "" : coin < heads ? "字" : "背";
-      return `<i data-face="${face}">${label}</i>`;
+      const label = face === "head" ? "字" : face === "tail" ? "背" : "";
+      const brass = face === "tail" ? "#a8844e" : "#d4b06a";
+      const paper = face === "tail" ? "#ead7b8" : "#f6f0e4";
+      return `<svg class="coin" data-face="${face}" width="52" height="52" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="${brass}" stroke="#5c4636" stroke-width="1.4"/><circle cx="32" cy="32" r="22" fill="${paper}" stroke="#8d6a3e" stroke-width="1"/>${label ? `<text x="32" y="37" text-anchor="middle" font-size="14" fill="#5c4636">${label}</text>` : ""}</svg>`;
     }).join("");
     const tube = step === 0
-      ? `<svg class="tube${animating ? " live" : ""}" width="96" height="128" viewBox="0 0 120 160" aria-hidden="true"><rect x="27" y="18" width="6" height="62" fill="#c4a574"/><rect x="41" y="26" width="6" height="62" fill="#c4a574"/><rect x="55" y="18" width="6" height="62" fill="#c4a574"/><rect x="69" y="26" width="6" height="62" fill="#c4a574"/><rect x="83" y="18" width="6" height="62" fill="#c4a574"/><rect x="30" y="8" width="8" height="22" fill="#8e3a2a"/><path d="M20 60h80l-8 92H28Z" fill="#6b442c" stroke="#241c16" stroke-width="2"/><text x="60" y="118" text-anchor="middle" font-size="22" fill="#f6efe2">签</text></svg>`
+      ? `<svg class="tube${animating ? " live" : ""}" width="128" height="168" viewBox="0 0 128 168" aria-hidden="true"><ellipse cx="64" cy="150" rx="36" ry="7" fill="#e4d5bf"/><path d="M70 28c2 16 1 28-2 36M58 34c1 14 2 24 0 32M82 32c1 12 0 22-2 30" stroke="#b08960" stroke-width="3.2" stroke-linecap="round"/><path d="M38 70c-6 8-8 28-4 52 3 18 12 30 30 32 20 2 32-10 36-28 5-22 2-44-6-56-6-8-16-12-28-12s-22 4-28 12z" fill="#8d5a3c" stroke="#5c4636" stroke-width="1.5"/><path d="M48 92c8 4 24 6 36 2M50 118c10 6 22 6 34 0" fill="none" stroke="#c4a15a" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="64" cy="72" rx="22" ry="7" fill="#6e4632"/><ellipse cx="64" cy="70" rx="16" ry="4" fill="#3e2a22"/></svg>`
       : `<div class="lotstick"><strong>第 ${details.lot.number} 签</strong><em>${details.lot.level}签</em></div>`;
     const hex = draw.coins.slice(0, step > 1 ? 6 : tosses).map((value) => {
       const yang = value % 2 === 1;
@@ -192,7 +195,7 @@ function startRitual(trimmed: string, dateValue: string) {
       return `<li class="hex-line" data-yang="${yang}" data-changing="${changing}"><i></i><i></i>${changing ? `<b>${value === 9 ? "○" : "×"}</b>` : ""}</li>`;
     }).join("");
     const card = `<div class="tarot" data-flipped="${step === 3}" data-flipping="${step === 2 && animating}">
-      <div class="tarot-back" aria-hidden="true"><i></i></div>
+      <div class="tarot-back" aria-hidden="true"><svg width="88" height="120" viewBox="0 0 88 120" aria-hidden="true"><path d="M44 28c8 8 14 14 14 24a14 14 0 0 1-28 0c0-10 6-16 14-24z" fill="none" stroke="#c4a15a" stroke-width="1.6"/><path d="M44 18l1.2 3.2H48l-2.6 1.8.9 3-3.3-2-3.3 2 .9-3L38 21.2h2.8z" fill="#c4a15a"/></svg></div>
       <div class="tarot-face" data-reversed="${details.tarot.reversed}"><small>${escapeHtml(details.tarot.numeral)}</small><strong>${escapeHtml(details.tarot.catName)}</strong><span>${escapeHtml(details.tarot.name)}</span></div>
     </div>`;
     const revealed = [
@@ -302,7 +305,7 @@ function renderReading(item: StoredReading, warning = "") {
           <h1 id="reading-title" tabindex="-1">${escapeHtml(view.title)}</h1>
         </div>
       </header>
-      <blockquote>${view.poem.map((line) => `<span>${escapeHtml(line)}</span>`).join("")}</blockquote>
+      <blockquote>${view.poem.map((line, index) => `<span>${escapeHtml(line)}${index % 2 === 0 ? "，" : "。"}</span>`).join("")}</blockquote>
       <section class="advice"><h2>这一签说</h2><p>${escapeHtml(view.advice)}</p></section>
       <p class="core">${escapeHtml(view.summary)}</p>
       <details class="basis">

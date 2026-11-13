@@ -1,0 +1,3 @@
+Noto Serif CJK SC Regular, subset for CatOracle lot poems and fixed seal marks.
+Copyright 2017 Adobe Systems Incorporated.
+SIL Open Font License 1.1. Full text: https://github.com/notofonts/noto-cjk/blob/main/Serif/LICENSE
