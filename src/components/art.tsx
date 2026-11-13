@@ -1,7 +1,24 @@
-/**
- * Vector placeholders until the illustrations in docs/art-prompts.md are produced.
- * Each export maps to one entry there, so swapping in an <img> keeps the layout.
- */
+/** 为 CatOracle 生成的原创示例插画。模型生成，不是人类手绘。 */
+export const ORACLE_PORTRAIT_SRC = "/art/cat-daoist-oracle.jpg";
+export const ORACLE_PORTRAIT_NOTE = "为 CatOracle 生成的原创示例插画。模型生成，不是手绘。";
+
+export function OraclePortrait({ className }: { className?: string }) {
+  return (
+    <figure className={className}>
+      <img
+        src={ORACLE_PORTRAIT_SRC}
+        alt="蓝袍猫道士完整坐姿，手持签筒，身旁有铜钱与竹签。原创示例插画。"
+        width={864}
+        height={1152}
+      />
+      <figcaption>
+        为 CatOracle 生成的原创示例插画。
+        <br />
+        模型生成，不是手绘。
+      </figcaption>
+    </figure>
+  );
+}
 
 export function CatDaoist({ size = 220, className }: { size?: number; className?: string }) {
   return (
@@ -63,12 +80,12 @@ export function LotTube({ shaking = false, className }: { shaking?: boolean; cla
   return (
     <svg className={className} data-shaking={shaking} width="120" height="160" viewBox="0 0 120 160" aria-hidden="true">
       {[30, 44, 58, 72, 86].map((x, index) => (
-        <rect key={x} x={x - 3} y={14 + (index % 2) * 8} width="6" height="70" rx="2" fill="#dcc79a" />
+        <rect key={x} x={x - 3} y={14 + (index % 2) * 8} width="6" height="70" rx="2" fill="#c4a574" />
       ))}
-      <rect x="30" y="8" width="8" height="24" rx="2" fill="#c8432f" />
-      <path d="M20 60h80l-8 92H28Z" fill="#8a2a1c" stroke="#e8c27a" strokeWidth="2" />
-      <path d="M24 76h72M27 132h66" stroke="#e8c27a" strokeWidth="1.5" />
-      <text x="60" y="112" textAnchor="middle" fontSize="20" fill="#e8c27a" fontFamily="serif">签</text>
+      <rect x="30" y="8" width="8" height="24" rx="2" fill="#8e3a2a" />
+      <path d="M20 60h80l-8 92H28Z" fill="#6b442c" stroke="#8c6a32" strokeWidth="2" />
+      <path d="M24 76h72M27 132h66" stroke="#e7d3ae" strokeWidth="1.5" />
+      <text x="60" y="112" textAnchor="middle" fontSize="20" fill="#f6efe2" fontFamily="serif">签</text>
     </svg>
   );
 }

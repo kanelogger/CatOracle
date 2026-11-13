@@ -4,7 +4,7 @@ import { fullName, LINE_NAMES } from "./ritual/iching";
 import type { LotLevel } from "./ritual/lots";
 import { validateReading, type ArtKey, type OracleReading, type Verdict } from "./reading-schema";
 
-export const DEMO_VERSION = "demo v0.1";
+export const DEMO_VERSION = "demo v0.2";
 export const DEMO_LABEL = "示例签 · 未调用模型";
 
 const VERDICT_ORDER = ["大吉", "吉", "小吉", "平", "小凶", "凶"] as const satisfies readonly Verdict[];
@@ -62,7 +62,7 @@ export function demoReadingFromDraw(question: string, draw: DrawResult, targetDa
       art(
         "ziwei",
         `第${details.lot.number}签${details.lot.level}`,
-        `示例不排紫微命盘，也未调用模型。这一支是第 ${details.lot.number} 签，${details.lot.level}签。签诗起句「${details.lot.poem[0]}」。demo v0.1 只借签意，不推算星曜。`,
+        `示例不排紫微命盘，也未调用模型。这一支是第 ${details.lot.number} 签，${details.lot.level}签。签诗起句「${details.lot.poem[0]}」。${DEMO_VERSION} 只借签意，不推算星曜。`,
       ),
       art(
         "qimen",

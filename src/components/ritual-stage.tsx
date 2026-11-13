@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { LoaderCircle, Sparkles } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import { fullName, LINE_NAMES } from "@/lib/ritual/iching";
 import { describeDraw, type DrawResult } from "@/lib/ritual/draw";
 import { LotTube } from "./art";
@@ -130,7 +130,7 @@ export function RitualStage({ question, draw, targetDate, waiting, onDone, onSto
         <div className={styles.altarSlot} data-active={step === 2}>
           <h2>塔罗</h2>
           <div className={styles.tarot} data-flipped={step === 3} data-flipping={step === 2 && animating}>
-            <div className={styles.tarotBack} aria-hidden="true"><Sparkles size={28} /></div>
+            <div className={styles.tarotBack} aria-hidden="true"><span className={styles.tarotMark} /></div>
             <div className={styles.tarotFace} data-reversed={details.tarot.reversed}>
               <small>{details.tarot.numeral}</small>
               <strong>{details.tarot.catName}</strong>

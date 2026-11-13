@@ -4,7 +4,7 @@ import { useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Trash2 } from "lucide-react";
 import { DEMO_LABEL, DEMO_VERSION } from "@/lib/demo-reading";
 import type { Reading } from "@/lib/types";
-import { CatDaoist } from "./art";
+import { OraclePortrait } from "./art";
 import styles from "./utility-views.module.css";
 
 interface HistoryPanelProps {
@@ -84,7 +84,7 @@ export function HistoryPanel({ records, busy, onOpen, onClear, onBack }: History
         </>
       ) : (
         <div className={styles.emptyState}>
-          <CatDaoist size={160} />
+          <OraclePortrait className={styles.emptyPortrait} />
           <h2>签匣还空着</h2>
           <p>问过一卦之后，签文会留在这里，随时可以回来重看。</p>
           <button className="primary-button" type="button" onClick={onBack}>去问卦 <ArrowRight size={17} aria-hidden="true" /></button>

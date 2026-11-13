@@ -1,66 +1,42 @@
 :root {
-  --night-950: #070b1d;
-  --night-900: #0c1230;
-  --night-800: #131b42;
-  --night-700: #1c2756;
-  --night-line: rgb(232 194 122 / 22%);
-  --gold: #e8c27a;
-  --gold-bright: #f6dca0;
-  --gold-dim: #b8955a;
-  --cinnabar: #c8432f;
-  --cinnabar-deep: #9e2f20;
-  --jade: #7fc3a8;
-  --text: #ece6d6;
-  --text-muted: #a8a9c4;
-  --paper: #f3e8cc;
-  --paper-edge: #dcc79a;
-  --ink: #2b1d10;
-  --ink-muted: #6a5238;
-  --error: #ff8f7a;
-  --font-display: "LXGW WenKai Screen", "Kaiti SC", "STKaiti", "KaiTi", serif;
-  --font-body: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --night-950: #f4efe6;
+  --night-900: #f7f3eb;
+  --night-800: #fffdf8;
+  --night-700: #efe6d6;
+  --night-line: #e0d4c2;
+  --gold: #7a5b2e;
+  --gold-bright: #2f261c;
+  --gold-dim: #7a5b2e;
+  --cinnabar: #8e3a2a;
+  --cinnabar-deep: #7a3124;
+  --jade: #2f6b52;
+  --text: #2f261c;
+  --text-muted: #5c5146;
+  --paper: #fffdf8;
+  --paper-edge: #e4d7c4;
+  --ink: #2c241c;
+  --ink-muted: #5c5146;
+  --error: #8f2f22;
+  --font-display: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+  --font-body: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", "PingFang SC", serif;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --space-page: clamp(18px, 3.2vw, 40px);
-  --radius: 14px;
-  color-scheme: dark;
+  --radius: 8px;
+  color-scheme: light;
   color: var(--text);
   font-family: var(--font-body);
   background: var(--night-950);
 }
 
 * { box-sizing: border-box; }
+img { max-width: 100%; height: auto; }
 html, body { margin: 0; min-width: 320px; }
 body {
   font-size: 16px;
-  line-height: 1.7;
+  line-height: 1.75;
   min-height: 100vh;
-  background:
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgb(70 88 170 / 35%), transparent 70%),
-    radial-gradient(ellipse 60% 40% at 85% 110%, rgb(200 67 47 / 12%), transparent 70%),
-    linear-gradient(180deg, var(--night-900), var(--night-950) 70%);
-  background-attachment: fixed;
+  background: var(--night-950);
 }
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 28% 72%, #fff9 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 44% 32%, var(--gold-bright) 50%, transparent 51%),
-    radial-gradient(1px 1px at 63% 12%, #fffc 50%, transparent 51%),
-    radial-gradient(1px 1px at 76% 58%, #fff8 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 88% 26%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 8% 88%, #fff7 50%, transparent 51%),
-    radial-gradient(1px 1px at 52% 92%, #fff6 50%, transparent 51%),
-    radial-gradient(1px 1px at 94% 82%, var(--gold) 50%, transparent 51%),
-    radial-gradient(1px 1px at 35% 6%, #fff8 50%, transparent 51%);
-  background-size: 420px 420px;
-  animation: twinkle 7s ease-in-out infinite alternate;
-}
-@keyframes twinkle { from { opacity: .55; } to { opacity: 1; } }
 
 button, input, textarea, select { font: inherit; color: inherit; }
 button { touch-action: manipulation; cursor: pointer; }
@@ -95,42 +71,42 @@ p { margin: 0; }
 .brand small { font-family: var(--font-body); font-size: .78rem; color: var(--text-muted); letter-spacing: .12em; }
 .demo-badge {
   font-family: var(--font-body); font-size: .72rem; letter-spacing: .04em; font-weight: 700;
-  color: var(--night-950); background: var(--gold); border-radius: 999px; padding: 2px 8px;
+  color: var(--text); background: transparent; border: 1px solid var(--night-line); border-radius: 999px; padding: 2px 8px;
 }
-.site-header nav { display: flex; gap: 4px; }
+.site-header nav { display: flex; gap: 18px; }
 .nav-item {
-  border: 0; background: none; padding: 7px 14px; border-radius: 999px;
-  color: var(--text-muted); font-size: .95rem;
+  border: 0; border-bottom: 1px solid transparent; background: none; padding: 8px 2px; border-radius: 0;
+  color: var(--text-muted); font-size: .95rem; min-height: 44px;
 }
 .nav-item:hover { color: var(--text); }
-.nav-item.active { color: var(--night-950); background: var(--gold); }
+.nav-item.active { color: var(--text); background: none; border-bottom-color: var(--text); }
 
 main { flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: clamp(24px, 4vw, 48px) var(--space-page) 64px; }
 
 .notice {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   margin: 12px auto 0; width: min(1080px, calc(100% - 2 * var(--space-page)));
-  padding: 10px 14px; border: 1px solid var(--night-line); border-radius: 10px;
-  background: rgb(232 194 122 / 10%); color: var(--gold-bright); font-size: .92rem;
+  padding: 10px 14px; border: 1px solid var(--night-line); border-radius: 8px;
+  background: #fffdf8; color: var(--text); font-size: .92rem;
 }
 .notice button { border: 0; background: none; padding: 4px; display: grid; place-items: center; }
 
 .primary-button, .secondary-button, .text-button, .back-link {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  border-radius: 999px; font-weight: 600; transition: transform .2s var(--ease-out), background .2s, color .2s;
+  border-radius: 8px; font-weight: 600; transition: transform .2s var(--ease-out), background .2s, color .2s;
 }
 .primary-button {
   min-height: 48px; padding: 0 26px; border: 0;
-  color: var(--night-950);
-  background: linear-gradient(180deg, var(--gold-bright), var(--gold));
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 25%) inset, 0 8px 28px rgb(232 194 122 / 25%);
+  color: #f7f3eb;
+  background: #3d3228;
+  box-shadow: 0 8px 20px rgb(61 50 40 / 12%);
 }
 .primary-button:not(:disabled):hover { transform: translateY(-1px); }
 .secondary-button {
   min-height: 44px; padding: 0 20px;
-  border: 1px solid var(--gold-dim); background: transparent; color: var(--gold-bright);
+  border: 1px solid var(--gold-dim); background: #fffdf8; color: var(--text);
 }
-.secondary-button:not(:disabled):hover { background: rgb(232 194 122 / 10%); }
+.secondary-button:not(:disabled):hover { background: #f3ead8; }
 .text-button, .back-link {
   min-height: 36px; padding: 0 10px; border: 0; background: none; color: var(--text-muted); font-weight: 500;
 }

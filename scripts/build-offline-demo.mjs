@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url);
 const esbuild = require(process.env.ESBUILD_MODULE ?? "esbuild");
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
-const outfile = resolve(root, "demo/catoracle-demo-v0.1.html");
+const outfile = resolve(root, "demo/catoracle-demo-v0.2.html");
 
 const built = await esbuild.build({
   entryPoints: [resolve(here, "offline-demo-entry.ts")],
@@ -17,9 +17,11 @@ const built = await esbuild.build({
   target: "es2022",
   write: false,
   legalComments: "none",
+  loader: { ".jpg": "dataurl" },
 });
 const script = built.outputFiles[0].text.replaceAll("</", "<\\/");
-if (/https?:\/\//.test(script)) {
+const withoutEmbeddedImages = script.replace(/data:image\/jpeg;base64,[A-Za-z0-9+/=]+/g, "");
+if (/https?:\/\//.test(withoutEmbeddedImages)) {
   throw new Error("offline bundle contains a URL");
 }
 
@@ -29,38 +31,42 @@ const html = `<!DOCTYPE html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; form-action 'none'; base-uri 'none'">
-  <title>喵玄子 CatOracle · demo v0.1 离线示例</title>
+  <title>喵玄子 CatOracle · demo v0.2 离线示例</title>
   <style>
-    :root { color-scheme: dark; --night:#0c1230; --gold:#e8c27a; --paper:#f3e8cc; --ink:#2b1d10; --muted:#a8a9c4; --error:#ff8f7a; }
+    :root { color-scheme: light; --paper:#f4efe6; --card:#fffdf8; --ink:#2f261c; --muted:#5c5146; --line:#e0d4c2; --gold:#7a5b2e; --error:#8f2f22; }
     * { box-sizing: border-box; }
-    body { margin: 0; min-width: 320px; background: var(--night); color: #ece6d6; font: 16px/1.7 sans-serif; }
-    h1, h2 { font-family: "Kaiti SC", "STKaiti", "KaiTi", serif; line-height: 1.3; }
+    body { margin: 0; min-width: 320px; background: var(--paper); color: var(--ink); font: 16px/1.75 "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif; }
+    h1, h2 { font-weight: 700; line-height: 1.35; }
     button, input, textarea { font: inherit; color: inherit; }
-    button { cursor: pointer; }
-    .top, footer { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 16px; border-bottom: 1px solid rgb(232 194 122 / 22%); }
-    footer { border-bottom: 0; border-top: 1px solid rgb(232 194 122 / 22%); color: var(--muted); }
-    .badge, .primary { background: var(--gold); color: #070b1d; border: 0; border-radius: 999px; font-weight: 700; }
-    .badge { padding: 2px 8px; }
-    nav { display: flex; gap: 6px; margin-left: auto; }
-    nav button, .actions button { min-height: 40px; border-radius: 999px; border: 1px solid var(--gold); background: transparent; color: var(--gold); padding: 0 14px; }
-    main { width: min(1080px, 100%); margin: 0 auto; padding: 28px 16px 64px; }
-    textarea, input { width: 100%; background: rgb(7 11 29 / 55%); border: 1px solid rgb(232 194 122 / 22%); border-radius: 10px; padding: 12px; }
+    button { cursor: pointer; min-height: 44px; }
+    .top, footer { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+    footer { border-bottom: 0; border-top: 1px solid var(--line); color: var(--muted); }
+    .badge { border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; font-size: .75rem; font-weight: 700; }
+    nav { display: flex; gap: 18px; margin-left: auto; }
+    nav button { border: 0; border-bottom: 1px solid transparent; background: none; color: var(--muted); padding: 8px 2px; }
+    .primary { min-height: 48px; padding: 0 22px; border: 0; border-radius: 8px; background: #3d3228; color: #f7f3eb; font-weight: 700; }
+    .actions button:not(.primary) { border: 1px solid var(--gold); background: var(--card); color: var(--ink); border-radius: 8px; padding: 0 14px; }
+    main { width: min(880px, 100%); margin: 0 auto; padding: 32px 18px 72px; }
+    .portrait { width: min(280px, 78vw); margin: 0 auto 28px; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 12px 32px rgb(61 50 40 / 8%); }
+    .portrait img { display: block; width: 100%; height: auto; object-fit: contain; }
+    .portrait figcaption, .hint, .kicker, footer { color: var(--muted); }
+    .portrait figcaption { margin-top: 8px; text-align: center; font-size: .8rem; }
+    textarea, input { width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
     textarea { min-height: 84px; }
     .examples, .actions, .altar, .strip { display: flex; flex-wrap: wrap; gap: 8px; }
-    .examples button { border: 1px dashed rgb(232 194 122 / 35%); background: none; color: var(--muted); border-radius: 999px; padding: 4px 12px; }
-    .primary { min-height: 48px; padding: 0 26px; }
-    .hint, .kicker { color: var(--muted); }
+    .examples button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 8px 12px; }
     #ask-error { color: var(--error); }
-    .altar article, .sheet, .history button, .empty { border: 1px solid rgb(232 194 122 / 22%); border-radius: 14px; padding: 16px; }
+    .altar article, .sheet, .history button, .empty { border: 1px solid var(--line); border-radius: 8px; padding: 16px; background: var(--card); box-shadow: 0 8px 24px rgb(61 50 40 / 6%); }
     .altar { display: grid; grid-template-columns: repeat(3, 1fr); }
-    .sheet { background: var(--paper); color: var(--ink); display: grid; gap: 12px; }
-    .seal { width: 72px; height: 72px; display: grid; place-items: center; background: #c8432f; color: #fff4e6; font-weight: 700; }
+    .sheet { color: var(--ink); display: grid; gap: 12px; }
+    .seal { width: 72px; height: 72px; display: grid; place-items: center; background: #8e3a2a; color: #fff8f2; font-weight: 700; border-radius: 8px; }
     blockquote { margin: 0; display: grid; }
     .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
     .history { list-style: none; padding: 0; display: grid; gap: 10px; }
-    .history button { width: 100%; text-align: left; background: rgb(19 27 66 / 55%); }
-    .source { white-space: pre-wrap; font: 13px/1.6 sans-serif; }
+    .history button { width: 100%; text-align: left; color: var(--ink); }
+    .source { white-space: pre-wrap; font: 13px/1.6 serif; color: var(--muted); }
     @media (max-width: 700px) { .altar { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
   </style>
 </head>
 <body>

@@ -4,7 +4,7 @@ import type { FormEvent, RefObject } from "react";
 import { Settings2 } from "lucide-react";
 import { DEMO_VERSION } from "@/lib/demo-reading";
 import type { ModelConfig } from "@/lib/types";
-import { BaguaRing, CatDaoist } from "./art";
+import { OraclePortrait } from "./art";
 import styles from "./oracle.module.css";
 
 const EXAMPLES = [
@@ -34,10 +34,7 @@ export function AskForm(props: AskFormProps) {
   const { question, date, error, configs, activeId, active, inputRef } = props;
   return (
     <section className={styles.ask} aria-labelledby="ask-title">
-      <div className={styles.hero}>
-        <BaguaRing className={styles.heroRing} />
-        <CatDaoist className={styles.heroCat} />
-      </div>
+      <OraclePortrait className={styles.hero} />
 
       <div className={styles.askBody}>
         <p className={styles.kicker}>喵玄子 · 夜观星象</p>

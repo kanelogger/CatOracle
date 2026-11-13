@@ -1,3 +1,4 @@
+import portraitUrl from "../public/art/cat-daoist-oracle.jpg";
 import { DEMO_QUESTION } from "../src/lib/demo";
 import { DEMO_LABEL, DEMO_VERSION, demoReadingFromDraw } from "../src/lib/demo-reading";
 import { beijingDate } from "../src/lib/ritual/astro";
@@ -78,6 +79,10 @@ function shell(main: string) {
 
 function renderAsk() {
   shell(`
+    <figure class="portrait">
+      <img src="${portraitUrl}" width="864" height="1152" alt="蓝袍猫道士完整坐姿，手持签筒，身旁有铜钱与竹签。原创示例插画。">
+      <figcaption>为 CatOracle 生成的原创示例插画。<br>模型生成，不是手绘。</figcaption>
+    </figure>
     <h1>问猫道士，某人某天，是吉是凶</h1>
     <p class="hint">未填写 API Key。点「起卦」会在本机走完示例作法，不调用模型。${DEMO_VERSION}。</p>
     <form id="ask-form">
