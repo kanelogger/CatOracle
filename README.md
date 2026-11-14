@@ -16,7 +16,7 @@
 
 ## 本地运行
 
-需要 Node.js 20.9 及以上，建议 22。
+使用 Node.js 24.x，与 Vercel 部署环境保持一致。
 
 ```bash
 npm ci
