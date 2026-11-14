@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { fullName, LINE_NAMES } from "@/lib/ritual/iching";
 import { describeDraw, type DrawResult } from "@/lib/ritual/draw";
 import { CardMotif, LotTube, RitualCoin } from "./art";
-import { DEMO_VERSION } from "@/lib/demo-reading";
 import { facesForToss, RITUAL_MS, ritualStepMs, type CoinFace } from "./ritual-objects";
 import styles from "./oracle.module.css";
 
@@ -162,7 +161,7 @@ export function RitualStage({ question, draw, targetDate, onDone, onStop }: Ritu
         )}
         <button type="button" className="text-button" onClick={onStop}>取消这一卦</button>
       </div>
-      <p className={styles.ritualNote}>签、卦、牌在按下起卦时已在本机生成。{DEMO_VERSION}，不请求模型。</p>
+      <p className={styles.ritualNote}>签、卦、牌在按下起卦时已在本机生成。作法完成后再解读。</p>
     </section>
   );
 }

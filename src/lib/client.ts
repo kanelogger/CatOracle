@@ -142,8 +142,7 @@ function rethrowRequestError(error: unknown): never {
 }
 
 /**
- * Old model bridge, kept for unit tests. The v0.5 page does not call it.
- * `/api/oracle` refuses before any provider is contacted.
+ * Streams the selected provider's reply through the site's model bridge.
  * The callback receives only new visible text, never model reasoning.
  */
 export async function streamOracle({

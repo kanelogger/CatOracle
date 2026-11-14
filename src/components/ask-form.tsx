@@ -8,6 +8,7 @@ import styles from "./oracle.module.css";
 const EXAMPLES = ["我明天的面试", "这周我的桃花运", "我家猫今天会不会拆家"];
 
 interface AskFormProps {
+  readingMode?: string;
   question: string;
   date: string;
   error: string;
@@ -101,6 +102,7 @@ export function AskForm(props: AskFormProps) {
             </button>
           ))}
         </div>
+        {props.readingMode && <p className={styles.ritualNote}>{props.readingMode}</p>}
       </form>
       <figure className={styles.companion}>
         <img src={ORACLE_PORTRAIT_SRC} width={864} height={1152} alt="蓝袍猫道士坐姿，身旁有签筒、铜钱与竹签。原创示例插画。" />

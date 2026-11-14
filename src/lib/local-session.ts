@@ -33,6 +33,16 @@ export function normalizeDateInput(
   return { ok: true, date };
 }
 
+export function normalizeModelDateInput(value: string): ReturnType<typeof normalizeDateInput> {
+  const date = value.trim();
+  if (!date) return { ok: true };
+  const parsed = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(`${date}T00:00:00Z`) : null;
+  if (!parsed || !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
+    return { ok: false, error: "连接模型时，请选择有效日期（YYYY-MM-DD），或留空使用今天。" };
+  }
+  return { ok: true, date };
+}
+
 /** Example slip for this draw. It does not call a model. */
 export function localReading(input: {
   id: string;

@@ -14,7 +14,7 @@ function listLabel(record: Reading): string {
   const grade = gradeFromLotNumber(record.draw?.lot);
   const prefix = grade ? `${grade}签` : "签";
   if (record.isDemo) return `${prefix} · ${DEMO_LABEL} · ${DEMO_VERSION}`;
-  return `${prefix} · 早前保存在本浏览器`;
+  return `${prefix} · ${record.modelName}${record.interrupted ? " · 部分内容" : ""}`;
 }
 
 export function HistoryPanel({ records, onOpen }: HistoryPanelProps) {

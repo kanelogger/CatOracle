@@ -2,7 +2,7 @@
   "name": "catoracle",
   "version": "0.5.0",
   "private": true,
-  "description": "喵玄子：在浏览器里摇签、掷钱、翻塔罗，并给出与当次结果一致的本地示例签。不调用模型，仅供娱乐。",
+  "description": "喵玄子：摇签、掷钱、翻塔罗，使用自己的模型解读当次结果；未配置时体验本地示例。仅供娱乐。",
   "license": "MIT",
   "type": "module",
   "engines": {

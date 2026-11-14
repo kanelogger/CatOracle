@@ -297,9 +297,9 @@ try {
   const settings = await desktop.evaluate(() => ({
     text: document.querySelector("main")?.innerText ?? "",
     passwords: document.querySelectorAll("input[type='password']").length,
-    keys: document.body.innerText.includes("API Key") && document.body.innerText.includes("不收集 API Key"),
+    keys: document.body.innerText.includes("API Key") && document.body.innerText.includes("保存并使用"),
   }));
-  check("请神 is a single notice and collects no key", settings.keys && settings.passwords === 0 && !settings.text.includes("获取模型列表"), settings.text.replace(/\n/g, " ").slice(0, 180));
+  check("请神 restores model settings", settings.keys && settings.passwords === 1 && settings.text.includes("获取模型列表"), settings.text.replace(/\n/g, " ").slice(0, 180));
   await shot(desktop, "desktop-settings-1280");
   await clickLabel(desktop, "问卦");
   await desktop.waitForSelector("img[alt*='猫道士']");
@@ -460,7 +460,7 @@ try {
     }
     return results;
   });
-  check("oracle and model routes refuse and do not echo a key", probe.every((item) => item.status === 410 && item.body.includes("不连接模型") && !item.body.includes("sk-probe")), JSON.stringify(probe));
+  check("model routes validate incomplete requests and do not echo a key", probe.every((item) => item.status === 400 && !item.body.includes("sk-probe")), JSON.stringify(probe));
   await probePage.close();
 } catch (error) {
   check("script finished the scenarios", false, error instanceof Error ? `${error.message}\n${error.stack}` : String(error));

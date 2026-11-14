@@ -15,12 +15,9 @@ interface SettingsPanelProps {
   onRemove: (id: string) => void;
   onBack: () => void;
   busy?: boolean;
+  notice?: string;
 }
 
-/**
- * Not mounted. The v0.5 请神 screen is LocalSettings.
- * This form still describes a model bridge and must not be shown as if a model were connected.
- */
 type FieldName = "name" | "baseUrl" | "model" | "apiKey";
 type Feedback = { kind: "success" | "error"; text: string } | null;
 
@@ -28,10 +25,10 @@ function configForPreset(id: string, base: ModelConfig): ModelConfig {
   const preset = presetById(id);
   return preset
     ? { ...base, provider: preset.id, baseUrl: preset.baseUrl, model: preset.suggestedModels[0] ?? "", name: base.name || preset.name }
-    : { ...base, provider: CUSTOM_PROVIDER_ID, baseUrl: "" };
+    : { ...base, provider: CUSTOM_PROVIDER_ID, baseUrl: "", model: "" };
 }
 
-export function SettingsPanel({ configs, activeId, onSelect, onSave, onRemove, onBack, busy = false }: SettingsPanelProps) {
+export function SettingsPanel({ configs, activeId, onSelect, onSave, onRemove, onBack, busy = false, notice = "" }: SettingsPanelProps) {
   const active = configs.find((config) => config.id === activeId) ?? configs[0] ?? DEFAULT_CONFIG;
   const [draft, setDraft] = useState<ModelConfig>({ ...active });
   const [visible, setVisible] = useState(false);
@@ -75,6 +72,8 @@ export function SettingsPanel({ configs, activeId, onSelect, onSave, onRemove, o
     setModels([]);
     setDraft((current) => configForPreset(providerId, {
       ...current,
+      apiKey: "",
+      rememberKey: false,
       name: current.name === presetById(current.provider)?.name ? "" : current.name,
     }));
   }
@@ -92,8 +91,8 @@ export function SettingsPanel({ configs, activeId, onSelect, onSave, onRemove, o
     if (!forListing && !draft.name.trim()) next.name = "给这份配置起个名字。";
     try {
       const url = new URL(draft.baseUrl.trim());
-      if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) {
-        next.baseUrl = "请使用不含账号、查询参数和片段的 HTTPS 地址。";
+      if (url.protocol !== "https:" || (url.port && url.port !== "443") || url.username || url.password || url.search || url.hash) {
+        next.baseUrl = "请使用默认端口、不含账号、查询参数和片段的 HTTPS 地址。";
       }
     } catch {
       next.baseUrl = "请填写完整的 HTTPS 服务地址。";
@@ -154,6 +153,7 @@ export function SettingsPanel({ configs, activeId, onSelect, onSave, onRemove, o
       </header>
 
       {busy && <p className={styles.busyNote} role="status">签文书写中，结束后可以修改设置。</p>}
+      {notice && <p className={styles.busyNote} role="status">{notice}</p>}
 
       <div className={styles.settingsLayout}>
         <aside className={styles.configSidebar} aria-label="已保存的配置">
@@ -179,7 +179,7 @@ export function SettingsPanel({ configs, activeId, onSelect, onSave, onRemove, o
             ))}
             {!isSaved && <p className={styles.unsaved}>新配置（未保存）</p>}
           </div>
-          <button type="button" className="text-button" onClick={addConfig} disabled={busy}><Plus size={16} aria-hidden="true" /> 新建配置</button>
+          <button type="button" className="text-button" onClick={addConfig} disabled={busy || configs.length >= 12}><Plus size={16} aria-hidden="true" /> 新建配置</button>
         </aside>
 
         <form ref={form} className={styles.settingsForm} onSubmit={save} noValidate>
@@ -203,7 +203,7 @@ export function SettingsPanel({ configs, activeId, onSelect, onSave, onRemove, o
               </div>
             </div>
           ) : (
-            <p className={styles.providerInfo}>只有部署者通过 <code>EXTRA_MODEL_HOSTS</code> 允许的域名才能使用自定义地址。</p>
+            <p className={styles.providerInfo}>自定义服务需由站点部署者先添加可信域名，再填写对应地址。</p>
           )}
 
           <div className={styles.field}>
@@ -282,9 +282,9 @@ export function SettingsPanel({ configs, activeId, onSelect, onSave, onRemove, o
           <div className={styles.formActions}>
             <button type="submit" className="primary-button" disabled={busy || loading}>保存并使用</button>
           </div>
-          <p className={styles.testHint}>请求经本站服务端转发到你选的服务商。本站不保存、不记录你的 Key；调用费用按服务商规则从你的账户扣除。</p>
+          <p className={styles.testHint}>Key 默认只保留在本次会话。勾选「记住 Key」才会保存在本浏览器。请求经本站服务端转发到所选服务商；服务端不保存、不记录 Key，调用费用从你的服务商账户扣除。留空 Key 时使用本地示例。</p>
 
-          {isSaved && configs.length > 1 && (
+          {isSaved && (
             <div className={styles.removeConfig}>
               {removeConfirm ? (
                 <div role="group" aria-label="确认移除">

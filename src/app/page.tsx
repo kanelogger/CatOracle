@@ -3,20 +3,22 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AskForm } from "@/components/ask-form";
 import { HistoryPanel } from "@/components/history-panel";
-import { LocalSettings } from "@/components/local-settings";
+import { SettingsPanel } from "@/components/settings-panel";
 import { ReadingView } from "@/components/reading-view";
 import { RitualStage } from "@/components/ritual-stage";
-import { loadHistory, saveHistory } from "@/lib/client";
+import { DEFAULT_CONFIG, loadHistory, loadModelConfigs, saveHistory, saveModelConfigs } from "@/lib/client";
 import { DEMO_VERSION } from "@/lib/demo-reading";
+import { modelReading } from "@/lib/model-reading";
 import {
   historyNotice,
   localReading,
   normalizeDateInput,
+  normalizeModelDateInput,
   normalizeQuestion,
 } from "@/lib/local-session";
 import { beijingDate } from "@/lib/ritual/astro";
 import { createDraw } from "@/lib/ritual/draw";
-import type { Reading } from "@/lib/types";
+import type { ModelConfig, Reading } from "@/lib/types";
 
 type Tab = "oracle" | "history" | "settings";
 type Stage = "ask" | "ritual" | "read";
@@ -32,6 +34,8 @@ export default function Home() {
   const [tab, setTab] = useState<Tab>("oracle");
   const [stage, setStage] = useState<Stage>("ask");
   const [records, setRecords] = useState<Reading[]>([]);
+  const [configs, setConfigs] = useState<ModelConfig[]>([{ ...DEFAULT_CONFIG }]);
+  const [configNotice, setConfigNotice] = useState("");
   const [question, setQuestion] = useState("");
   const [date, setDate] = useState("");
   const [reading, setReading] = useState<Reading | null>(null);
@@ -43,13 +47,46 @@ export default function Home() {
   const recordsRef = useRef<Reading[]>([]);
   const readingRef = useRef<Reading | null>(null);
   const pending = useRef(false);
+  const modelRef = useRef<ModelConfig | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const active = configs[0] ?? DEFAULT_CONFIG;
   readingRef.current = reading;
 
   useEffect(() => {
     const history = loadHistory();
     recordsRef.current = history;
     setRecords(history);
+    setConfigs(loadModelConfigs());
+    return () => {
+      abortRef.current?.abort();
+      abortRef.current = null;
+      modelRef.current = null;
+    };
   }, []);
+
+  function applyConfigs(next: ModelConfig[]) {
+    setConfigs(next);
+    setConfigNotice(saveModelConfigs(next)
+      ? `已保存并使用「${next[0]?.name ?? "本地示例"}」。${!next[0]?.apiKey ? "未填写 Key，问卦使用本地示例。" : !next[0].rememberKey ? "Key 仅保留在本次会话，刷新后需重填。" : "Key 已保存在本浏览器。"}`
+      : "本次会话中可以使用，浏览器未能保存配置；刷新后需重新填写。");
+  }
+
+  function saveConfig(config: ModelConfig) {
+    if (busy || pending.current) return;
+    applyConfigs([config, ...configs.filter((item) => item.id !== config.id)].slice(0, 12));
+  }
+
+  function selectConfig(id: string) {
+    if (busy || pending.current) return;
+    const selected = configs.find((item) => item.id === id);
+    if (selected) applyConfigs([selected, ...configs.filter((item) => item.id !== id)]);
+  }
+
+  function removeConfig(id: string) {
+    if (busy || pending.current) return;
+    const next = configs.filter((item) => item.id !== id);
+    applyConfigs(next.length ? next : [{ ...DEFAULT_CONFIG }]);
+  }
 
   function navigate(next: Tab) {
     if (busy || pending.current) return;
@@ -83,7 +120,7 @@ export default function Home() {
       inputRef.current?.focus();
       return;
     }
-    const when = normalizeDateInput(date);
+    const when = active.apiKey.trim() ? normalizeModelDateInput(date) : normalizeDateInput(date);
     if (!when.ok) {
       setError(when.error);
       setInvalid("date");
@@ -98,6 +135,8 @@ export default function Home() {
     setWarning("");
     const createdAt = new Date().toISOString();
     const draw = createDraw(asked.question);
+    const selectedModel = active.apiKey.trim() ? { ...active } : null;
+    modelRef.current = selectedModel;
     const item: Reading = {
       id: crypto.randomUUID(),
       question: asked.question,
@@ -105,8 +144,8 @@ export default function Home() {
       draw,
       content: "",
       createdAt,
-      modelName: DEMO_VERSION,
-      isDemo: true,
+      modelName: selectedModel?.name ?? DEMO_VERSION,
+      isDemo: !selectedModel,
     };
     setReading(item);
     setTab("oracle");
@@ -114,11 +153,11 @@ export default function Home() {
     setBusy(true);
   }
 
-  function finishRitual() {
+  async function finishRitual() {
     const current = readingRef.current;
     const draw = current?.draw;
-    pending.current = false;
-    if (!current?.isDemo || !draw) {
+    if (!current || !draw) {
+      pending.current = false;
       setBusy(false);
       setReading(null);
       setStage("ask");
@@ -126,6 +165,35 @@ export default function Home() {
       setInvalid("question");
       return;
     }
+    if (!current.isDemo && modelRef.current) {
+      const controller = new AbortController();
+      abortRef.current = controller;
+      setStage("read");
+      focusHeading();
+      const outcome = await modelReading({
+        reading: current,
+        config: modelRef.current,
+        signal: controller.signal,
+        onUpdate: (item) => { if (abortRef.current === controller) setReading(item); },
+      });
+      // Unmount cancels the request; do not update an abandoned page.
+      if (abortRef.current !== controller) return;
+      if (outcome.reading) {
+        setReading(outcome.reading);
+        keepReading(outcome.reading);
+      } else {
+        setReading(null);
+        setStage("ask");
+        requestAnimationFrame(() => inputRef.current?.focus());
+      }
+      setError(outcome.error);
+      setBusy(false);
+      pending.current = false;
+      abortRef.current = null;
+      modelRef.current = null;
+      return;
+    }
+    pending.current = false;
     let complete: Reading;
     try {
       complete = localReading({
@@ -145,6 +213,13 @@ export default function Home() {
       return;
     }
     setReading(complete);
+    keepReading(complete);
+    setBusy(false);
+    setStage("read");
+    focusHeading();
+  }
+
+  function keepReading(complete: Reading) {
     const saved = saveHistory([complete, ...recordsRef.current.filter((record) => record.id !== complete.id)]);
     if (saved) {
       const next = loadHistory();
@@ -152,13 +227,11 @@ export default function Home() {
       setRecords(next);
     }
     setWarning(historyNotice(saved));
-    setBusy(false);
-    setStage("read");
-    focusHeading();
   }
 
   function stopRitual() {
     pending.current = false;
+    modelRef.current = null;
     setBusy(false);
     setReading(null);
     setStage("ask");
@@ -206,6 +279,9 @@ export default function Home() {
       <main id="main">
         {tab === "oracle" && stage === "ask" && (
           <AskForm
+            readingMode={active.apiKey.trim()
+              ? `当前使用：${active.name} · ${active.model}`
+              : "当前为本地示例，未调用模型。到「请神」填写 Key 后可获取模型解读。"}
             question={question}
             date={date}
             error={error}
@@ -234,15 +310,26 @@ export default function Home() {
           />
         )}
         {tab === "oracle" && stage === "read" && reading && (
-          <ReadingView reading={reading} warning={warning} />
+          <ReadingView reading={reading} warning={warning} busy={busy} error={error} onStop={() => abortRef.current?.abort()} />
         )}
-        {tab === "settings" && <LocalSettings />}
+        {tab === "settings" && (
+          <SettingsPanel
+            configs={configs}
+            activeId={active.id}
+            onSelect={selectConfig}
+            onSave={saveConfig}
+            onRemove={removeConfig}
+            onBack={backToAsk}
+            notice={configNotice}
+            busy={busy}
+          />
+        )}
         {tab === "history" && (
           <HistoryPanel records={records} onOpen={openRecord} />
         )}
       </main>
       <footer className="site-footer">
-        <p>示例 · 未调用模型 · 仅供娱乐</p>
+        <p>仅供娱乐 · 不预测真实未来</p>
       </footer>
     </div>
   );

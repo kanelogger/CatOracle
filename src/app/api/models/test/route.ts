@@ -1,8 +1,10 @@
-import { localExampleRefusal } from "@/lib/server/local-example";
+import { handleModelTest } from "@/lib/server/handlers";
 
 export const dynamic = "force-dynamic";
 
-/** Model listing is not available in this local-example build. */
-export function POST(): Response {
-  return localExampleRefusal();
+export const runtime = "nodejs";
+export const maxDuration = 30;
+
+export function POST(request: Request): Promise<Response> {
+  return handleModelTest(request);
 }
