@@ -228,17 +228,18 @@
   padding: 8px 0 0;
 }
 .status { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--ink-muted); margin-bottom: 14px; }
-.sheetHeader { display: flex; gap: 20px; align-items: center; }
+.sheetHeader { display: flex; gap: 16px; align-items: center; }
 .sheetHeader h1 { font-family: var(--font-ui); font-size: var(--type-title); font-weight: 500; line-height: 1.4; color: var(--ink); }
 .sheetQuestion { font-family: var(--font-ui); color: var(--ink-muted); font-size: var(--type-aux); line-height: 1.5; margin-bottom: 2px; overflow-wrap: anywhere; }
 .seal {
-  flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
+  flex: none; display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%;
   font-family: var(--font-poem); font-size: 15px; font-weight: 400; letter-spacing: 0; line-height: 1.15; text-align: center;
-  color: #f7f3ea; background: var(--cinnabar); transform: none;
+  color: #f7f3ea; background: #8d3b2c; transform: none;
   box-shadow: none;
 }
-.seal[data-tone="even"] { background: #6d5738; }
-.seal[data-tone="bad"] { background: #3d3a52; }
+.seal[data-tone="even"],
+.seal[data-tone="bad"],
+.seal[data-tone="good"] { background: #8d3b2c; color: #f7f3ea; }
 .seal[data-tone="pending"] { background: transparent; color: var(--ink-muted); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .summary { margin-top: 8px; max-width: 34em; font-family: var(--font-ui); font-size: var(--type-aux); line-height: 1.65; color: var(--ink-muted); overflow-wrap: anywhere; }
 .poem {
@@ -298,9 +299,10 @@
 
 /* ---------- responsive ---------- */
 @media (max-width: 720px) {
+  .stage { padding-top: 12px; }
   .askRow { grid-template-columns: minmax(0, 1fr); width: 100%; }
   .askForm textarea[data-length="long"] { width: 100%; }
-  .cast { width: 100%; }
+  .cast, .ritualActions :global(.primary-button) { width: 100%; }
   .altar { grid-template-columns: 1fr; }
   .altarSlot { min-height: 0; grid-template-rows: auto auto auto; }
 }
@@ -319,6 +321,4 @@
 }
 @media (max-width: 560px) {
   .askRow, .arts { grid-template-columns: 1fr; }
-  .sheetHeader { flex-direction: column; align-items: flex-start; }
-  .seal { width: 68px; height: 68px; font-size: 1.35rem; }
 }

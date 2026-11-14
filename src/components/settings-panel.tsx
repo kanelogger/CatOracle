@@ -17,6 +17,10 @@ interface SettingsPanelProps {
   busy?: boolean;
 }
 
+/**
+ * Not mounted. The v0.5 请神 screen is LocalSettings.
+ * This form still describes a model bridge and must not be shown as if a model were connected.
+ */
 type FieldName = "name" | "baseUrl" | "model" | "apiKey";
 type Feedback = { kind: "success" | "error"; text: string } | null;
 

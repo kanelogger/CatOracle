@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { LoaderCircle } from "lucide-react";
 import { fullName, LINE_NAMES } from "@/lib/ritual/iching";
 import { describeDraw, type DrawResult } from "@/lib/ritual/draw";
 import { CardMotif, LotTube, RitualCoin } from "./art";
+import { DEMO_VERSION } from "@/lib/demo-reading";
 import { facesForToss, RITUAL_MS, ritualStepMs, type CoinFace } from "./ritual-objects";
 import styles from "./oracle.module.css";
 
@@ -17,8 +17,6 @@ interface RitualStageProps {
   question: string;
   draw: DrawResult;
   targetDate: string;
-  /** True while the model has not produced visible text yet. */
-  waiting: boolean;
   onDone: () => void;
   onStop: () => void;
 }
@@ -47,7 +45,7 @@ export function HexagramLines({ lines, active }: { lines: number[]; active?: num
   );
 }
 
-export function RitualStage({ question, draw, targetDate, waiting, onDone, onStop }: RitualStageProps) {
+export function RitualStage({ question, draw, targetDate, onDone, onStop }: RitualStageProps) {
   const details = useMemo(() => describeDraw(draw, targetDate), [draw, targetDate]);
   const [step, setStep] = useState<Step>(0);
   const [tosses, setTosses] = useState(0);
@@ -56,6 +54,8 @@ export function RitualStage({ question, draw, targetDate, waiting, onDone, onSto
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const actRef = useRef<HTMLButtonElement>(null);
   const statusRef = useRef<HTMLParagraphElement>(null);
+  const lock = useRef(false);
+  const finished = useRef(false);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
 
@@ -67,10 +67,12 @@ export function RitualStage({ question, draw, targetDate, waiting, onDone, onSto
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
   function act() {
-    if (animating || step === 3) return;
+    if (lock.current || step === 3) return;
+    lock.current = true;
     const duration = ritualStepMs(step, prefersReducedMotion());
     setAnimating(true);
     timer.current = setTimeout(() => {
+      lock.current = false;
       setAnimating(false);
       if (step === 0) setStep(1);
       else if (step === 1) {
@@ -79,13 +81,17 @@ export function RitualStage({ question, draw, targetDate, waiting, onDone, onSto
         if (next === 6) setStep(2);
       } else {
         setStep(3);
-        timer.current = setTimeout(() => doneRef.current(), prefersReducedMotion() ? RITUAL_MS.reduced : RITUAL_MS.settle);
+        timer.current = setTimeout(() => {
+          if (finished.current) return;
+          finished.current = true;
+          doneRef.current();
+        }, prefersReducedMotion() ? RITUAL_MS.reduced : RITUAL_MS.settle);
       }
     }, duration);
   }
 
   useEffect(() => {
-    if (!auto || animating || step === 3) return;
+    if (!auto || lock.current || step === 3) return;
     const pause = setTimeout(act, prefersReducedMotion() ? 0 : step === 1 && tosses > 0 ? RITUAL_MS.autoCoin : RITUAL_MS.autoStep);
     return () => clearTimeout(pause);
   });
@@ -142,7 +148,7 @@ export function RitualStage({ question, draw, targetDate, waiting, onDone, onSto
       <div className={styles.ritualActions}>
         {step < 3 ? (
           <>
-            <button type="button" className="primary-button" ref={actRef} onClick={() => { if (!animating && !auto) act(); }} aria-disabled={animating || auto} aria-busy={animating}>
+            <button type="button" className="primary-button" id="act" ref={actRef} onClick={() => { if (!lock.current && !auto) act(); }} aria-disabled={animating || auto} aria-busy={animating}>
               {ACTION_LABELS[step]}{step === 1 ? `（${tosses}/6）` : ""}
             </button>
             {!auto && (
@@ -152,14 +158,11 @@ export function RitualStage({ question, draw, targetDate, waiting, onDone, onSto
             )}
           </>
         ) : (
-          <p className={styles.waiting} role="status" tabIndex={-1} ref={statusRef}>
-            {waiting && <LoaderCircle size={18} className="spin" aria-hidden="true" />}
-            {waiting ? "猫道士正在推演五术…" : "签文已至"}
-          </p>
+          <p className={styles.waiting} id="ritual-status" role="status" tabIndex={-1} ref={statusRef}>签文已至</p>
         )}
         <button type="button" className="text-button" onClick={onStop}>取消这一卦</button>
       </div>
-      <p className={styles.ritualNote}>签、卦、牌在你按下「起卦」时已由浏览器随机生成；动画只是把它们一一揭开。</p>
+      <p className={styles.ritualNote}>签、卦、牌在按下起卦时已在本机生成。{DEMO_VERSION}，不请求模型。</p>
     </section>
   );
 }

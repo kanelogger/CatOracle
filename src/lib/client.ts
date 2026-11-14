@@ -16,6 +16,7 @@ const MODELS_KEY = "catoracle.models.v1";
 const KEYS_KEY = "catoracle.keys.v1";
 const HISTORY_KEY = "catoracle.history.v1";
 const MAX_QUESTION_LENGTH = 1_200;
+const MAX_DATE_LENGTH = 80;
 const MAX_CONTENT_LENGTH = 100_000;
 const MAX_FRAME_LENGTH = 100_000;
 const MAX_STORED_LENGTH = 2_500_000;
@@ -50,6 +51,16 @@ function record(value: unknown): value is Record<string, unknown> {
 function text(value: unknown, max: number): value is string {
   return (
     typeof value === "string" && value.trim().length > 0 && value.length <= max
+  );
+}
+
+/** A date the sign box can show again. ISO dates and short phrases both qualify. */
+export function isStoredDate(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    value.length > 0 &&
+    [...value].length <= MAX_DATE_LENGTH &&
+    !/[\u0000-\u001f\u007f]/.test(value)
   );
 }
 
@@ -130,7 +141,11 @@ function rethrowRequestError(error: unknown): never {
   throw new OracleClientError("连接中断了，请检查网络后重试。");
 }
 
-/** The callback receives only new visible text, never model reasoning. */
+/**
+ * Old model bridge, kept for unit tests. The v0.5 page does not call it.
+ * `/api/oracle` refuses before any provider is contacted.
+ * The callback receives only new visible text, never model reasoning.
+ */
 export async function streamOracle({
   question,
   date,
@@ -283,6 +298,7 @@ export async function streamOracle({
   }
 }
 
+/** Old model-list bridge. The v0.5 page does not call it, and `/api/models/test` refuses. */
 export async function testConnection(
   config: ModelConfig,
   signal?: AbortSignal,
@@ -373,7 +389,7 @@ function readingFromStorage(value: unknown): Reading | undefined {
     !text(value.modelName, 200) ||
     !text(value.createdAt, 40) ||
     Number.isNaN(Date.parse(value.createdAt)) ||
-    (value.date !== undefined && !validDate(value.date))
+    (value.date !== undefined && !isStoredDate(value.date))
   )
     return undefined;
   const result = value.result === undefined ? null : sanitizeReading(value.result);
@@ -491,6 +507,7 @@ export function saveHistory(readings: Reading[]): boolean {
         .map(readingFromStorage)
         .filter((value): value is Reading => value !== undefined),
     ).slice(0, 20);
+    if (readings.length > 0 && !valid.some((item) => item.id === readings[0]?.id)) return false;
     destination.setItem(HISTORY_KEY, JSON.stringify(valid));
     return true;
   } catch {

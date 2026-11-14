@@ -1,0 +1,5 @@
+{
+  "note": "Isolated browser fixtures. These queues feed createDraw's random(max) in order: six lines of three coins, then the lot index, the tarot index, and the reversed bit. They do not change the live draw.",
+  "midReversed": [1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 2, 0, 1],
+  "lowUpright": [1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 4, 0, 0]
+}

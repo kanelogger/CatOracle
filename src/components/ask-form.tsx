@@ -11,6 +11,7 @@ interface AskFormProps {
   question: string;
   date: string;
   error: string;
+  invalid?: "" | "question" | "date";
   inputRef: RefObject<HTMLTextAreaElement | null>;
   onQuestionChange: (value: string) => void;
   onDateChange: (value: string) => void;
@@ -18,7 +19,7 @@ interface AskFormProps {
 }
 
 export function AskForm(props: AskFormProps) {
-  const { question, date, error, inputRef } = props;
+  const { question, date, error, invalid = error ? "question" : "", inputRef } = props;
   const pickerRef = useRef<HTMLInputElement>(null);
   const composing = useRef(false);
 
@@ -46,6 +47,8 @@ export function AskForm(props: AskFormProps) {
             placeholder="今天"
             value={date}
             onChange={(event) => props.onDateChange(event.target.value)}
+            aria-invalid={invalid === "date"}
+            aria-describedby={invalid === "date" ? "ask-error" : undefined}
           />
           <button
             type="button"
@@ -85,8 +88,8 @@ export function AskForm(props: AskFormProps) {
             placeholder="例如：我明天的面试"
             rows={1}
             maxLength={1200}
-            aria-invalid={!!error}
-            aria-describedby={error ? "ask-error" : undefined}
+            aria-invalid={invalid === "question"}
+            aria-describedby={invalid === "question" ? "ask-error" : undefined}
           />
           <button type="submit" className={styles.cast}>起卦</button>
         </div>

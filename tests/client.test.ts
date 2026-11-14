@@ -297,6 +297,19 @@ describe("local persistence", () => {
     expect(loadHistory()).toEqual([]);
   });
 
+  it("keeps a short written date and refuses a slip that cannot be stored", () => {
+    const localStorage = fakeStorage();
+    vi.stubGlobal("window", { localStorage });
+    const dated = { ...reading, date: "明天", draw: SAMPLE_DRAW, result: DEMO_RESULT };
+    expect(saveHistory([dated])).toBe(true);
+    expect(loadHistory()[0]?.date).toBe("明天");
+    expect(loadHistory()[0]?.result?.poem).toEqual(DEMO_RESULT.poem);
+    localStorage.values.set("catoracle.history.v1", JSON.stringify([reading]));
+    expect(saveHistory([{ ...reading, id: "broken", question: "" }, dated])).toBe(false);
+    expect(loadHistory().map((item) => item.id)).toEqual([reading.id]);
+    expect(saveHistory([{ ...dated, date: "明天\u0000" }])).toBe(false);
+  });
+
   it("handles denied storage and quota failures", () => {
     vi.stubGlobal("window", {
       get localStorage() {

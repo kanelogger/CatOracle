@@ -76,8 +76,9 @@
 .clearConfirmation > div { display: flex; gap: 8px; }
 .historyList { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .historyRow {
-  width: 100%; display: flex; align-items: center; gap: 16px; text-align: left; padding: 14px 16px;
+  width: 100%; display: flex; align-items: center; gap: 16px; text-align: left; padding: 14px 0;
   border-radius: 0; border: 0; border-bottom: 1px solid var(--night-line); background: transparent; color: var(--text);
+  min-height: 44px;
 }
 .historyRow:not(:disabled):hover { border-color: var(--gold); }
 .historyRow > svg { color: var(--gold); flex: none; }
@@ -91,7 +92,7 @@
 .emptyPortrait { width: min(180px, 60vw); margin: 0; }
 .emptyPortrait img { width: 100%; height: auto; object-fit: contain; }
 .emptyPortrait figcaption { color: var(--text-muted); font-size: .78rem; }
-.emptyState { display: grid; justify-items: center; gap: 12px; text-align: center; padding: 30px 0; }
+.emptyState { display: grid; justify-items: start; gap: 8px; text-align: left; padding: 14px 0; }
 .emptyState h2 { color: var(--gold-bright); }
 .emptyState p { color: var(--text-muted); }
 
