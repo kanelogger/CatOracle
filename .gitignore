@@ -148,8 +148,17 @@ vite.config.ts.timestamp-*
 # Turbo Repo
 .turbo
 
-# Local agent tooling
+# Local agent tooling and generated artifacts
 .agents/
 .vercel
 .impeccable
-demo
+
+# Offline demo pages are local build output; regenerate with scripts/build-offline-demo.mjs
+demo/
+
+# Exported material bundles
+output/
+
+# pnpm workspace files are local experiments; the repo installs with npm
+pnpm-lock.yaml
+pnpm-workspace.yaml
