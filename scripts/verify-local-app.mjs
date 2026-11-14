@@ -151,6 +151,7 @@ try {
     focus: document.activeElement?.id ?? "",
   }));
   check("empty question is rejected and focused", empty.error === "先写下想问什么。" && empty.invalid === "true" && empty.described === "ask-error" && empty.focus === "question", JSON.stringify(empty));
+  await shot(desktop, "desktop-empty-error-1280");
   await desktop.type("#question", " ");
   await desktop.click("button[type='submit']");
   const spaces = await desktop.$eval("#ask-error", (element) => element.textContent?.trim() ?? "");
@@ -276,6 +277,7 @@ try {
   check("desktop slip matches the fixed reversed draw", first.seal === "中" && first.title === "中签·流浪小猫" && first.poem.includes("月有阴晴时") && first.advice.includes("冒失、犹豫、错过起点") && first.summary.includes("塔罗愚者逆位") && first.question.includes("明日面试 · 2026-11-19"), JSON.stringify(first));
   check("saved slip matches the screen", poemOf(record) === first.poem && record?.result?.title === first.title && record?.date === "2026-11-19" && record?.question === "明日面试" && record?.isDemo === true, record?.result?.title ?? "missing");
   check("a successful save does not claim 已保存", !first.body.includes("已保存") && !first.warning.includes("未能保存"), first.warning);
+  check("reading has no copy, download, or share controls", !first.body.includes("复制") && !first.body.includes("下载") && !first.body.includes("分享"), "");
   await desktop.click("details summary");
   const basis = await desktop.$eval("details", (element) => element.innerText);
   check("basis expands with the same card and lot", basis.includes("抽出的依据") && basis.includes("愚者") && basis.includes("（逆）") && basis.includes("第 3 签") && basis.includes("月有阴晴时"), basis.slice(0, 180));
@@ -468,6 +470,8 @@ try {
 
 const summary = {
   base,
+  commit: process.env.GIT_SHA ?? "",
+  node: process.version,
   chrome,
   passed: checks.filter((item) => item.ok).length,
   failed: checks.filter((item) => !item.ok).length,
