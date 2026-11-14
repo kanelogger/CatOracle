@@ -2,7 +2,7 @@
 export const TAROT_ARTWORK = [
   {
     "src": "/art/tarot/tarot-00-fool.webp",
-    "numberY": 43.5,
+    "numberY": 43.25,
     "titleY": 1457.0
   },
   {
@@ -13,7 +13,7 @@ export const TAROT_ARTWORK = [
   {
     "src": "/art/tarot/tarot-02-high-priestess.webp",
     "numberY": 42.5,
-    "titleY": 1457.0
+    "titleY": 1456.75
   },
   {
     "src": "/art/tarot/tarot-03-empress.webp",
@@ -38,11 +38,11 @@ export const TAROT_ARTWORK = [
   {
     "src": "/art/tarot/tarot-07-chariot.webp",
     "numberY": 42.5,
-    "titleY": 1457.0
+    "titleY": 1456.75
   },
   {
     "src": "/art/tarot/tarot-08-strength.webp",
-    "numberY": 42.5,
+    "numberY": 42.75,
     "titleY": 1456.5
   },
   {
@@ -68,7 +68,7 @@ export const TAROT_ARTWORK = [
   {
     "src": "/art/tarot/tarot-13-death.webp",
     "numberY": 42.5,
-    "titleY": 1456.5
+    "titleY": 1456.75
   },
   {
     "src": "/art/tarot/tarot-14-temperance.webp",
@@ -77,8 +77,8 @@ export const TAROT_ARTWORK = [
   },
   {
     "src": "/art/tarot/tarot-15-devil.webp",
-    "numberY": 42.5,
-    "titleY": 1457.0
+    "numberY": 42.75,
+    "titleY": 1456.75
   },
   {
     "src": "/art/tarot/tarot-16-tower.webp",
@@ -88,12 +88,12 @@ export const TAROT_ARTWORK = [
   {
     "src": "/art/tarot/tarot-17-star.webp",
     "numberY": 42.5,
-    "titleY": 1457.0
+    "titleY": 1456.75
   },
   {
     "src": "/art/tarot/tarot-18-moon.webp",
-    "numberY": 42.5,
-    "titleY": 1457.0
+    "numberY": 42.75,
+    "titleY": 1456.75
   },
   {
     "src": "/art/tarot/tarot-19-sun.webp",

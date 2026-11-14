@@ -1,4 +1,32 @@
 {
+  "card": "16 · The Tower",
+  "round": 2,
+  "status": "complete",
+  "generated_original_path": "/Users/kanehua/.codex/generated_images/01a1d8d7-30ba-7750-95b5-b42a36935f73/exec-2fcc1bc3-5141-4ed9-85db-ee71b14df0f3.png",
+  "output_path": "/Users/kanehua/project/CatOracle/public/art/samples-v2/tarot-16-tower.png",
+  "size": [
+    1024,
+    1536
+  ],
+  "prompt_embedded": true,
+  "visual_review": "雷击上塔、塔身破裂与断裂平台、独立掉落的王冠、两侧黑猫和橘猫失衡坠落均清楚。每猫可见四肢和一尾，无血腥。双线古金框、云纹角饰及上下空牌匾与样品一致，无文字数字。单次生成，无修正。",
+  "generator": "built-in image_gen__imagegen",
+  "source_site": "https://tarot.closeai.moe/",
+  "source_image_url": "https://tarot.closeai.moe/cards_optimized/16_The_Tower.jpg",
+  "references": [
+    {
+      "path": "/Users/kanehua/project/CatOracle/docs/art-reference/closeai/cards/16_The_Tower.jpg",
+      "role": "symbolic scene and meaning reference"
+    },
+    {
+      "path": "/Users/kanehua/project/CatOracle/public/art/samples-v1/tarot-00-fool.png",
+      "role": "style, palette, paper texture and exact border reference"
+    },
+    {
+      "path": "/Users/kanehua/project/CatOracle/public/art/samples-v1/tarot-09-hermit.png",
+      "role": "style, fine fur and mineral watercolor reference"
+    }
+  ],
   "prompt": "Use case: illustration-story.\nAsset type: finished CatOracle tarot card artwork, The Tower, second-round redraw.\nCreate one original complete narrative illustration, a 2:3 portrait card at 1024 x 1536 pixels, front-facing flat full card, opaque background.\nReference image roles: Image 1 (16_The_Tower.jpg) supplies only the symbolic scene and meaning: lightning, a cracking tall stone tower, a falling gold crown, and two cats losing their footing. Do not copy its linework or layout. Images 2 and 3 (existing Fool and Hermit cards) supply the exact established aesthetic: extraordinarily fine gongbi fur and ink outlines, restrained mineral watercolor on warm old paper, indigo, cinnabar and antique gold, detailed weathered stone, atmospheric mountain depth. Match image 2 card border precisely.\nScene: a solitary high, narrow weathered stone tower rises from a rocky mountain summit through windblown indigo storm clouds. A decisive jagged pale-gold lightning bolt strikes its upper structure. Fresh branching cracks split the masonry; an upper cornice breaks outward, visibly removing the cats' footing. A single recognizable gold royal crown, formerly crowning the tower, tumbles separately beside the shattered upper structure, clearly detached. Small chips and a few larger masonry fragments fall downward in gravity; dust and cloud streaks express the sudden rupture. Only a small restrained cinnabar-orange glow in the struck crack, no huge fireball.\nExactly two expressive cats: one black cat with finely rendered fur and a windswept dark-cinnabar cloth, falling toward the left from a broken ledge; one orange tabby in a modest ochre-brown garment, falling toward the right from another broken ledge. They must be substantial narrative subjects at mid-height, attached to this event by the fractured ledges directly above or beside their former footing, not unrelated floating decorations. Each cat has one head, two ears, one tail, and exactly four anatomically coherent limbs with distinct paws; show their bodies rotating and forepaws reflexively reaching toward the tower as gravity pulls them down and outward. Alarm and sudden loss of balance, no smiling, no acrobatics, no injury, no blood. Cats do not fly, hover, or perch safely. Preserve a readable silhouette for each.\nComposition: original asymmetrical dynamic scene, tall tower dominates the vertical axis, crown and bolt readable in the upper third, cats separated on opposite sides around the central third, rocky foundation and mist below. Storm contrast and movement stronger than the peaceful reference cards, yet the same exquisite painted finish and softly textured paper. The theme is fragile order breaking apart and truth abruptly revealed, not a triumphant castle.\nBorder and typography: exactly the same delicate NARROW double antique-gold line border as the Fool reference, simple cloud-scroll corner ornaments, warm parchment outside edge, a small empty horizontal cartouche at top center and larger empty horizontal cartouche at bottom center. Both cartouches are plain blank parchment and completely empty. No letters, no words, no Chinese, no Roman numerals, no numbers anywhere. All artwork remains inside the frame. Do not import the source image's broad ornate gilded botanical frame.\nAvoid thick cartoon outlines, flat cel colors, vector art, photorealism, 3D renders, photo mockups, a physical card on a desk, excessive decoration, teacups, duplicated crown, extra cats, extra limbs, gore, horror, explosion spectacle.",
   "createdAt": "2026-11-14T07:28:08.178Z"
 }

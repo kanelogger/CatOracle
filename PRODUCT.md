@@ -53,12 +53,10 @@ web
 
 - `src/app/page.tsx`、`src/components/`：当前 Web 流程、表单、作法与解读界面的实现。
 - `src/lib/ritual/`：签、卦、日期相关计算与 22 张塔罗内容；`src/lib/ritual/tarot.ts` 包含每张牌的名称、猫主题名及正逆位含义。
-- `public/art/`：现有猫画、签筒、铜钱、钱影和牌背；来源及加工方式记录于 `public/art/ritual-sources.json`。这些是现状参考，可被后续新素材替换。
-- `public/art/samples-v1/`、`public/art/samples-v2/`：仅保留正式重绘仍引用的早期风格与编辑输入图。旧检视页、被替代的画面及正式目录已有的重复记录已清理。
+- `public/art/`：首页猫画与 `public/art/ritual-sources.json`；活动器物与卡面见下条。旧裁切位图已删除。
+- `public/art/tarot/`、`public/art/ritual-v1/`、`public/audio/ritual/`：完整 22 张塔罗、器物分层、双向牌背、动态投影素材和三段默认关闭的合成音效；WebP 即主文件，来源、提示词、自检和图意分析保存在同名 `.webp.json` 与 `.analysis.md`。检视页为 `public/art/materials-v1.html`。
 - `docs/art-reference/closeai/`：用户指定参考站的 22 张大阿卡纳牌图、牌义清单、来源与校验记录。正式卡面、提示词和逐牌分析统一以 `public/art/tarot/` 为准。
-- `public/art/tarot/`、`public/art/ritual-v1/`、`public/audio/ritual/`：完整 22 张塔罗、器物分层、双向牌背、动态投影素材和三段默认关闭的合成音效；PNG 原图、WebP 网页版、来源、提示词和图意分析均已保存。检视页为 `public/art/materials-v1.html`。
 - `docs/acceptance/screenshots/`：既有界面的历史验收截图，不能据此声称新素材或新动画已经实现或通过验收。
-- `docs/art-prompts.md`：历史配图提示词，与当前素材和实现存在差异，不能作为已确认的新设计方向。
 - `README.md`、`docs/model-providers.md`：本地运行、模型配置与部署说明。
 - 完整物料库已接入应用，摇签采用筒身、竹签和前沿分层，铜钱采用真实正反面与侧边。验收证据位于 `.impeccable/review/app-integration/`；本地页面脚本使用隔离浏览器，不调用真实模型。
 
@@ -66,7 +64,7 @@ web
 
 2026-11-14 确认产品面向普通访客，优先提供有仪式感的娱乐与自我思考；随后完成 22 张塔罗、作法器物及音效制作，并替换运行中应用的作法资源。
 
-保留现有纸色页面、名称、起卦规则和签文功能。首页猫画沿用，器物与卡面采用已制作的细线描、矿物水彩物料，卡名和编号使用宋体在牌框内居中。历史离线 demo 及其依赖保留作参考。
+保留现有纸色页面、名称、起卦规则和签文功能。首页猫画沿用，器物与卡面采用已制作的细线描、矿物水彩物料，卡名和编号使用宋体在牌框内居中。历史离线 demo 及其旧位图已从仓库删除。
 
 ## Product Principles
 

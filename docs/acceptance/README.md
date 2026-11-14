@@ -11,7 +11,7 @@
 
 ## 批准稿和运行页
 
-批准稿是用户确认的离线页，SHA256 `c48dd4d6ba9fea7ed14a18b13dd1d0af855c1251d033a443ad5365fd2ab22656`。生成它的源码是 `24268b1` 的 `scripts/offline-demo-entry.ts`。同一提交里的 `src/app/page.tsx` 和 `src/components/reading-view.tsx` 是另一套 Next 页面，不当作批准稿。
+批准稿是用户确认的离线页，SHA256 `c48dd4d6ba9fea7ed14a18b13dd1d0af855c1251d033a443ad5365fd2ab22656`。生成它的源码 `scripts/offline-demo-entry.ts` 已在 `24268b1` 之后删除，如需重建见该提交。同一提交里的 `src/app/page.tsx` 和 `src/components/reading-view.tsx` 是另一套 Next 页面，不当作批准稿。
 
 | 项 | 批准离线页 | 同一提交的旧 Next 页 | 当前运行页 |
 | --- | --- | --- | --- |

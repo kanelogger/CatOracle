@@ -153,9 +153,6 @@ vite.config.ts.timestamp-*
 .vercel
 .impeccable
 
-# Offline demo pages are local build output; regenerate with scripts/build-offline-demo.mjs
-demo/
-
 # Exported material bundles
 output/
 

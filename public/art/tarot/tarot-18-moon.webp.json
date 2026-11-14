@@ -1,4 +1,32 @@
 {
+  "index": 18,
+  "name": "月亮",
+  "slug": "moon",
+  "generator": "built-in image_gen__imagegen",
+  "source_site": "https://tarot.closeai.moe/",
+  "source_image_url": "https://tarot.closeai.moe/cards_optimized/18_The_Moon.jpg",
+  "references": [
+    {
+      "path": "/Users/kanehua/project/CatOracle/docs/art-reference/closeai/cards/18_The_Moon.jpg",
+      "role": "symbolic scene and relationships"
+    },
+    {
+      "path": "/Users/kanehua/project/CatOracle/public/art/samples-v2/tarot-00-fool.png",
+      "role": "v2 fine-line watercolor style and exact border"
+    },
+    {
+      "path": "/Users/kanehua/project/CatOracle/public/art/samples-v2/tarot-09-hermit.png",
+      "role": "v2 fur, textile, palette and paper texture"
+    }
+  ],
   "prompt": "Use case: illustration-story. Create one finished original CatOracle tarot illustration, 1024 x 1536 pixels, 2:3 portrait, front-facing complete flat card. Reference image 1 supplies symbols and subject relationships ONLY; do not copy its composition or graphic linework. Reference images 2 and 3 supply the established CatOracle v2 aesthetic: extraordinary gongbi fine-line fur and textiles, mineral watercolor, warm antique paper grain, indigo, cinnabar, soft antique gold, nuanced painterly spatial depth. Every creature must have anatomically coherent feline paws, exactly four limbs and one tail unless specified as a cropped symbolic emblem. No human fingers. THE MOON. A mysterious calm nocturnal waterside sanctuary. A slender silver-gray tabby cat in layered indigo robes and pale translucent sleeves stands between two weathered ivory stone pillars. Its left forepaw supports a small luminous round moon sphere at chest height; its right forepaw is raised in a gentle open gesture toward the moonlight, no human fingers. Behind its head floats one huge silver-blue full moon with realistic mottled lunar texture and a soft crescent-shaped shaded edge, surrounded by faint wisps of cloud. At the lower left a seal-point Siamese cat sits looking upward; at lower right a fluffy brown tabby sits looking upward, both on firm banks. In the foreground a single golden crayfish rises from the dark reflecting pool, claws up and segmented tail visible. A narrow wavering pale path or reflected light winds from the pool between the two pillars toward mist. Retain distinct central moon keeper, two grounded watching cats, twin pillars, moon sphere and crayfish, not a generic cat under a moon. Uncertainty, intuition, dreams, subdued quiet awe, silver reflections and indigo shadows, no horror. FRAME IS MANDATORY: precisely match the Fool v2 reference's narrow double antique-gold border with simple cloud-scroll corner ornaments and parchment margin. Top center small blank parchment cartouche, interior approximately x380..645 and y20..67, centered y43.5; bottom center wide blank parchment cartouche, interior approximately x220..805 and y1420..1495, centered y1457.5. Preserve clean uninterrupted empty parchment in BOTH cartouches, no art intrudes. Absolutely no letters, words, title, Chinese characters, Roman numerals, numbers, signatures, watermarks or typographic marks anywhere. Do not import the source's broad elaborate gilded botanical border. Entire narrative inside the frame, no cropped card edges. Refined original narrative painting, not photography, 3D, flat cartoon, cel colors, thick outlines, poster mockup, card on a table, or generic repeated mountain landscape.",
+  "generated_original_path": "/Users/kanehua/.codex/generated_images/01a1d8d7-30ba-7750-95b5-b42a36935f73/exec-2d2a9780-dcb6-4c0c-ae72-47afbfd41038.png",
+  "output_path": "/Users/kanehua/project/CatOracle/public/art/tarot/tarot-18-moon.png",
+  "size": [
+    1024,
+    1536
+  ],
+  "prompt_embedded": true,
+  "visual_review": "中央银灰猫托月球、背后大月、双柱、岸上两猫、前景螯虾与水中曲折反光齐全；部分足部被长袍及坐姿遮挡，未见多肢。空牌匾及框完整，夜色清楚。",
   "createdAt": "2026-11-14T07:28:07.111Z"
 }

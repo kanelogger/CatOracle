@@ -4,7 +4,7 @@
 
 ## 包含内容
 
-- `tarot/`：22 张 1024×1536 PNG 原图、WebP 网页版、逐牌图意分析和精确生成提示词。
+- `tarot/`：22 张 1024×1536 WebP 卡面，逐牌图意分析和精确生成提示词。
 - `ritual-v1/`：空筒后层、筒口前层、独立竹签、元亨利贞字面、云纹背面、铜钱侧边、双向牌背，以及两个可缩放的椭圆投影 SVG。
 - `../audio/ritual/`：竹签轻响、铜钱落定、纸牌翻动三段 44.1kHz 单声道 WAV，采用程序合成，无外部采样，默认关闭。
 - `../fonts/noto-serif-sc-cards.ttf`：思源宋体 Medium 卡牌专用字形子集。字体许可随文件保留。
@@ -24,6 +24,6 @@
 
 ## 来源与制作记录
 
-参考站为 https://tarot.closeai.moe/ ，22 张本地参考及来源校验位于项目 `docs/art-reference/closeai/`。三名子代理分别理解参考图后使用内置 imagegen 绘制，关键符号、猫的肢体、空白牌框均经过逐牌自检与交叉复核。每张 PNG 和 WebP 都嵌入精确生成提示词，JSON 保留参考图角色与生成路径。
+参考站为 https://tarot.closeai.moe/ ，22 张本地参考及来源校验位于项目 `docs/art-reference/closeai/`。三名子代理分别理解参考图后使用内置 imagegen 绘制，关键符号、猫的肢体、空白牌框均经过逐牌自检与交叉复核。每张 WebP 旁的 `.webp.json` 保留精确生成提示词、参考图角色与生成路径。
 
-同一项目可运行 `python3 scripts/build-material-pack.py` 重新导出图片和清单；仅更新元数据时加 `--metadata-only`。音效可通过 `python3 scripts/generate-ritual-audio.py` 重建。
+同一项目可运行 `python3 scripts/build-material-pack.py` 重新测量牌匾中心并生成清单。音效可通过 `python3 scripts/generate-ritual-audio.py` 重建。

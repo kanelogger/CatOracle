@@ -1,4 +1,33 @@
 {
+  "index": 21,
+  "name": "世界",
+  "slug": "world",
+  "generator": "built-in image_gen__imagegen",
+  "source_site": "https://tarot.closeai.moe/",
+  "source_image_url": "https://tarot.closeai.moe/cards_optimized/21_The_World.jpg",
+  "references": [
+    {
+      "path": "/Users/kanehua/project/CatOracle/docs/art-reference/closeai/cards/21_The_World.jpg",
+      "role": "symbolic scene and relationships"
+    },
+    {
+      "path": "/Users/kanehua/project/CatOracle/public/art/samples-v2/tarot-00-fool.png",
+      "role": "v2 fine-line watercolor style and exact border"
+    },
+    {
+      "path": "/Users/kanehua/project/CatOracle/public/art/samples-v2/tarot-09-hermit.png",
+      "role": "v2 fur, textile, palette and paper texture"
+    }
+  ],
   "prompt": "Use case: illustration-story. Create one finished original CatOracle tarot illustration, 1024 x 1536 pixels, 2:3 portrait, front-facing complete flat card. Reference image 1 supplies symbols and subject relationships ONLY; do not copy its composition or graphic linework. Reference images 2 and 3 supply the established CatOracle v2 aesthetic: extraordinary gongbi fine-line fur and textiles, mineral watercolor, warm antique paper grain, indigo, cinnabar, soft antique gold, nuanced painterly spatial depth. Every creature must have anatomically coherent feline paws, exactly four limbs and one tail unless specified as a cropped symbolic emblem. No human fingers. THE WORLD. A graceful white long-haired cat dances upright at the center of a great vertical oval laurel wreath, one hind paw supporting a light poised step and the other hind leg bent elegantly behind. It has exactly two forepaws, each holding one slim golden wand. A flowing muted royal-purple silk sash spirals around its torso and trails through the wreath without obscuring its face or making extra limbs. No human hands. The lush natural green laurel wreath is tied at top and bottom with narrow cinnabar-red ribbons, making one complete oval, symbol of completion and continuing cycles. At the four corners INSIDE the card frame but outside the oval are small finely painted symbolic feline emblems emerging from soft clouds: upper left a white winged cat head and shoulders representing the angel; upper right a brown cat head with eagle-like feathered wings representing the eagle; lower left a pale cat head with two short ox horns representing the bull; lower right a golden lion-like cat head with a modest mane representing the lion. These are four corner emblems, not full extra cats floating around. Behind the central cat, delicate antique-gold concentric celestial circles and arcs on warm parchment, no glyphs, no zodiac lettering, no numbers. Spacious balanced completion, wisdom and belonging, precious but restrained, no mountain-traveler scenery. FRAME IS MANDATORY: precisely match the Fool v2 reference's narrow double antique-gold border with simple cloud-scroll corner ornaments and parchment margin. Top center small blank parchment cartouche, interior approximately x380..645 and y20..67, centered y43.5; bottom center wide blank parchment cartouche, interior approximately x220..805 and y1420..1495, centered y1457.5. Preserve clean uninterrupted empty parchment in BOTH cartouches, no art intrudes. Absolutely no letters, words, title, Chinese characters, Roman numerals, numbers, signatures, watermarks or typographic marks anywhere. Do not import the source's broad elaborate gilded botanical border. Entire narrative inside the frame, no cropped card edges. Refined original narrative painting, not photography, 3D, flat cartoon, cel colors, thick outlines, poster mockup, card on a table, or generic repeated mountain landscape.",
+  "correction_count": 0,
+  "generated_original_path": "/Users/kanehua/.codex/generated_images/01a1d8d7-30ba-7750-95b5-b42a36935f73/exec-fae0e7ad-61ff-4844-b331-ef9257e9cabc.png",
+  "output_path": "/Users/kanehua/project/CatOracle/public/art/tarot/tarot-21-world.png",
+  "size": [
+    1024,
+    1536
+  ],
+  "prompt_embedded": true,
+  "visual_review": "中心白猫两前爪各持一杖、两后腿舞姿和单尾清楚；椭圆月桂、紫带、红结与四角翼猫、鹰翼猫、角猫、狮猫齐全。金色圆轨无文字符号，空牌匾与边框完整。",
   "createdAt": "2026-11-14T07:28:08.175Z"
 }

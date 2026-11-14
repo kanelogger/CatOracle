@@ -20,9 +20,8 @@
       "legacyCatName": "流浪小猫",
       "uprightMeaning": "新的开始、冒险、天真",
       "reversedMeaning": "冒失、犹豫、错过起点",
-      "master": "tarot-00-fool.png",
       "file": "tarot-00-fool.webp",
-      "promptSidecar": "tarot-00-fool.png.json",
+      "promptSidecar": "tarot-00-fool.webp.json",
       "analysis": "tarot-00-fool.analysis.md",
       "size": [
         1024,
@@ -30,13 +29,13 @@
       ],
       "numberCenter": [
         512,
-        43.5
+        43.25
       ],
       "titleCenter": [
         512,
         1457.0
       ],
-      "sha256": "af8ddbfc6758c88572fc17ebf0325b7b961edfab2e172ffc2680f6512f1099fe"
+      "sha256": "b20b516478708b9ff38379c5ce936effac0b5d40212840e4654494a3f75a121f"
     },
     {
       "index": 1,
@@ -46,9 +45,8 @@
       "legacyCatName": "变戏法的猫",
       "uprightMeaning": "创造力、行动、资源齐备",
       "reversedMeaning": "空谈、技巧误用、分心",
-      "master": "tarot-01-magician.png",
       "file": "tarot-01-magician.webp",
-      "promptSidecar": "tarot-01-magician.png.json",
+      "promptSidecar": "tarot-01-magician.webp.json",
       "analysis": "tarot-01-magician.analysis.md",
       "size": [
         1024,
@@ -62,7 +60,7 @@
         512,
         1456.5
       ],
-      "sha256": "9075b508edb913b2d09c3548ff2283fbe3a8c8c71ff14be7f75c8693dbfe9f7f"
+      "sha256": "95b9dd1dab7d8b12388a5582382949531f2407a755c73284a3061854c23ee608"
     },
     {
       "index": 2,
@@ -72,9 +70,8 @@
       "legacyCatName": "守月的猫",
       "uprightMeaning": "直觉、秘密、静观",
       "reversedMeaning": "忽视直觉、表里不一",
-      "master": "tarot-02-high-priestess.png",
       "file": "tarot-02-high-priestess.webp",
-      "promptSidecar": "tarot-02-high-priestess.png.json",
+      "promptSidecar": "tarot-02-high-priestess.webp.json",
       "analysis": "tarot-02-high-priestess.analysis.md",
       "size": [
         1024,
@@ -86,9 +83,9 @@
       ],
       "titleCenter": [
         512,
-        1457.0
+        1456.75
       ],
-      "sha256": "32e0e71e10fd1cebc771752e93856556d8c344f1aefea850a685e0d7d592fe72"
+      "sha256": "cc62e0d04491dc8ef93d8c83ec19ca3e29c62fb2b93d4bc7293f90fe224b935c"
     },
     {
       "index": 3,
@@ -98,9 +95,8 @@
       "legacyCatName": "晒太阳的猫后",
       "uprightMeaning": "丰盛、滋养、享受",
       "reversedMeaning": "依赖、停滞、过度放纵",
-      "master": "tarot-03-empress.png",
       "file": "tarot-03-empress.webp",
-      "promptSidecar": "tarot-03-empress.png.json",
+      "promptSidecar": "tarot-03-empress.webp.json",
       "analysis": "tarot-03-empress.analysis.md",
       "size": [
         1024,
@@ -114,7 +110,7 @@
         512,
         1456.5
       ],
-      "sha256": "96f3acb99a02dcbdb12274336ac556b6ff8d79f5fa813165bc41927478be2e8f"
+      "sha256": "b3ae5a8764005929ec9c42b320b48455dcf81dd7e7beb2795efe9aea34e1fa20"
     },
     {
       "index": 4,
@@ -124,9 +120,8 @@
       "legacyCatName": "坐镇纸箱的猫王",
       "uprightMeaning": "秩序、权威、掌控",
       "reversedMeaning": "专断、僵化、失控",
-      "master": "tarot-04-emperor.png",
       "file": "tarot-04-emperor.webp",
-      "promptSidecar": "tarot-04-emperor.png.json",
+      "promptSidecar": "tarot-04-emperor.webp.json",
       "analysis": "tarot-04-emperor.analysis.md",
       "size": [
         1024,
@@ -140,7 +135,7 @@
         512,
         1456.5
       ],
-      "sha256": "244454837e76c99f030b42c3ba45c6f4edde509f3200cae4df8321c07a0aed91"
+      "sha256": "c70ea1781721d3323d60fc49f4f3d53c863d5138346965a0a3b47c0f98c5485f"
     },
     {
       "index": 5,
@@ -150,9 +145,8 @@
       "legacyCatName": "敲木鱼的老猫",
       "uprightMeaning": "传统、指引、规矩",
       "reversedMeaning": "打破常规、教条束缚",
-      "master": "tarot-05-hierophant.png",
       "file": "tarot-05-hierophant.webp",
-      "promptSidecar": "tarot-05-hierophant.png.json",
+      "promptSidecar": "tarot-05-hierophant.webp.json",
       "analysis": "tarot-05-hierophant.analysis.md",
       "size": [
         1024,
@@ -166,7 +160,7 @@
         512,
         1456.5
       ],
-      "sha256": "89bd856eb5d335c528044dcfe9b98268649b3f2296e9ba2e9e0a4bff1e43147b"
+      "sha256": "cb987e7ca43774891e524c14f05fa34c7db5f95c2ff964440dc145f7024334c7"
     },
     {
       "index": 6,
@@ -176,9 +170,8 @@
       "legacyCatName": "互相蹭蹭的两只猫",
       "uprightMeaning": "选择、契合、真心",
       "reversedMeaning": "失衡、动摇、价值冲突",
-      "master": "tarot-06-lovers.png",
       "file": "tarot-06-lovers.webp",
-      "promptSidecar": "tarot-06-lovers.png.json",
+      "promptSidecar": "tarot-06-lovers.webp.json",
       "analysis": "tarot-06-lovers.analysis.md",
       "size": [
         1024,
@@ -192,7 +185,7 @@
         512,
         1456.5
       ],
-      "sha256": "de83edbce56e175e6814085bce80541a1612e2085778b351039cb0a09afd9e34"
+      "sha256": "efb9a8564c8ac85ca539d162d51f350237b8c11c44058608607c45d0c8f094f3"
     },
     {
       "index": 7,
@@ -202,9 +195,8 @@
       "legacyCatName": "全速冲刺的猫",
       "uprightMeaning": "意志、胜利、推进",
       "reversedMeaning": "方向混乱、用力过猛",
-      "master": "tarot-07-chariot.png",
       "file": "tarot-07-chariot.webp",
-      "promptSidecar": "tarot-07-chariot.png.json",
+      "promptSidecar": "tarot-07-chariot.webp.json",
       "analysis": "tarot-07-chariot.analysis.md",
       "size": [
         1024,
@@ -216,9 +208,9 @@
       ],
       "titleCenter": [
         512,
-        1457.0
+        1456.75
       ],
-      "sha256": "80952a4f1b99f28833837368500e0593862991ded0827ee9b4aa08ba7c8b38bf"
+      "sha256": "32aebd763d660c22f1764d72bda491bb62e3e7a08fd69f7cb622b6461a853d15"
     },
     {
       "index": 8,
@@ -228,9 +220,8 @@
       "legacyCatName": "摸狮子的猫",
       "uprightMeaning": "勇气、温柔的坚持",
       "reversedMeaning": "自我怀疑、急躁",
-      "master": "tarot-08-strength.png",
       "file": "tarot-08-strength.webp",
-      "promptSidecar": "tarot-08-strength.png.json",
+      "promptSidecar": "tarot-08-strength.webp.json",
       "analysis": "tarot-08-strength.analysis.md",
       "size": [
         1024,
@@ -238,13 +229,13 @@
       ],
       "numberCenter": [
         512,
-        42.5
+        42.75
       ],
       "titleCenter": [
         512,
         1456.5
       ],
-      "sha256": "33f161ae5eeef7f42a815a096538dd3974f4a645a64bf4738d5210325b7e4f41"
+      "sha256": "a2114d8227451445fe1c0f32fc127ac374186606071836cd7a0ec5e4c72c17f6"
     },
     {
       "index": 9,
@@ -254,9 +245,8 @@
       "legacyCatName": "提灯的猫",
       "uprightMeaning": "内省、独处、寻找答案",
       "reversedMeaning": "孤立、逃避、闭门造车",
-      "master": "tarot-09-hermit.png",
       "file": "tarot-09-hermit.webp",
-      "promptSidecar": "tarot-09-hermit.png.json",
+      "promptSidecar": "tarot-09-hermit.webp.json",
       "analysis": "tarot-09-hermit.analysis.md",
       "size": [
         1024,
@@ -270,7 +260,7 @@
         512,
         1456.5
       ],
-      "sha256": "252c2c40edc705788d5dd7ed070cf5a09fc13017887dd8034f002a7dc2879f0f"
+      "sha256": "f86ff95612e1a4167845fa31e10cf504927771e37db26453ec05867d34d52b60"
     },
     {
       "index": 10,
@@ -280,9 +270,8 @@
       "legacyCatName": "追尾巴的猫",
       "uprightMeaning": "转机、循环、时运",
       "reversedMeaning": "时运不济、抗拒变化",
-      "master": "tarot-10-wheel-of-fortune.png",
       "file": "tarot-10-wheel-of-fortune.webp",
-      "promptSidecar": "tarot-10-wheel-of-fortune.png.json",
+      "promptSidecar": "tarot-10-wheel-of-fortune.webp.json",
       "analysis": "tarot-10-wheel-of-fortune.analysis.md",
       "size": [
         1024,
@@ -296,7 +285,7 @@
         512,
         1457.0
       ],
-      "sha256": "d7354d5d38f68102fd934cf2f27ae4b9a15d03a876e968549562c15ca5fafd56"
+      "sha256": "751bb5a9ae1d67d17aba80a31331ed5b5776b4b60f44a316b9eefb5bbbbcaf47"
     },
     {
       "index": 11,
@@ -306,9 +295,8 @@
       "legacyCatName": "端着小秤的猫",
       "uprightMeaning": "公平、因果、理性",
       "reversedMeaning": "偏颇、逃避责任",
-      "master": "tarot-11-justice.png",
       "file": "tarot-11-justice.webp",
-      "promptSidecar": "tarot-11-justice.png.json",
+      "promptSidecar": "tarot-11-justice.webp.json",
       "analysis": "tarot-11-justice.analysis.md",
       "size": [
         1024,
@@ -322,7 +310,7 @@
         512,
         1456.5
       ],
-      "sha256": "5457b74de779d9d6b83fccb613409f8c52d99dc1007e3ab93fc2eb88223ad889"
+      "sha256": "8d2b99d8c51e7163163da80a3af8d89447bf9efcde367c65c37076a93b66d51f"
     },
     {
       "index": 12,
@@ -332,9 +320,8 @@
       "legacyCatName": "倒挂猫爬架的猫",
       "uprightMeaning": "换个角度、暂停、牺牲",
       "reversedMeaning": "拖延、无谓的坚持",
-      "master": "tarot-12-hanged-man.png",
       "file": "tarot-12-hanged-man.webp",
-      "promptSidecar": "tarot-12-hanged-man.png.json",
+      "promptSidecar": "tarot-12-hanged-man.webp.json",
       "analysis": "tarot-12-hanged-man.analysis.md",
       "size": [
         1024,
@@ -348,7 +335,7 @@
         512,
         1456.5
       ],
-      "sha256": "6e8efc29b5e463a6bc814692fd7a75d2535259039ad6e20daab477d02876c26d"
+      "sha256": "a4341a723b563fc0014f0d50cc811ccc03ba07900d97e36eb55233e21719b2ab"
     },
     {
       "index": 13,
@@ -358,9 +345,8 @@
       "legacyCatName": "正在换毛的猫",
       "uprightMeaning": "结束与新生、转化",
       "reversedMeaning": "抗拒结束、藕断丝连",
-      "master": "tarot-13-death.png",
       "file": "tarot-13-death.webp",
-      "promptSidecar": "tarot-13-death.png.json",
+      "promptSidecar": "tarot-13-death.webp.json",
       "analysis": "tarot-13-death.analysis.md",
       "size": [
         1024,
@@ -372,9 +358,9 @@
       ],
       "titleCenter": [
         512,
-        1456.5
+        1456.75
       ],
-      "sha256": "1302dbc5ba7775b108a98a3d7ec040c4432c0a45a0b0aeec72f89061e2bddf48"
+      "sha256": "09db4d7eb9e79c81f85cc83120fcfdca83582db758290fb9e1d78bfc1c61be4a"
     },
     {
       "index": 14,
@@ -384,9 +370,8 @@
       "legacyCatName": "慢慢倒水的猫",
       "uprightMeaning": "平衡、调和、耐心",
       "reversedMeaning": "失衡、过度、急于求成",
-      "master": "tarot-14-temperance.png",
       "file": "tarot-14-temperance.webp",
-      "promptSidecar": "tarot-14-temperance.png.json",
+      "promptSidecar": "tarot-14-temperance.webp.json",
       "analysis": "tarot-14-temperance.analysis.md",
       "size": [
         1024,
@@ -400,7 +385,7 @@
         512,
         1456.5
       ],
-      "sha256": "980a76d4beb11db43577be39c8b37547b2a524df6735fbe8bab47d95cd1267ce"
+      "sha256": "f62a7b28fbff7a431fe5b4188d111d76832dd0f10acad1d9a40fb098c9d84e60"
     },
     {
       "index": 15,
@@ -410,9 +395,8 @@
       "legacyCatName": "偷吃罐头的猫",
       "uprightMeaning": "欲望、执着、诱惑",
       "reversedMeaning": "挣脱束缚、清醒",
-      "master": "tarot-15-devil.png",
       "file": "tarot-15-devil.webp",
-      "promptSidecar": "tarot-15-devil.png.json",
+      "promptSidecar": "tarot-15-devil.webp.json",
       "analysis": "tarot-15-devil.analysis.md",
       "size": [
         1024,
@@ -420,13 +404,13 @@
       ],
       "numberCenter": [
         512,
-        42.5
+        42.75
       ],
       "titleCenter": [
         512,
-        1457.0
+        1456.75
       ],
-      "sha256": "5c4a73a5a17cd87e991a978a8ce4623ee217f52f690fd6faea7de00f44c10d07"
+      "sha256": "2a017e9d3f39000de5adc4855a37b3b73a9b8c85d35210400ba059cfd12f9000"
     },
     {
       "index": 16,
@@ -436,9 +420,8 @@
       "legacyCatName": "推倒杯子的猫",
       "uprightMeaning": "突变、打破旧局",
       "reversedMeaning": "侥幸躲过、拖延崩塌",
-      "master": "tarot-16-tower.png",
       "file": "tarot-16-tower.webp",
-      "promptSidecar": "tarot-16-tower.png.json",
+      "promptSidecar": "tarot-16-tower.webp.json",
       "analysis": "tarot-16-tower.analysis.md",
       "size": [
         1024,
@@ -452,7 +435,7 @@
         512,
         1457.0
       ],
-      "sha256": "537ffc9981c2d5f05679a1b5f3e67de8cdece779bfa7506a84addfa1d00fb353"
+      "sha256": "f6a1eafae5ff07fa1c2935830ecadef8642838fffa7ca379b6262f6147ac1125"
     },
     {
       "index": 17,
@@ -462,9 +445,8 @@
       "legacyCatName": "数星星的猫",
       "uprightMeaning": "希望、疗愈、灵感",
       "reversedMeaning": "失望、信心不足",
-      "master": "tarot-17-star.png",
       "file": "tarot-17-star.webp",
-      "promptSidecar": "tarot-17-star.png.json",
+      "promptSidecar": "tarot-17-star.webp.json",
       "analysis": "tarot-17-star.analysis.md",
       "size": [
         1024,
@@ -476,9 +458,9 @@
       ],
       "titleCenter": [
         512,
-        1457.0
+        1456.75
       ],
-      "sha256": "dd00e1be3cc4c98d3aa6e33c6ebd9eea28ea096b3378b472373d1455b5040e29"
+      "sha256": "80126b5cc7f282300ba2d08a771818229c63286d0a82e1658a4c4b152c7c9982"
     },
     {
       "index": 18,
@@ -488,9 +470,8 @@
       "legacyCatName": "对月发呆的猫",
       "uprightMeaning": "迷惑、潜意识、不安",
       "reversedMeaning": "迷雾渐散、真相浮现",
-      "master": "tarot-18-moon.png",
       "file": "tarot-18-moon.webp",
-      "promptSidecar": "tarot-18-moon.png.json",
+      "promptSidecar": "tarot-18-moon.webp.json",
       "analysis": "tarot-18-moon.analysis.md",
       "size": [
         1024,
@@ -498,13 +479,13 @@
       ],
       "numberCenter": [
         512,
-        42.5
+        42.75
       ],
       "titleCenter": [
         512,
-        1457.0
+        1456.75
       ],
-      "sha256": "bb887f270d8621234cb91db71f3502f33186eb3a699fd80c0c36c2ffd5028e33"
+      "sha256": "5a9ee9a522b130f81576851d56bc8d018765f620ed73fd289bec433629e22994"
     },
     {
       "index": 19,
@@ -514,9 +495,8 @@
       "legacyCatName": "晒肚皮打滚的猫",
       "uprightMeaning": "喜悦、成功、坦率",
       "reversedMeaning": "热情减退、小有阴霾",
-      "master": "tarot-19-sun.png",
       "file": "tarot-19-sun.webp",
-      "promptSidecar": "tarot-19-sun.png.json",
+      "promptSidecar": "tarot-19-sun.webp.json",
       "analysis": "tarot-19-sun.analysis.md",
       "size": [
         1024,
@@ -530,7 +510,7 @@
         512,
         1456.5
       ],
-      "sha256": "cc3e2279fa673ef71771fc0c9b627a2a0a79987bd95c01d55fdfacffbf13a7b4"
+      "sha256": "9f009e8a02744f3b677fc68183700b6150a11eddecd759957c72455d80d2f115"
     },
     {
       "index": 20,
@@ -540,9 +520,8 @@
       "legacyCatName": "被铃声叫醒的猫",
       "uprightMeaning": "觉醒、召唤、复盘",
       "reversedMeaning": "自我苛责、错过召唤",
-      "master": "tarot-20-judgement.png",
       "file": "tarot-20-judgement.webp",
-      "promptSidecar": "tarot-20-judgement.png.json",
+      "promptSidecar": "tarot-20-judgement.webp.json",
       "analysis": "tarot-20-judgement.analysis.md",
       "size": [
         1024,
@@ -556,7 +535,7 @@
         512,
         1456.5
       ],
-      "sha256": "721d360e91b55a210bbab8b148fb26985f33c1cdbc0be018dd799dbef81fc70d"
+      "sha256": "fa823982f3c87ac2b5d3a127bf322d1416debed73a70ceaac80cea81c1a5bdd9"
     },
     {
       "index": 21,
@@ -566,9 +545,8 @@
       "legacyCatName": "团成一圈的猫",
       "uprightMeaning": "圆满、完成、新的循环",
       "reversedMeaning": "差一步、收尾未竟",
-      "master": "tarot-21-world.png",
       "file": "tarot-21-world.webp",
-      "promptSidecar": "tarot-21-world.png.json",
+      "promptSidecar": "tarot-21-world.webp.json",
       "analysis": "tarot-21-world.analysis.md",
       "size": [
         1024,
@@ -582,7 +560,7 @@
         512,
         1456.5
       ],
-      "sha256": "6574bf59403ce6384128ec2ed25313a4c830c7d53a8d62942b37bc9863f4be6a"
+      "sha256": "78b4d7ba72385d3b2f2e0e364d0199c83a8d6c2535238d5e08d5304db3fcd31b"
     }
   ]
 }

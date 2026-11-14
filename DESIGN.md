@@ -27,4 +27,4 @@
 
 ## 配图
 
-首页猫画在 `public/art/`；活动器物在 `public/art/ritual-v1/`，22 张卡面在 `public/art/tarot/`，三段声音在 `public/audio/ritual/`。应用使用 WebP，PNG 原图、分析与提示词保留复现。历史离线 demo 使用的旧图不作为活动应用资源。
+首页猫画在 `public/art/`；活动器物在 `public/art/ritual-v1/`，22 张卡面在 `public/art/tarot/`，三段声音在 `public/audio/ritual/`。应用直接使用 WebP，每张图的提示词、参考图与自检记录在相邻同名 `.webp.json`，逐牌图意分析在同名 `.analysis.md`。

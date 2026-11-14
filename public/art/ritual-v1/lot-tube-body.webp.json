@@ -1,4 +1,10 @@
 {
+  "generator": "built-in image_gen",
+  "role": "empty fortune jar body/back layer",
   "prompt": "Use case: precise-object-edit. Image 1 is the EDIT TARGET: the CatOracle ceramic fortune-stick jar, on transparent background, portrait 1024x1536. Remove ONLY all bamboo sticks and reconstruct the empty dark inside of the jar naturally. Preserve the exact jar silhouette, shape, position, proportions, perspective, mottled warm umber ceramic glaze, antique brass cloud relief, indigo patterned neck and foot bands, all highlights, delicate watercolor/ink finish, and alpha silhouette. Do NOT move, center, enlarge or shrink the jar. The jar must remain in the lower portion of the same canvas exactly where it was, the entire upper canvas where bamboo stood becomes genuinely transparent. Its opening stays visibly empty with a dark interior, rear rim and front rim clearly readable. No new objects, text, numbers, shadow, table, background, vignette or glow. Keep the original jar's high craft and original details, with clean transparent gaps, not a different vessel. This is the base BACK/BODY layer for independently animated bamboo sticks.",
+  "references": [
+    "../samples-v1/lot-tube.png"
+  ],
+  "source": "/Users/kanehua/.codex/generated_images/01a1d8a7-d0b6-7632-acc4-982c2c879a78/exec-5d09e88d-8311-4cfe-8525-8b4b21d12fbe.png",
   "createdAt": "2026-11-14T07:28:13.074Z"
 }

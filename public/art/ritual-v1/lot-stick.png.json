@@ -1,9 +1,0 @@
-{
-  "generator": "built-in image_gen",
-  "role": "stick",
-  "prompt": "Use case: stylized-concept. Create ONE isolated bamboo fortune stick for CatOracle, on a genuinely transparent portrait 1024x1536 canvas. Reference image contributes the pale honey bamboo grain, mineral watercolor fine-line craft and cinnabar worn paint, not its jar or arrangement. A single straight slender flat bamboo slat, perfectly front-facing and vertically upright, full length visible, centered, roughly 115px wide by 1350px tall on this canvas. Its top has a small graceful three-lobed rounded end with softly worn cinnabar pigment; the rest is pale warm bamboo with finely drawn vertical fibers, subtle edge bevel and slight natural variations. Leave the central face clear enough for separate live type for a lot number; NO text, numbers, glyphs, seals or writing. Straight parallel sides and a gently rounded lower end. No knots protruding, no multiple sticks, no hand, no jar, no scene, no floor or cast shadow. Clean alpha silhouette with generous transparent padding. Sophisticated delicate illustrative material, not a shiny plastic ruler.",
-  "source": "/Users/kanehua/.codex/generated_images/01a1d8a7-d0b6-7632-acc4-982c2c879a78/exec-4811f4ed-ac25-477d-b811-e947988a74c6.png",
-  "references": [
-    "../samples-v1/lot-tube.png"
-  ]
-}

@@ -1,4 +1,37 @@
 {
+  "card": {
+    "index": 5,
+    "name_zh": "教皇"
+  },
+  "generator": "OpenAI built-in image_gen.imagegen",
+  "generated_on": "2026-11-14",
+  "size": [
+    1024,
+    1536
+  ],
+  "output": "/Users/kanehua/project/CatOracle/public/art/tarot/tarot-05-hierophant.png",
+  "original_generated_file": "/Users/kanehua/.codex/generated_images/01a1d8d6-7161-71d0-b032-b2994620f841/exec-a5af3e64-31ad-44d2-84f9-c96205042536.png",
   "prompt": "Use case: illustration-story\nAsset type: production tarot card for CatOracle. Create one new complete narrative painting, portrait 2:3, exactly 1024x1536 pixels, straight-on full card, no tilt or crop.\nInput roles: Image 1 gives narrative symbols and composition only. Image 2 (approved Fool v2) and Image 3 (approved Hermit v2) give the exact established painting style, paper and card frame only. Do not copy the source image's flat cartoon fills, thick dark outlines, ornate floral frame or printed words. Do not force a mountain path or the same tree into every card.\nNarrative and composition: The Hierophant: a wise long-haired cream-white cat with amber eyes sits on a raised stone throne between two carved stone temple pillars in a ceremonial interior. Rich cinnabar-red and antique-gold vestments over ivory robes; a three-tiered antique-gold papal tiara clearly visible above the ears. One forepaw is raised in a gentle blessing gesture, showing a readable feline paw pad and feline toes rather than a human hand. The other forepaw holds an upright gold ceremonial staff with exactly three horizontal crossbars near the top. At the foot of the throne lie two large crossed ornate keys, one gold and one silver, fully visible and distinct. Two smaller disciple cats sit respectfully in the lower foreground facing the central teacher: a black cat on the left and an orange tabby on the right. The teacher remains largest, centered; disciples are three-quarter or back view with anatomically natural sitting bodies. Soft daylight enters the temple, detailed stone, fine fur and embroidered cloth, atmosphere of teaching, shared tradition and guidance. No writing or letters on ornaments or surfaces.\nStyle: match the two approved CatOracle samples: exceptionally fine individual fur ink strokes, traditional gongbi-like animal painting with translucent mineral-watercolor washes and precise dimensional detail, tactile robes and aged metal, subtle antique ivory paper grain. Restrained indigo, cinnabar and antique gold unify the colors; other scene colors remain muted natural mineral pigments. A painting, never a photo, 3D render, sticker or flat vector.\nFrame and typography safety: reproduce the approved samples' exact narrow antique-gold double-line rectangular border, four small cloud-scroll corner ornaments and warm ivory margin. Top small centered horizontal blank cartouche and bottom wide centered blank cartouche, same silhouette and geometry as the approved template. At 1024x1536, the top cartouche inner blank zone is approximately y20..67, centered y43.5; bottom cartouche inner blank zone y1420..1495, centered y1457.5. Keep all illustration outside those blank zones, with no scenery intruding. Entire frame visible. Both cartouches entirely BLANK warm ivory; add NO text, NO numeral, NO title, NO signature, NO logo, NO watermark anywhere. Source narrative pictorial objects such as the moon or a physical engraved religious emblem may appear, but never words or writing. Correct feline anatomy; objects distinct and clearly readable.",
+  "source_url": "https://tarot.closeai.moe/cards_optimized/05_The_Hierophant.jpg",
+  "references": [
+    {
+      "role": "narrative symbols and composition",
+      "path": "/Users/kanehua/project/CatOracle/docs/art-reference/closeai/cards/05_The_Hierophant.jpg"
+    },
+    {
+      "role": "approved style and exact frame",
+      "path": "/Users/kanehua/project/CatOracle/public/art/samples-v2/tarot-00-fool.png"
+    },
+    {
+      "role": "approved style and exact frame",
+      "path": "/Users/kanehua/project/CatOracle/public/art/samples-v2/tarot-09-hermit.png"
+    }
+  ],
+  "prompt_embedded": true,
+  "iterations": 1,
+  "self_check": {
+    "observed": "奶油白猫着红金礼袍、戴三重冠，祝福爪肉垫清楚；三横杖、金银交叉钥匙与黑橘两门徒齐全。主猫双前爪自然，后足由长袍遮住，门徒坐姿正常。石柱圣所空间清楚；上下留白与双线云角框完整，无字。",
+    "limitations": "后足被礼袍遮挡，未逐足露出；不影响端坐叙事。"
+  },
   "createdAt": "2026-11-14T07:28:08.210Z"
 }

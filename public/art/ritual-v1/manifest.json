@@ -4,7 +4,6 @@
   "assets": [
     {
       "id": "card-back",
-      "master": "card-back.png",
       "file": "card-back.webp",
       "size": [
         1024,
@@ -12,11 +11,10 @@
       ],
       "hasAlpha": false,
       "visibleBounds": null,
-      "promptSidecar": "card-back.png.json"
+      "promptSidecar": "card-back.webp.json"
     },
     {
       "id": "coin-edge",
-      "master": "coin-edge.png",
       "file": "coin-edge.webp",
       "size": [
         2172,
@@ -29,11 +27,10 @@
         1963,
         406
       ],
-      "promptSidecar": "coin-edge.png.json"
+      "promptSidecar": "coin-edge.webp.json"
     },
     {
       "id": "coin-head",
-      "master": "coin-head.png",
       "file": "coin-head.webp",
       "size": [
         1254,
@@ -46,11 +43,10 @@
         1168,
         1177
       ],
-      "promptSidecar": "coin-head.png.json"
+      "promptSidecar": "coin-head.webp.json"
     },
     {
       "id": "coin-tail",
-      "master": "coin-tail.png",
       "file": "coin-tail.webp",
       "size": [
         1254,
@@ -63,11 +59,10 @@
         1166,
         1177
       ],
-      "promptSidecar": "coin-tail.png.json"
+      "promptSidecar": "coin-tail.webp.json"
     },
     {
       "id": "lot-stick",
-      "master": "lot-stick.png",
       "file": "lot-stick.webp",
       "size": [
         1024,
@@ -80,11 +75,10 @@
         577,
         1509
       ],
-      "promptSidecar": "lot-stick.png.json"
+      "promptSidecar": "lot-stick.webp.json"
     },
     {
       "id": "lot-tube-body",
-      "master": "lot-tube-body.png",
       "file": "lot-tube-body.webp",
       "size": [
         1024,
@@ -97,11 +91,10 @@
         902,
         1526
       ],
-      "promptSidecar": "lot-tube-body.png.json"
+      "promptSidecar": "lot-tube-body.webp.json"
     },
     {
       "id": "lot-tube-front",
-      "master": "lot-tube-front.png",
       "file": "lot-tube-front.webp",
       "size": [
         1024,
@@ -114,32 +107,12 @@
         903,
         1527
       ],
-      "promptSidecar": "lot-tube-front.png.json"
+      "promptSidecar": "lot-tube-front.webp.json"
     }
   ],
   "shadows": [
     "coin-shadow.svg",
     "tube-shadow.svg"
   ],
-  "layerOrder": [
-    "tube-shadow",
-    "lot-tube-body",
-    "independent lot-stick instances",
-    "lot-tube-front"
-  ],
-  "tubeCanvas": [
-    1024,
-    1536
-  ],
-  "tubePivot": [
-    512,
-    1390
-  ],
-  "stickAnimation": "Reuse one clean stick plate at independent positions/rotations; place between body and front",
-  "coinFaces": {
-    "head": "元亨利贞",
-    "tail": "云纹"
-  },
-  "coinEdge": "Edge-on transition plate; visibleBounds supplies registration",
   "cardBack": "Paired 180-degree cats, clouds and vines; no directional title or number strip"
 }

@@ -1,4 +1,39 @@
 {
+  "index": 20,
+  "name": "审判",
+  "slug": "judgement",
+  "generator": "built-in image_gen__imagegen",
+  "source_site": "https://tarot.closeai.moe/",
+  "source_image_url": "https://tarot.closeai.moe/cards_optimized/20_Judgement.jpg",
+  "references": [
+    {
+      "path": "/Users/kanehua/project/CatOracle/docs/art-reference/closeai/cards/20_Judgement.jpg",
+      "role": "symbolic scene and relationships"
+    },
+    {
+      "path": "/Users/kanehua/project/CatOracle/public/art/samples-v2/tarot-00-fool.png",
+      "role": "v2 fine-line watercolor style and exact border"
+    },
+    {
+      "path": "/Users/kanehua/project/CatOracle/public/art/samples-v2/tarot-09-hermit.png",
+      "role": "v2 fur, textile, palette and paper texture"
+    },
+    {
+      "path": "/Users/kanehua/.codex/generated_images/01a1d8d7-30ba-7750-95b5-b42a36935f73/exec-473f66ed-c02e-44c1-a16f-822b7cfa08ad.png",
+      "role": "initial generated card; surgical anatomy correction target"
+    }
+  ],
   "prompt": "Edit the supplied CatOracle Judgement card with one precise anatomy correction only. The white winged angel cat at the top currently has THREE forepaws touching its golden trumpet; that is an error. Remove the EXTRA small far-side paw centered around pixel x398 y301 in the 1024x1536 source, the little paw perched behind the middle of the trumpet shaft. Retain ONLY TWO forepaws holding the trumpet: the lower-left gripping paw around x383 y334 and the upper-right gripping paw around x435 y282, each connected naturally to one sleeve and shoulder. Cleanly reconstruct the underlying golden trumpet and white fabric in the removed paw region. Exactly TWO forelegs plus TWO hind legs on the angel, no third forepaw. Keep the complete card composition, face, wings, trumpet, cross-emblem banner, awakening cats, two boats, lotus, dawn, fine mineral watercolor texture, colors, and both blank cartouches unchanged. Preserve 1024x1536 portrait, full narrow double-gold cloud-corner border. No text, numerals or letters. This is a surgical correction, not a redesign.",
+  "initial_generation_prompt": "Use case: illustration-story. Create one finished original CatOracle tarot illustration, 1024 x 1536 pixels, 2:3 portrait, front-facing complete flat card. Reference image 1 supplies symbols and subject relationships ONLY; do not copy its composition or graphic linework. Reference images 2 and 3 supply the established CatOracle v2 aesthetic: extraordinary gongbi fine-line fur and textiles, mineral watercolor, warm antique paper grain, indigo, cinnabar, soft antique gold, nuanced painterly spatial depth. Every creature must have anatomically coherent feline paws, exactly four limbs and one tail unless specified as a cropped symbolic emblem. No human fingers. JUDGEMENT. A luminous white long-haired feline angel hovers in pale dawn clouds in the upper half of the card. Two great white feathered wings extend symmetrically from its back. It wears an ivory robe with fine old-gold embroidery. Its two forepaws clearly hold one long gold trumpet to its mouth, and it blows toward the open water below; a small ivory fabric banner hangs from the trumpet, bearing only a simple cinnabar equal-arm cross emblem, no letters or numbers. Two hind paws peep naturally below the robe, one soft tail curves to the side, no extra limbs. Golden sound rays connect the trumpet's opening toward three awakening cats below: a black cat sitting in a small wooden boat at lower left, a brown tabby emerging from the center of a large open pale pink lotus in the center, and a Siamese cat sitting in a small wooden boat at lower right. Each of the three raises exactly one forepaw toward the call with hopeful lifted face; other limbs are grounded naturally. Boats float on peaceful blue water and are unmistakably open small boats, no coffins, no graves. A pale sun halo and breaking dawn clouds express awakening, recognition, forgiveness and a new choice. Clear spatial separation between the winged caller and all three responders, no death horror. FRAME IS MANDATORY: precisely match the Fool v2 reference's narrow double antique-gold border with simple cloud-scroll corner ornaments and parchment margin. Top center small blank parchment cartouche, interior approximately x380..645 and y20..67, centered y43.5; bottom center wide blank parchment cartouche, interior approximately x220..805 and y1420..1495, centered y1457.5. Preserve clean uninterrupted empty parchment in BOTH cartouches, no art intrudes. Absolutely no letters, words, title, Chinese characters, Roman numerals, numbers, signatures, watermarks or typographic marks anywhere. Do not import the source's broad elaborate gilded botanical border. Entire narrative inside the frame, no cropped card edges. Refined original narrative painting, not photography, 3D, flat cartoon, cel colors, thick outlines, poster mockup, card on a table, or generic repeated mountain landscape.",
+  "initial_generated_original_path": "/Users/kanehua/.codex/generated_images/01a1d8d7-30ba-7750-95b5-b42a36935f73/exec-473f66ed-c02e-44c1-a16f-822b7cfa08ad.png",
+  "correction_count": 1,
+  "generated_original_path": "/Users/kanehua/.codex/generated_images/01a1d8d7-30ba-7750-95b5-b42a36935f73/exec-987fb0fb-5384-41c1-a51a-d48d04d05987.png",
+  "output_path": "/Users/kanehua/project/CatOracle/public/art/tarot/tarot-20-judgement.png",
+  "size": [
+    1024,
+    1536
+  ],
+  "prompt_embedded": true,
+  "visual_review": "已定向移除初稿号角处多出的前爪；最终天使猫两前爪持号角、两后爪露出，双翼与单尾自然。下方黑猫、狸花、暹罗猫分别在两舟和莲花中举爪回应。朱砂十字为旗上图案，不是文字；上下牌匾空白，无惊悚场面。",
   "createdAt": "2026-11-14T07:28:07.610Z"
 }
