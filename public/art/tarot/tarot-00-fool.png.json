@@ -1,0 +1,50 @@
+{
+  "card": {
+    "index": 0,
+    "name_zh": "愚者",
+    "name_en": "The Fool"
+  },
+  "version": "samples-v2",
+  "generated_on": "2026-11-14",
+  "generator": "OpenAI built-in image_gen.imagegen tool",
+  "mode": "reference-guided new illustration",
+  "output": "/Users/kanehua/project/CatOracle/public/art/samples-v2/tarot-00-fool.png",
+  "original_generated_file": "/Users/kanehua/.codex/generated_images/01a1d8d6-7161-71d0-b032-b2994620f841/exec-faf95cc2-7432-4153-b7f4-897bd20243fa.png",
+  "size": [
+    1024,
+    1536
+  ],
+  "prompt": "Use case: illustration-story\nAsset type: CatOracle tarot card illustration, The Fool second-round redraw.\nCreate one complete new narrative painting, portrait 2:3, exactly 1024x1536 pixels, straight-on full card face.\nInput image roles: Image 1 is the downloaded Fool tarot reference and supplies narrative symbols ONLY. Image 2 is the existing CatOracle Fool and supplies drawing style, palette, paper texture and frame ONLY.\nNarrative: A cream orange-and-white cat stands at the lip of a clearly visible high mountain cliff, gazing upward with innocent wonder and an open, free posture, beginning a journey whose danger it does not yet fully see. The cat wears a light indigo traveling robe, holds a wooden staff across its shoulder with a small cinnabar-red traveling bundle tied at the rear, and distinctly holds a single white rose with a green stem in its other paw. A small white dog with readable canine muzzle and ears is beside its feet, looking up in lively companionship and warning. A warm golden sun disk is behind the cat in the upper scene. All of these symbols must remain clearly visible: real cliff edge and sheer drop, shoulder bundle, white flower held in paw, small white dog, sun, upward-looking cat.\nComposition: The whole cat, its paws, the entire dog and the cliff lip are visible, arranged in the middle-lower part of the illustration. The cat is large enough to read its expression, fur and posture. Open airy sky and distant misty mountain layers, softly illuminated. The foreground cliff ends in open space; no bridge, no stone crossing or guaranteed path continuing beyond it. Keep the story cohesive, not a collage of icons.\nStyle from image 2: extraordinarily fine ink hair strokes, traditional gongbi-like animal illustration, translucent mineral watercolor washes, subtle natural paper grain, aged warm ivory paper, restrained indigo, cinnabar and antique gold. Detailed tactile fur and fabric, painterly rocks and distant mountains. Bright, light, hopeful mood. This is an illustrated painting, never a photo or a sticker. Reinterpret image 1's symbols in image 2's painting language; do not use a simple color filter and do not copy image 1's flat cartoon fills, heavy outlines or ornate floral border.\nFrame: Match image 2's narrow antique-gold double-line rectangular frame and small cloud-scroll ornaments at all four corners, warm ivory outer margin. Keep the upper centered small horizontal cartouche and the lower centered wide horizontal cartouche in the same proportions as image 2. Both cartouches must be entirely BLANK warm ivory with no markings. Full frame visible, no crop.\nText: absolutely no letters, numbers, titles, symbols resembling writing, signatures, logos or watermarks anywhere. The later HTML interface will add typography.\nAvoid: bridge composition from image 2, elaborate floral frame from image 1, dark ominous scene, photorealism, flat vector fills, thick cartoon outlines, extra limbs, unclear white flower, cat replacing the dog, cropped feet, text.",
+  "reference_images": [
+    {
+      "role": "narrative symbols",
+      "path": "/Users/kanehua/project/CatOracle/docs/art-reference/closeai/cards/00_The_Fool.jpg",
+      "source_url": "https://tarot.closeai.moe/cards_optimized/00_The_Fool.jpg"
+    },
+    {
+      "role": "existing CatOracle painting style and frame",
+      "path": "/Users/kanehua/project/CatOracle/public/art/samples-v1/tarot-00-fool.png"
+    }
+  ],
+  "source_site": "https://tarot.closeai.moe/",
+  "reference_downloaded_on": "2026-11-14",
+  "prompt_embedded_with": "/Users/kanehua/.agents/skills/impeccable/scripts/impeccable embed-prompt <image> --prompt <exact prompt>",
+  "self_check": {
+    "inspected_generated_image": true,
+    "visible_elements": [
+      "cream orange-and-white upward-looking cat",
+      "indigo travel robe",
+      "wooden shoulder staff and cinnabar bundle",
+      "white rose visibly held in paw",
+      "small white dog at feet looking up",
+      "golden sun disk behind cat",
+      "cliff lip and sheer drop with no bridge",
+      "complete cloud-corner double-line frame",
+      "blank upper and lower cartouches"
+    ],
+    "text": "No visible letters, numbers, title, signature or watermark.",
+    "style": "Fine fur ink strokes, detailed mineral-watercolor painting, warm paper and indigo/cinnabar/antique-gold palette are consistent with existing sample.",
+    "iterations": 1,
+    "remaining_limitations": "The robe remains medium indigo with visibly worn hems; the dog stands alert rather than leaping. Core narrative symbols and bright, light mood are present."
+  }
+}

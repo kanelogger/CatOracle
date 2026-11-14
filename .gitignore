@@ -151,3 +151,5 @@ vite.config.ts.timestamp-*
 # Local agent tooling
 .agents/
 .vercel
+.impeccable
+demo

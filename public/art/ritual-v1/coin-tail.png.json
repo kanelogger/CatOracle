@@ -1,0 +1,11 @@
+{
+  "generator": "built-in image_gen",
+  "role": "sample, awaiting visual approval",
+  "notes": "原先以正面生成的四云纹面，按用户要求改作背面；保留原始生成提示词。",
+  "prompt": "Use case: stylized-concept. Asset type: one isolated ancient-style bronze ritual coin FRONT for CatOracle, square canvas with GENUINELY TRANSPARENT background and transparent square hole. Input image is a STYLE REFERENCE ONLY: use its finely drawn Chinese ink and mineral-pigment illustration, aged brass colors, gentle tactile detail, original imagery. One large complete circular coin face, camera exactly perpendicular to its face, perfectly circular outer contour, centered with generous margin, 80 percent canvas width. Square central hole with honest inner bevel, slightly irregular thick cast bronze rim, understated age and small verdigris deposits in crevices; soft light from upper left reveals shallow relief, rich weathered gold-brown midtones. FRONT design: four raised non-letter geometric cloud-seal motifs at cardinal positions around the hole, readable large simple relief rather than filigree. No actual Chinese characters or invented calligraphy. Edge must be clean, consistent substantial thickness readable through bevel, no deep perspective, no tilt, no oblique ellipse. Background and central hole are full alpha, no ground, no cast shadow, no vignette, no gradient background, no glow, no text, no card frame. Painterly engraved material, not a glossy 3D casino token or photographic coin. Produce just ONE coin, no duplicate views.",
+  "references": [
+    "public/art/samples-v1/tarot-00-fool.png"
+  ],
+  "source": "/Users/kanehua/.codex/generated_images/01a1d8a7-d0b6-7632-acc4-982c2c879a78/exec-68f14f7b-8505-415b-a99a-e6a764ab8324.png",
+  "output": "public/art/samples-v1/coin-tail.png"
+}

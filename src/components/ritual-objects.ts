@@ -6,10 +6,10 @@ export type CoinFace = "blank" | "head" | "tail";
 
 export const RITUAL_MS = {
   reduced: 50,
-  tube: 900,
-  coin: 840,
-  card: 960,
-  settle: 820,
+  tube: 1800,
+  coin: 1200,
+  card: 1200,
+  settle: 900,
   autoCoin: 160,
   autoStep: 380,
 } as const;

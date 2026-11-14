@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "date": "2026-11-14",
+  "tarot": "tarot/manifest.json",
+  "ritual": "ritual-v1/manifest.json",
+  "audio": "../audio/ritual/manifest.json",
+  "preview": "materials-v1.html",
+  "appIntegrated": true,
+  "counts": {
+    "tarotCards": 22,
+    "ritualRasterAssets": 7,
+    "shadowVectors": 2,
+    "soundEffects": 3
+  },
+  "sourceBytes": 88532925,
+  "webImageBytes": 12613264
+}

@@ -1,5 +1,10 @@
+"use client";
+
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { CoinFace } from "./ritual-objects";
-import { coinFaceMark } from "./ritual-objects";
+import type { TarotCard } from "@/lib/ritual/tarot";
+import { TAROT_ARTWORK } from "@/lib/ritual/artwork";
+import art from "./ritual-art.module.css";
 
 /** 为 CatOracle 生成的原创示例插画。模型生成，不是人类手绘。 */
 export const ORACLE_PORTRAIT_SRC = "/art/cat-daoist-oracle.jpg";
@@ -74,38 +79,84 @@ export function BaguaRing({ size = 360, className }: { size?: number; className?
   );
 }
 
-/** 签筒、铜钱取自首页猫画的像素。牌背是按同一张画生成的原创位图。来源见 public/art/ritual-sources.json。 */
-export const LOT_TUBE_SRC = "/art/lot-tube.png";
-export const COIN_SRC = "/art/coin.png";
-export const COIN_SHADOW_SRC = "/art/coin-shadow.png";
-export const CARD_BACK_SRC = "/art/card-back.png";
+/** Generated material library; exact prompts and provenance remain beside the masters. */
+export const LOT_TUBE_SRC = "/art/ritual-v1/lot-tube-body.webp";
+export const COIN_SRC = "/art/ritual-v1/coin-head.webp";
+export const COIN_SHADOW_SRC = "/art/ritual-v1/coin-shadow.svg";
+export const CARD_BACK_SRC = "/art/ritual-v1/card-back.webp";
+const STICK_SRC = "/art/ritual-v1/lot-stick.webp";
+const STICK_HEIGHTS = [1, 6, -2, 8, -5, 2, -4, 5, -1, 7, 3, 10];
 
 export function LotTube({ shaking = false, className }: { shaking?: boolean; className?: string }) {
   return (
-    <img
-      className={className}
-      data-shaking={shaking}
-      src={LOT_TUBE_SRC}
-      alt=""
-      width={210}
-      height={410}
-    />
+    <span className={`${art.tube} ${className ?? ""}`} data-shaking={shaking} aria-hidden="true">
+      <img className={art.tubeShadow} src="/art/ritual-v1/tube-shadow.svg" alt="" />
+      <img className={art.tubeBody} src={LOT_TUBE_SRC} width={1024} height={1536} alt="" />
+      {STICK_HEIGHTS.map((top, index) => (
+        <span key={index} className={`${art.rod} ${index === 6 ? art.chosen : ""}`} style={{ "--rod-index": index, "--rod-top": `${top}%`, "--rod-left": `${6 + index * 3.05}%`, "--rod-angle": `${(index - 5.5) * 3.2}deg` } as CSSProperties}>
+          <img src={STICK_SRC} width={1024} height={1536} alt="" />
+        </span>
+      ))}
+      <img className={art.tubeFront} src="/art/ritual-v1/lot-tube-front.webp" width={1024} height={1536} alt="" />
+    </span>
   );
 }
 
-export function RitualCoin({ face, incoming = null }: { face: CoinFace; incoming?: CoinFace | null; index?: number }) {
+export function RitualCoin({ face, incoming = null, index = 0, flipping = false }: { face: CoinFace; incoming?: CoinFace | null; index?: number; flipping?: boolean }) {
+  const source = (value: CoinFace | null) => value === "head" ? COIN_SRC : "/art/ritual-v1/coin-tail.webp";
   return (
-    <>
-      <img className="coin-shadow" src={COIN_SHADOW_SRC} alt="" />
-      <span className="coin-disc">
-        <img src={COIN_SRC} alt="" />
-        <span className="coin-mark coin-mark-out">{coinFaceMark(face)}</span>
-        <span className="coin-mark coin-mark-in">{coinFaceMark(incoming)}</span>
+    <span className={art.coin} data-flipping={flipping} style={{ "--coin-delay": `${index * 65}ms`, "--coin-drift": `${[-18, 8, 20][index % 3]}px` } as CSSProperties} aria-hidden="true">
+      <img className={art.coinShadow} src={COIN_SHADOW_SRC} alt="" />
+      <span className={art.coinFlight}>
+        <span className={art.coinDisc}>
+          <img className={art.outgoing} src={source(face)} alt="" />
+          <img className={art.incoming} src={source(incoming ?? face)} alt="" />
+        </span>
+        <img className={art.coinEdge} src="/art/ritual-v1/coin-edge.webp" alt="" />
       </span>
-    </>
+    </span>
   );
 }
 
 export function CardMotif() {
-  return <img src={CARD_BACK_SRC} alt="" width={617} height={920} />;
+  return <img src={CARD_BACK_SRC} alt="" width={1024} height={1536} />;
+}
+
+export function LotResult({ number }: { number: number }) {
+  return <span className={art.lotResult} aria-label={`第 ${number} 签`}><img src={STICK_SRC} alt="" /><span>第{number}签</span></span>;
+}
+
+export function TarotArtwork({ card, reversed = false }: { card: Pick<TarotCard, "index" | "name" | "numeral">; reversed?: boolean }) {
+  const artwork = TAROT_ARTWORK[card.index] ?? TAROT_ARTWORK[0];
+  const numberRef = useRef<HTMLSpanElement>(null);
+  const titleRef = useRef<HTMLSpanElement>(null);
+  const [failedSource, setFailedSource] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void document.fonts.load('500 100px "CatOracle Song"').then(() => {
+      if (cancelled) return;
+      const context = document.createElement("canvas").getContext("2d");
+      if (!context) return;
+      for (const ink of [numberRef.current, titleRef.current]) {
+        if (!ink) continue;
+        const style = getComputedStyle(ink);
+        context.font = `${style.fontStyle} ${style.fontWeight} 100px ${style.fontFamily}`;
+        const metrics = context.measureText(ink.textContent ?? "");
+        const x = (metrics.width + metrics.actualBoundingBoxLeft - metrics.actualBoundingBoxRight) / 200;
+        const y = (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent - metrics.fontBoundingBoxAscent + metrics.fontBoundingBoxDescent) / 200;
+        if (Number.isFinite(x) && Number.isFinite(y)) {
+          ink.style.setProperty("--ink-x", `${x}em`);
+          ink.style.setProperty("--ink-y", `${y}em`);
+        }
+      }
+    }).catch(() => { /* Serif fallback keeps the labels readable if a font cannot load. */ });
+    return () => { cancelled = true; };
+  }, [card.name, card.numeral]);
+  return (
+    <div className={art.card} data-reversed={reversed} data-tarot-index={card.index} role="img" aria-label={`${card.name} · ${reversed ? "逆位" : "正位"}`}>
+      {failedSource === artwork.src ? <div className={art.unavailable}>卡面暂未载入</div> : <img src={artwork.src} width={1024} height={1536} alt="" decoding="async" onError={() => setFailedSource(artwork.src)} />}
+      <span className={`${art.label} ${art.number}`} style={{ top: `${artwork.numberY / 1536 * 100}%` }}><span ref={numberRef} className={art.ink}>{card.numeral}</span></span>
+      <span className={`${art.label} ${art.title}`} style={{ top: `${artwork.titleY / 1536 * 100}%` }}><span ref={titleRef} className={art.ink}>{card.name}</span></span>
+    </div>
+  );
 }

@@ -1,0 +1,31 @@
+{
+  "index": 8,
+  "name_cn": "力量",
+  "slug": "strength",
+  "generator": "built-in image_gen.imagegen",
+  "created_on": "2026-11-14",
+  "prompt": "Use case: illustration-story. Create ONE finished masterful CatOracle tarot card, 1024x1536 pixels, exact 2:3 portrait, straight-on full card face, no tabletop/mockup. Input image 1 is CONTENT/SYMBOLISM reference only: understand its story and symbols, redraw freshly in the style of input images 2 and 3. Images 2 and 3 provide STYLE and FRAME only: delicate fine-line feline fur, gongbi-like detailed mineral watercolor, transparent pigment and antique ivory paper grain, realistic cloth and metal textures, sophisticated spatial depth, indigo/cinnabar/old gold palette, cream-and-ginger/white cats with expressive feline faces. Do NOT copy source thick flat cartoon outlines or dense baroque gold decoration. Do not turn every story into a walking mountain scene.\nFRAME TEMPLATE: match images 2/3 exactly: narrow antique gold double-line rectangular frame, restrained small cloud-scroll corner ornaments. Small horizontal top-center cartouche with blank ivory interior centered at x512 y43.5, inner blank extent y20..67. Wide horizontal bottom-center cartouche with blank ivory interior centered at x512 y1457.5, inner blank extent y1420..1495. Preserve those positions as closely as possible. Both cartouches absolutely EMPTY and not invaded by illustration. No letters, no words, no Chinese characters, no Roman numerals, no numbers, no signature or watermark anywhere, including objects. Symbolic pictures and nonalphabetic geometric motifs are permitted. Keep subject anatomy physically readable and paw/object contact correct. Exactly four limbs for each normal cat; no duplicates or fused bodies. Make a complete refined narrative illustration, varied composition specific to the card.\nCARD-SPECIFIC CONTENT: STRENGTH: A serene slender white/cream feline figure in a long ivory robe with restrained golden trim stands beside a MUCH LARGER golden long-haired lionlike cat, gently soothing its muzzle with its two front paws, one softly under the chin and the other touching upper muzzle; affectionate, safe, no force or struggle. The golden cat sits calmly, its body and fluffy tail visible, lionlike mane and intelligent trusting eyes. A garland of natural deep cinnabar-red roses loops gently between the robed cat and the golden feline, not a binding restraint. A small clear old-gold sideways infinity loop floats above the robed cat's head as a symbolic emblem, not text. Scene is a quiet sunlit rose garden with distant soft blue hills and pale sky; focus on compassionate touch and inner courage. White robe drapes naturally to two supporting hind paws; total four limbs per cat, plausible distinct bodies. Fine fur and rose petals, calm luminous watercolor, warm old gold light.",
+  "source_url": "https://tarot.closeai.moe/cards_optimized/08_Strength.jpg",
+  "references": [
+    {
+      "path": "/Users/kanehua/project/CatOracle/docs/art-reference/closeai/cards/08_Strength.jpg",
+      "role": "content and symbolism only"
+    },
+    {
+      "path": "/Users/kanehua/project/CatOracle/public/art/samples-v2/tarot-00-fool.png",
+      "role": "style, fine-line mineral watercolor, paper, feline rendering and blank-cartouche frame only"
+    },
+    {
+      "path": "/Users/kanehua/project/CatOracle/public/art/samples-v2/tarot-09-hermit.png",
+      "role": "style, fine-line mineral watercolor, paper, feline rendering and blank-cartouche frame only"
+    }
+  ],
+  "original_generated_path": "/Users/kanehua/.codex/generated_images/01a1d8d6-ccdb-7eb3-a8dc-21a237286e07/exec-88cb1575-c567-4f08-bbbd-4a17c2e08783.png",
+  "output": "/Users/kanehua/project/CatOracle/public/art/tarot/tarot-08-strength.png",
+  "dimensions": [
+    1024,
+    1536
+  ],
+  "inspection": "保留温柔抚口、玫瑰藤、大小两猫与无穷符号；四肢接触合理，无可辨文字。金色大猫为坐姿，部分后肢被身体遮挡。",
+  "corrections": []
+}

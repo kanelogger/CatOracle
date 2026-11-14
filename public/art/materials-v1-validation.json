@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-14",
+  "scope": "Material library and application integration",
+  "tarot": {
+    "count": 22,
+    "masterSize": [
+      1024,
+      1536
+    ],
+    "cartoucheCentersMeasuredPerCard": true,
+    "actualSongFontVerifiedForAllTitles": true
+  },
+  "objects": {
+    "rasterAssets": 7,
+    "shadowVectors": 2,
+    "layeredTubePreviewChecked": true,
+    "cardBackRotationChecked": true
+  },
+  "provenance": {
+    "rastersScanned": 58,
+    "missingEmbeddedPrompts": 0,
+    "perCardAnalysisAndPromptSidecars": true
+  },
+  "audio": {
+    "effects": 3,
+    "sampleRate": 44100,
+    "channels": 1,
+    "source": "original procedural synthesis",
+    "defaultOffVerified": true,
+    "allThreePlaybackChecksPassed": true
+  },
+  "preview": {
+    "desktopWidth": 1760,
+    "mobileWidth": 390,
+    "loadedImages": 41,
+    "labelElements": 44,
+    "horizontalOverflow": false,
+    "reducedMotionChecked": true
+  },
+  "visualReview": "Each creator checked their cards; a separate agent inspected thirteen cards it did not create; the parent inspected the complete rendered deck and object composite",
+  "intentionalException": "The catalog retains the user-confirmed paper-colored canvas; cream-palette suppression is scoped only to this preview HTML",
+  "appIntegrated": true,
+  "applicationVerification": {
+    "unitTests": 116,
+    "browserChecks": 57,
+    "failed": 0,
+    "typecheck": "passed",
+    "productionBuild": "passed",
+    "evidence": ".impeccable/review/app-integration/",
+    "realModelRequest": false
+  }
+}

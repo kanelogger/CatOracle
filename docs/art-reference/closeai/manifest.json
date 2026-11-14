@@ -1,0 +1,316 @@
+{
+  "source": "https://tarot.closeai.moe/",
+  "downloaded_on": "2026-11-14",
+  "card_index_source": "https://tarot.closeai.moe/tarot_meanings_modern_fixed.json",
+  "scope": "22 major arcana reference cards; redraw pilot cards 0, 9, 16",
+  "cards": [
+    {
+      "index": 0,
+      "name_cn": "愚者",
+      "name_en": "The Fool",
+      "url": "https://tarot.closeai.moe/cards_optimized/00_The_Fool.jpg",
+      "file": "cards/00_The_Fool.jpg",
+      "size": [
+        520,
+        931
+      ],
+      "bytes": 110388,
+      "sha256": "5b195c64b7f6cef2d0003c40a1fbde0818dbe8296d18b4466886636c43a35194",
+      "use": "reference for redraw; not shipping CatOracle artwork"
+    },
+    {
+      "index": 1,
+      "name_cn": "魔术师",
+      "name_en": "The Magician",
+      "url": "https://tarot.closeai.moe/cards_optimized/01_The_Magician.jpg",
+      "file": "cards/01_The_Magician.jpg",
+      "size": [
+        520,
+        931
+      ],
+      "bytes": 126913,
+      "sha256": "6e196f0355f6ec25c0ad44c056d87816a040fb498cdf9a29bbdfd967f485b2ba",
+      "use": "reference for redraw; not shipping CatOracle artwork"
+    },
+    {
+      "index": 2,
+      "name_cn": "女祭司",
+      "name_en": "The High Priestess",
+      "url": "https://tarot.closeai.moe/cards_optimized/02_The_High_Priestess.jpg",
+      "file": "cards/02_The_High_Priestess.jpg",
+      "size": [
+        520,
+        931
+      ],
+      "bytes": 119900,
+      "sha256": "667e9a170eb233550a2aa78dca2270a7f2996982da8b55a888f7e16d48243e0a",
+      "use": "reference for redraw; not shipping CatOracle artwork"
+    },
+    {
+      "index": 3,
+      "name_cn": "皇后",
+      "name_en": "The Empress",
+      "url": "https://tarot.closeai.moe/cards_optimized/03_The_Empress.jpg",
+      "file": "cards/03_The_Empress.jpg",
+      "size": [
+        520,
+        931
+      ],
+      "bytes": 124028,
+      "sha256": "252255ba2194694fd2bfef0c8b78877324a71f88d6b09c2ff7c6568508774f36",
+      "use": "reference for redraw; not shipping CatOracle artwork"
+    },
+    {
+      "index": 4,
+      "name_cn": "皇帝",
+      "name_en": "The Emperor",
+      "url": "https://tarot.closeai.moe/cards_optimized/04_The_Emperor.jpg",
+      "file": "cards/04_The_Emperor.jpg",
+      "size": [
+        520,
+        931
+      ],
+      "bytes": 116565,
+      "sha256": "88ef6721457f3b03ed6b7059cdb07274133d5117c2b5f80a3754d31c58455387",
+      "use": "reference for redraw; not shipping CatOracle artwork"
+    },
+    {
+      "index": 5,
+      "name_cn": "教皇",
+      "name_en": "The Hierophant",
+      "url": "https://tarot.closeai.moe/cards_optimized/05_The_Hierophant.jpg",
+      "file": "cards/05_The_Hierophant.jpg",
+      "size": [
+        520,
+        931
+      ],
+      "bytes": 119459,
+      "sha256": "dc3e20d6d466bf77e7a3e40d95a92027af25b6f20239747da2a59269a566eff3",
+      "use": "reference for redraw; not shipping CatOracle artwork"
+    },
+    {
+      "index": 6,
+      "name_cn": "恋人",
+      "name_en": "The Lovers",
+      "url": "https://tarot.closeai.moe/cards_optimized/06_The_Lovers.jpg",
+      "file": "cards/06_The_Lovers.jpg",
+      "size": [
+        520,
+        931
+      ],
+      "bytes": 122640,
+      "sha256": "c942446be538971dbc4dd027f04c80d0d1fce5e0ff1375f4d0aca09c4c0cb50c",
+      "use": "reference for redraw; not shipping CatOracle artwork"
+    },
+    {
+      "index": 7,
+      "name_cn": "战车",
+      "name_en": "The Chariot",
+      "url": "https://tarot.closeai.moe/cards_optimized/07_The_Chariot.jpg",
+      "file": "cards/07_The_Chariot.jpg",
+      "size": [
+        520,
+        931
+      ],
+      "bytes": 128325,
+      "sha256": "1a20ffee10c391dac85f24b8173438e51531fc6ae9a88c96fccfa8d4cd9a71d2",
+      "use": "reference for redraw; not shipping CatOracle artwork"
+    },
+    {
+      "index": 8,
+      "name_cn": "力量",
+      "name_en": "Strength",
+      "url": "https://tarot.closeai.moe/cards_optimized/08_Strength.jpg",
+      "file": "cards/08_Strength.jpg",
+      "size": [
+        520,
+        931
+      ],
+      "bytes": 119962,
+      "sha256": "e38ab69b1237974da29e94bff27b17adec0b206666d8c6771b61a8937342f47a",
+      "use": "reference for redraw; not shipping CatOracle artwork"
+    },
+    {
+      "index": 9,
+      "name_cn": "隐者",
+      "name_en": "The Hermit",
+      "url": "https://tarot.closeai.moe/cards_optimized/09_The_Hermit.jpg",
+      "file": "cards/09_The_Hermit.jpg",
+      "size": [
+        520,
+        931
+      ],
+      "bytes": 116187,
+      "sha256": "0683ac1320da8978d20d4310d6bff95294a9f7aa4627c7cdee21f5c90b0e810e",
+      "use": "reference for redraw; not shipping CatOracle artwork"
+    },
+    {
+      "index": 10,
+      "name_cn": "命运之轮",
+      "name_en": "Wheel of Fortune",
+      "url": "https://tarot.closeai.moe/cards_optimized/10_Wheel_of_Fortune.jpg",
+      "file": "cards/10_Wheel_of_Fortune.jpg",
+      "size": [
+        520,
+        931
+      ],
+      "bytes": 133189,
+      "sha256": "91d5f72bc00c08ef2311c9b00e08b50bdd46e0588bd82ecac23017d6a96761c0",
+      "use": "reference for redraw; not shipping CatOracle artwork"
+    },
+    {
+      "index": 11,
+      "name_cn": "正义",
+      "name_en": "Justice",
+      "url": "https://tarot.closeai.moe/cards_optimized/11_Justice.jpg",
+      "file": "cards/11_Justice.jpg",
+      "size": [
+        520,
+        931
+      ],
+      "bytes": 108394,
+      "sha256": "b5f869b763381af4efcfe6b4a345a2f7607ca33bf5ada541bc2430d6e4e2f857",
+      "use": "reference for redraw; not shipping CatOracle artwork"
+    },
+    {
+      "index": 12,
+      "name_cn": "倒吊人",
+      "name_en": "The Hanged Man",
+      "url": "https://tarot.closeai.moe/cards_optimized/12_The_Hanged_Man.jpg",
+      "file": "cards/12_The_Hanged_Man.jpg",
+      "size": [
+        520,
+        931
+      ],
+      "bytes": 113502,
+      "sha256": "43a97eb79461a4f40db13bd3f0bf18a7a872a35f3e982c0c324de50d11a4c40b",
+      "use": "reference for redraw; not shipping CatOracle artwork"
+    },
+    {
+      "index": 13,
+      "name_cn": "死神",
+      "name_en": "Death",
+      "url": "https://tarot.closeai.moe/cards_optimized/13_Death.jpg",
+      "file": "cards/13_Death.jpg",
+      "size": [
+        520,
+        931
+      ],
+      "bytes": 117439,
+      "sha256": "15dc29f9df49dda63d87d36176d3e283cb493667ea35155bd8b63ea1e3c073a5",
+      "use": "reference for redraw; not shipping CatOracle artwork"
+    },
+    {
+      "index": 14,
+      "name_cn": "节制",
+      "name_en": "Temperance",
+      "url": "https://tarot.closeai.moe/cards_optimized/14_Temperance.jpg",
+      "file": "cards/14_Temperance.jpg",
+      "size": [
+        520,
+        931
+      ],
+      "bytes": 111025,
+      "sha256": "ff59e02c4e488e223b7e8ef085e78817fe480e55dfd19e9edb2f008f3d26f034",
+      "use": "reference for redraw; not shipping CatOracle artwork"
+    },
+    {
+      "index": 15,
+      "name_cn": "恶魔",
+      "name_en": "The Devil",
+      "url": "https://tarot.closeai.moe/cards_optimized/15_The_Devil.jpg",
+      "file": "cards/15_The_Devil.jpg",
+      "size": [
+        520,
+        931
+      ],
+      "bytes": 109958,
+      "sha256": "5c91d772f33f50b45d1dec87e4d5c59a4ed3a71f9a8ffff90236d5d36af4e9ea",
+      "use": "reference for redraw; not shipping CatOracle artwork"
+    },
+    {
+      "index": 16,
+      "name_cn": "塔",
+      "name_en": "The Tower",
+      "url": "https://tarot.closeai.moe/cards_optimized/16_The_Tower.jpg",
+      "file": "cards/16_The_Tower.jpg",
+      "size": [
+        520,
+        931
+      ],
+      "bytes": 113537,
+      "sha256": "e2d968beea47f6d626c5bd766ef67840c7c2a0f7239f1a15fea1c774b304621a",
+      "use": "reference for redraw; not shipping CatOracle artwork"
+    },
+    {
+      "index": 17,
+      "name_cn": "星星",
+      "name_en": "The Star",
+      "url": "https://tarot.closeai.moe/cards_optimized/17_The_Star.jpg",
+      "file": "cards/17_The_Star.jpg",
+      "size": [
+        520,
+        931
+      ],
+      "bytes": 122959,
+      "sha256": "20be3d5ffe66e082d93d83d79510b52d15fdefdfe9e2007afe7ba0fb6bcbf18c",
+      "use": "reference for redraw; not shipping CatOracle artwork"
+    },
+    {
+      "index": 18,
+      "name_cn": "月亮",
+      "name_en": "The Moon",
+      "url": "https://tarot.closeai.moe/cards_optimized/18_The_Moon.jpg",
+      "file": "cards/18_The_Moon.jpg",
+      "size": [
+        520,
+        931
+      ],
+      "bytes": 111930,
+      "sha256": "f69e8e55c70725c369e102bf2431f43d20a466d9a6de09b14265410c39a0c3f2",
+      "use": "reference for redraw; not shipping CatOracle artwork"
+    },
+    {
+      "index": 19,
+      "name_cn": "太阳",
+      "name_en": "The Sun",
+      "url": "https://tarot.closeai.moe/cards_optimized/19_The_Sun.jpg",
+      "file": "cards/19_The_Sun.jpg",
+      "size": [
+        520,
+        931
+      ],
+      "bytes": 126680,
+      "sha256": "e7e31cb4b58ff2f102c61d662581f5f65555fcd76df2243b1cf3e381bb95988c",
+      "use": "reference for redraw; not shipping CatOracle artwork"
+    },
+    {
+      "index": 20,
+      "name_cn": "审判",
+      "name_en": "Judgement",
+      "url": "https://tarot.closeai.moe/cards_optimized/20_Judgement.jpg",
+      "file": "cards/20_Judgement.jpg",
+      "size": [
+        520,
+        931
+      ],
+      "bytes": 118285,
+      "sha256": "261cc90eaa2bf6be34444751df1bf770f036c4e22b99a8624e6f65d694c00af6",
+      "use": "reference for redraw; not shipping CatOracle artwork"
+    },
+    {
+      "index": 21,
+      "name_cn": "世界",
+      "name_en": "The World",
+      "url": "https://tarot.closeai.moe/cards_optimized/21_The_World.jpg",
+      "file": "cards/21_The_World.jpg",
+      "size": [
+        520,
+        931
+      ],
+      "bytes": 117721,
+      "sha256": "657ea5dcb27a722a3aac5a20b02ea87b9263181c54b56e594192e938c6e65b92",
+      "use": "reference for redraw; not shipping CatOracle artwork"
+    }
+  ]
+}

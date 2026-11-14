@@ -1,0 +1,31 @@
+{
+  "index": 17,
+  "name": "星星",
+  "slug": "star",
+  "generator": "built-in image_gen__imagegen",
+  "source_site": "https://tarot.closeai.moe/",
+  "source_image_url": "https://tarot.closeai.moe/cards_optimized/17_The_Star.jpg",
+  "references": [
+    {
+      "path": "/Users/kanehua/project/CatOracle/docs/art-reference/closeai/cards/17_The_Star.jpg",
+      "role": "symbolic scene and relationships"
+    },
+    {
+      "path": "/Users/kanehua/project/CatOracle/public/art/samples-v2/tarot-00-fool.png",
+      "role": "v2 fine-line watercolor style and exact border"
+    },
+    {
+      "path": "/Users/kanehua/project/CatOracle/public/art/samples-v2/tarot-09-hermit.png",
+      "role": "v2 fur, textile, palette and paper texture"
+    }
+  ],
+  "prompt": "Use case: illustration-story. Create one finished original CatOracle tarot illustration, 1024 x 1536 pixels, 2:3 portrait, front-facing complete flat card. Reference image 1 supplies symbols and subject relationships ONLY; do not copy its composition or graphic linework. Reference images 2 and 3 supply the established CatOracle v2 aesthetic: extraordinary gongbi fine-line fur and textiles, mineral watercolor, warm antique paper grain, indigo, cinnabar, soft antique gold, nuanced painterly spatial depth. Every creature must have anatomically coherent feline paws, exactly four limbs and one tail unless specified as a cropped symbolic emblem. No human fingers. THE STAR. Quiet open lakeshore at twilight, not a mountain-traveler scene. A beautiful long-haired white cat with subtly different blue and amber eyes kneels low on a grassy bank, wearing a flowing pale blue robe with fine old-gold edging. One hind paw rests securely on the bank and the other touches shallow pool water. Each forepaw grips the handle of one separate antique-gold ewer: one pours a continuous narrow stream into the still pool with concentric ripples; the other pours a continuous narrow stream onto thirsty grassy earth beside purple irises. Exactly two ewers and two visible water streams, their destinations distinct. Directly above, one large luminous eight-point gold star and exactly seven smaller eight-point stars form an airy constellation in deep blue sky. A white long-beaked ibis rests naturally on a slender tree branch at upper right, with two legs and folded wings. White lotus flowers in the lower pool, fresh grass, moist earth, irises, distant low rolling shore. Hope, replenishment and quiet trust; clear fluid motion, soft starlight, peaceful living water. FRAME IS MANDATORY: precisely match the Fool v2 reference's narrow double antique-gold border with simple cloud-scroll corner ornaments and parchment margin. Top center small blank parchment cartouche, interior approximately x380..645 and y20..67, centered y43.5; bottom center wide blank parchment cartouche, interior approximately x220..805 and y1420..1495, centered y1457.5. Preserve clean uninterrupted empty parchment in BOTH cartouches, no art intrudes. Absolutely no letters, words, title, Chinese characters, Roman numerals, numbers, signatures, watermarks or typographic marks anywhere. Do not import the source's broad elaborate gilded botanical border. Entire narrative inside the frame, no cropped card edges. Refined original narrative painting, not photography, 3D, flat cartoon, cel colors, thick outlines, poster mockup, card on a table, or generic repeated mountain landscape.",
+  "generated_original_path": "/Users/kanehua/.codex/generated_images/01a1d8d7-30ba-7750-95b5-b42a36935f73/exec-bc451ca6-182c-4655-bac0-e0da97ca03da.png",
+  "output_path": "/Users/kanehua/project/CatOracle/public/art/tarot/tarot-17-star.png",
+  "size": [
+    1024,
+    1536
+  ],
+  "prompt_embedded": true,
+  "visual_review": "白猫双壶和两股水流分别落向岸土与池面，主星及七颗小星、长喙鸟、鸢尾和莲花齐全；四爪与单尾关系自然，空牌匾无文字。"
+}

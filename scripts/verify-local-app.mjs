@@ -1,6 +1,6 @@
 /**
  * Browser checks against a running local CatOracle.
- * Usage: BASE_URL=http://127.0.0.1:3000 node scripts/verify-local-app.mjs
+ * Usage: BASE_URL=http://localhost:3000 node scripts/verify-local-app.mjs
  * Fixed draws come from tests/fixtures/fixed-draw-calls.json and are applied
  * only inside this script, by answering Uint32Array(1) reads. The app's draw
  * is otherwise unchanged.
@@ -12,7 +12,7 @@ import puppeteer from "puppeteer-core";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
-const base = process.env.BASE_URL ?? "http://127.0.0.1:3000";
+const base = process.env.BASE_URL ?? "http://localhost:3000";
 const artifactDir = process.env.ARTIFACT_DIR ?? "/opt/cursor/artifacts";
 const chrome = process.env.CHROME_PATH ?? "/usr/bin/google-chrome";
 const calls = JSON.parse(readFileSync(resolve(root, "tests/fixtures/fixed-draw-calls.json"), "utf8"));
@@ -225,15 +225,23 @@ try {
   await desktop.focus("#question");
   await desktop.keyboard.press("End");
   await desktop.keyboard.type("多");
-  await desktop.keyboard.down("Control");
+  const undoModifier = process.platform === "darwin" ? "Meta" : "Control";
+  await desktop.keyboard.down(undoModifier);
   await desktop.keyboard.press("KeyZ");
-  await desktop.keyboard.up("Control");
+  await desktop.keyboard.up(undoModifier);
+  let undoMethod = `${undoModifier}+Z`;
+  if (await desktop.$eval("#question", (element) => [...element.value].length) === 401) {
+    // macOS headless Chrome may not route the OS accelerator. Exercise its
+    // native editing history instead; never replace the textarea value here.
+    await desktop.evaluate(() => document.execCommand("undo"));
+    undoMethod = "Chromium native undo (headless shortcut fallback)";
+  }
   const undone = await desktop.$eval("#question", (element) => ({
     length: [...element.value].length,
     tail: element.value.slice(-1),
     mode: element.dataset.length ?? "short",
   }));
-  check("undo restores the 400-character question and keeps it long", undone.length === 400 && undone.tail === "问" && undone.mode === "long", JSON.stringify(undone));
+  check("undo restores the 400-character question and keeps it long", undone.length === 400 && undone.tail === "问" && undone.mode === "long", JSON.stringify({ ...undone, method: undoMethod }));
   await setQuestion(desktop, "明日面试");
   const backToShort = await desktop.$eval("#question", (element) => ({
     mode: element.dataset.length ?? "short",

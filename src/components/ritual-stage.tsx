@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { fullName, LINE_NAMES } from "@/lib/ritual/iching";
 import { describeDraw, type DrawResult } from "@/lib/ritual/draw";
-import { CardMotif, LotTube, RitualCoin } from "./art";
+import { CardMotif, LotTube, RitualCoin, TarotArtwork } from "./art";
+import { TAROT_ARTWORK } from "@/lib/ritual/artwork";
 import { facesForToss, RITUAL_MS, ritualStepMs, type CoinFace } from "./ritual-objects";
 import styles from "./oracle.module.css";
 
@@ -50,7 +51,11 @@ export function RitualStage({ question, draw, targetDate, onDone, onStop }: Ritu
   const [tosses, setTosses] = useState(0);
   const [animating, setAnimating] = useState(false);
   const [auto, setAuto] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const [soundNotice, setSoundNotice] = useState("");
+  const audio = useRef(new Map<string, HTMLAudioElement>());
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const soundTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const actRef = useRef<HTMLButtonElement>(null);
   const statusRef = useRef<HTMLParagraphElement>(null);
   const lock = useRef(false);
@@ -63,12 +68,46 @@ export function RitualStage({ question, draw, targetDate, onDone, onStop }: Ritu
     else statusRef.current?.focus();
   }, [step]);
 
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  useEffect(() => {
+    const sounds = audio.current;
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+      if (soundTimer.current) clearTimeout(soundTimer.current);
+      sounds.forEach((sound) => { sound.pause(); });
+      sounds.clear();
+    };
+  }, []);
+
+  useEffect(() => {
+    const image = new Image();
+    image.src = (TAROT_ARTWORK[draw.tarot.index] ?? TAROT_ARTWORK[0]).src;
+  }, [draw.tarot.index]);
+
+  function playSound() {
+    if (!soundEnabled) return;
+    const source = ["bamboo-shake", "coin-settle", "card-turn"][step];
+    if (!source) return;
+    let sound = audio.current.get(source);
+    if (!sound) {
+      sound = new Audio(`/audio/ritual/${source}.wav`);
+      sound.volume = 0.7;
+      audio.current.set(source, sound);
+    }
+    const selected = sound;
+    const play = () => {
+      selected.currentTime = 0;
+      void selected.play().catch(() => setSoundNotice("浏览器未能播放音效，可继续作法。"));
+    };
+    if (soundTimer.current) clearTimeout(soundTimer.current);
+    if (step === 1) soundTimer.current = setTimeout(play, 650);
+    else play();
+  }
 
   function act() {
     if (lock.current || step === 3) return;
     lock.current = true;
     const duration = ritualStepMs(step, prefersReducedMotion());
+    playSound();
     setAnimating(true);
     timer.current = setTimeout(() => {
       lock.current = false;
@@ -106,8 +145,18 @@ export function RitualStage({ question, draw, targetDate, onDone, onStop }: Ritu
 
   return (
     <section className={styles.ritual} aria-labelledby="ritual-title">
-      <p className={styles.kicker}>为你所问</p>
       <p className={styles.asked}>{question}</p>
+      <label className={styles.soundToggle}>
+        <input type="checkbox" checked={soundEnabled} onChange={(event) => {
+          setSoundEnabled(event.target.checked);
+          setSoundNotice("");
+          if (!event.target.checked) {
+            if (soundTimer.current) clearTimeout(soundTimer.current);
+            audio.current.forEach((sound) => { sound.pause(); });
+          }
+        }} />
+        音效
+      </label>
       <div className={styles.now}>
         <h1 id="ritual-title" tabIndex={-1}>{STEP_TITLES[step]}</h1>
         {step === 0 && <LotTube className={styles.tube} shaking={animating} />}
@@ -120,22 +169,19 @@ export function RitualStage({ question, draw, targetDate, onDone, onStop }: Ritu
                   : (settledFaces[coin] ?? "blank");
                 return (
                   <span key={coin} className={styles.coin} data-face={face}>
-                    <RitualCoin face={face} incoming={incomingFaces ? incomingFaces[coin] : null} />
+                    <RitualCoin face={face} incoming={incomingFaces ? incomingFaces[coin] : null} index={coin} flipping={animating} />
                   </span>
                 );
               })}
             </div>
             <HexagramLines lines={draw.coins.slice(0, tosses)} active={tosses - 1} />
+            <p className={styles.coinReadout} role="status">{settledToss == null ? "三枚铜钱，依次掷六次" : `第 ${tosses} 掷：${settledFaces.map((face) => face === "head" ? "字" : "背").join(" · ")}`}</p>
           </>
         )}
         {step >= 2 && (
           <div className={styles.tarot} data-flipped={step === 3} data-flipping={step === 2 && animating}>
             <div className={styles.tarotBack} aria-hidden="true"><CardMotif /></div>
-            <div className={styles.tarotFace} data-reversed={details.tarot.reversed}>
-              <small>{details.tarot.numeral}</small>
-              <strong>{details.tarot.catName}</strong>
-              <span>{details.tarot.name}</span>
-            </div>
+            <div className={styles.tarotFace}><TarotArtwork card={details.tarot} reversed={details.tarot.reversed} /></div>
           </div>
         )}
       </div>
@@ -162,6 +208,7 @@ export function RitualStage({ question, draw, targetDate, onDone, onStop }: Ritu
         <button type="button" className="text-button" onClick={onStop}>取消这一卦</button>
       </div>
       <p className={styles.ritualNote}>签、卦、牌在按下起卦时已在本机生成。作法完成后再解读。</p>
+      {soundNotice && <p className={styles.ritualNote} role="status">{soundNotice}</p>}
     </section>
   );
 }

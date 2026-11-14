@@ -1,0 +1,9 @@
+{
+  "generator": "built-in image_gen",
+  "role": "coin-edge",
+  "prompt": "Use case: stylized-concept. Image 1 is the face/material reference of a substantial cast-bronze CatOracle ritual coin. Generate ONE horizontal rim PROFILE of this exact coin, fully edge-on, for the midpoint of a 3D toss animation. Genuinely transparent landscape canvas, roughly 3:1; a long very shallow solid bronze strip silhouette centered horizontally, with softly rounded ends, roughly 80 percent canvas width and 8 percent canvas height. The centerline is perfectly horizontal. Same worn antique gold-brown bronze, subtle verdigris, tiny cast-metal irregularities and soft upper-left lighting as the reference. Show believable 3-4mm thickness at life scale; the front and back faces are almost invisible from this precise edge-on angle. No visible Chinese lettering, no large ellipse, no second coin or duplicate views, no floor, no cast shadow, no background, no glow or vignette. Fine-line mineral-pigment rendering matching the reference coin, and clean native alpha.",
+  "source": "/Users/kanehua/.codex/generated_images/01a1d8a7-d0b6-7632-acc4-982c2c879a78/exec-54b775f8-0b19-4b41-ab51-aabaa66e0b2c.png",
+  "references": [
+    "../samples-v1/coin-head.png"
+  ]
+}

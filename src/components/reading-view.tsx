@@ -8,6 +8,7 @@ import { fullName } from "@/lib/ritual/iching";
 import { gradeTone } from "@/lib/ritual/grade";
 import type { Reading } from "@/lib/types";
 import styles from "./oracle.module.css";
+import { ReadingArtifacts } from "./reading-artifacts";
 
 interface ReadingViewProps {
   reading: Reading;
@@ -50,6 +51,7 @@ function Sheet({ view, question, date, details }: { view: PartialReading; questi
           {view.poem.map((line, index) => <span key={index}>{line}{index % 2 === 0 ? "，" : "。"}</span>)}
         </blockquote>
       )}
+      {details && <ReadingArtifacts details={details} />}
       {view.advice && (
         <section className={styles.advice}>
           <h2>这一签说</h2>
@@ -110,6 +112,7 @@ export function ReadingView({ reading, warning = "", busy = false, error = "", o
               <h1 id="reading-title" tabIndex={-1}>{busy ? "猫道士正在落笔…" : reading.content ? "原文签" : "这张签文无法读出"}</h1>
             </div>
           </header>
+          {details && <ReadingArtifacts details={details} />}
           {reading.content && <div className={styles.rawText}>{reading.content}</div>}
           {details && <details className={styles.basis}><summary>抽出的依据</summary><DrawStrip details={details} /></details>}
           </>

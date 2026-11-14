@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>喵玄子 · 完整物料库</title>
+  <link rel="stylesheet" href="materials-v1.css">
+  <link rel="stylesheet" href="card-labels.css">
+  <script defer src="materials-v1-data.js"></script>
+  <script defer src="materials-v1.js"></script>
+  <script defer src="card-labels.js"></script>
+</head>
+<body>
+  <main>
+    <header class="page-header"><h1>喵玄子 · 完整物料库</h1><p>22 张猫塔罗、双向牌背、分层签筒、铜钱三面与三段轻音效。字体为思源宋体，牌名与编号分别在实际牌框内居中。</p></header>
+    <section aria-labelledby="objects-title" class="objects-section">
+      <div class="section-heading"><h2 id="objects-title">作法器物</h2><label class="sound-switch"><input id="sound-enabled" type="checkbox">开启音效试听</label></div>
+      <div class="object-layout">
+        <figure class="tube-figure"><div class="tube-stack" id="tube-stack">
+          <img class="tube-shadow" src="ritual-v1/tube-shadow.svg" width="768" height="192" alt="">
+          <img class="tube-body" src="ritual-v1/lot-tube-body.webp" width="1024" height="1536" alt="陶制签筒后层">
+          <div id="sticks" aria-hidden="true"></div>
+          <img class="tube-front" src="ritual-v1/lot-tube-front.webp" width="1024" height="1536" alt="筒口前沿与筒身遮挡层">
+        </div><figcaption>空筒、独立竹签与前沿分层组合</figcaption><button id="shake" type="button">预览摇签分层</button></figure>
+        <div class="coin-materials"><div class="coin-faces">
+          <figure><img src="ritual-v1/coin-head.webp" width="1254" height="1254" alt="元亨利贞字面"><figcaption>字面 · 元亨利贞</figcaption></figure>
+          <figure><img src="ritual-v1/coin-tail.webp" width="1254" height="1254" alt="四向云纹背面"><figcaption>背面 · 云纹</figcaption></figure>
+        </div><figure class="coin-edge"><img src="ritual-v1/coin-edge.webp" width="2172" height="724" alt="古铜钱的薄侧边"><figcaption>翻转时的铜钱侧边</figcaption></figure><div class="audio-actions"><button type="button" data-sound="bamboo-shake">试听竹签</button><button type="button" data-sound="coin-settle">试听铜钱</button><button type="button" data-sound="card-turn">试听翻纸</button></div><p id="sound-status" role="status">音效默认关闭，需主动开启。</p></div>
+        <figure class="back-figure"><img id="card-back" src="ritual-v1/card-back.webp" width="1024" height="1536" alt="双猫、云纹与花枝组成的双向靛蓝牌背"><figcaption>双向牌背 · 无牌名与编号方向提示</figcaption><button id="rotate-back" type="button">旋转 180° 检视</button></figure>
+      </div>
+      <details class="layers"><summary>查看独立图层与文件</summary><div id="layer-files"></div><p>分层动作仅用于检查遮挡和素材边缘，不生成作法结果。投影为可缩放的简单椭圆矢量，图像本体不烘焙落地阴影。</p></details>
+    </section>
+    <section aria-labelledby="deck-title" class="deck-section"><div class="section-heading"><h2 id="deck-title">二十二张猫塔罗</h2><a href="tarot/manifest.json">图片、分析与提示词清单</a></div><div id="deck" class="deck"></div></section>
+    <footer><p>插画由内置 imagegen 生成，各牌均先理解本地参考图再重绘。三段声音为程序合成，不含外部采样。物料已接入应用的问卦、作法与签文流程。</p><nav aria-label="物料清单"><a href="materials-v1-manifest.json">全部物料</a><a href="ritual-v1/manifest.json">器物分层</a><a href="../audio/ritual/manifest.json">音效来源</a></nav></footer>
+  </main>
+</body>
+</html>

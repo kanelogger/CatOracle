@@ -1,0 +1,39 @@
+{
+  "generator": "scripts/generate-ritual-audio.py",
+  "assets": [
+    {
+      "id": "bamboo-shake",
+      "label": "竹签轻响",
+      "file": "bamboo-shake.wav",
+      "durationSeconds": 1.05,
+      "sampleRate": 44100,
+      "peakDbfs": -12.4,
+      "origin": "Original procedural synthesis; no recordings or third-party samples",
+      "method": "Seven irregular, rapidly damped wood-resonance contacts",
+      "defaultEnabled": false
+    },
+    {
+      "id": "coin-settle",
+      "label": "铜钱落定",
+      "file": "coin-settle.wav",
+      "durationSeconds": 0.95,
+      "sampleRate": 44100,
+      "peakDbfs": -12.4,
+      "origin": "Original procedural synthesis; no recordings or third-party samples",
+      "method": "Six decreasing inharmonic bronze impacts; dry, short resonance",
+      "defaultEnabled": false
+    },
+    {
+      "id": "card-turn",
+      "label": "纸牌翻动",
+      "file": "card-turn.wav",
+      "durationSeconds": 0.48,
+      "sampleRate": 44100,
+      "peakDbfs": -12.4,
+      "origin": "Original procedural synthesis; no recordings or third-party samples",
+      "method": "Band-limited paper friction noise with one soft, shaped flutter",
+      "defaultEnabled": false
+    }
+  ],
+  "playback": "Explicit user activation only; default off; no looping background audio"
+}

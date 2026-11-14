@@ -1,0 +1,53 @@
+@font-face {
+  font-family: "CatOracle Song";
+  src: url("../fonts/noto-serif-sc-cards.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+.face {
+  container-type: inline-size;
+}
+
+/* Measured on the 1024 × 1536 artwork, inside the cartouche's inner rules. */
+.face .number,
+.face .title {
+  position: absolute;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  color: #594020;
+  font-family: "CatOracle Song", "Songti SC", "STSong", serif;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-align: center;
+  pointer-events: none;
+}
+
+.face .number {
+  left: var(--number-x, 50%);
+  top: var(--number-y, 2.83203125%); /* (20 + 67) / 2 */
+  width: 25.78125%;
+  height: 3.059895833%; /* 47 px */
+  font-size: 4.19921875cqw; /* 43 px */
+}
+
+.face .title {
+  left: var(--title-x, 50%);
+  top: var(--title-y, 94.889322917%); /* (1420 + 1495) / 2 */
+  width: 59.375%;
+  height: 4.8828125%; /* 75 px */
+  font-size: 5.76171875cqw; /* 59 px */
+}
+
+.card-label-text {
+  display: block;
+  transform: translate(var(--ink-x, 0em), var(--ink-y, 0em));
+}
