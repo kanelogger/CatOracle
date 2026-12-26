@@ -1,5 +1,6 @@
+import { leaveVoice, playVoice, stopVoice } from "./cat-voice";
 import type { CoinTimbre } from "./physical-motion";
-import { bambooResponse, coinAttackGain, directGain, spatialClip } from "./acoustics";
+import { addImpact, bambooResponse, coinAttackGain, directGain, spatialClip } from "./acoustics";
 
 // Short one-shot Foley. No voice, music, continuous bed or external samples.
 // Shape the envelope in a reusable buffer and change force/position on each impact.
@@ -58,6 +59,7 @@ const tau = 2 * Math.PI;
 // The packed mono reel contains separate original one-shots: a door knock,
 // fabric, bamboo, bronze, cards, and water. No external requests or account.
 let reel: AudioBuffer | undefined;
+let brush: Float32Array | undefined;
 function makeClip(ctx: AudioContext, name: Cue, variant: number, contact?: CoinTimbre, browsing = false) {
   const rate = 32000;
   const data = new Float32Array(Math.ceil(duration[name] * rate));
@@ -67,29 +69,28 @@ function makeClip(ctx: AudioContext, name: Cue, variant: number, contact?: CoinT
   // Damped, inharmonic modes plus filtered contact noise. Each rebound has its own transient.
   function impact(at: number, amp: number, hz: number[], decay: number, grit: number) {
     const start = Math.floor(at * rate);
-    const modes = hz.map((f) => tau * f * (1 + 0.027 * noise() + (variant - 1) * 0.022));
-    let prev = 0;
-    for (let j = 0; j + start < data.length && j < rate * decay * 7; j++) {
-      const t = j / rate;
-      let value = 0;
-      for (let i = 0; i < modes.length; i++)
-        value += (Math.sin(t * modes[i]) * Math.exp((-t * (1 + i * 0.23)) / decay)) / (1 + i * 0.47);
-      prev = prev * 0.31 + noise() * 0.69;
-      data[start + j] +=
-        amp * (value * (1 - grit * 0.47) + prev * grit * 3.4 * Math.exp(-t / 0.004)) * (1 - Math.exp(-t * 4200));
-    }
+    const modes = hz.map((f) => f * (1 + 0.027 * noise() + (variant - 1) * 0.022));
+    addImpact(data, rate, start, amp, modes, decay, grit, noise);
   }
   function friction(at: number, len: number, amp: number, cut: number, flutter: number) {
     const start = Math.floor(at * rate),
       frames = Math.floor(len * rate);
+    // All brushes share this envelope, even the 21 cards in a shuffle.
+    const shape = brush ??= Float32Array.from({ length: 2049 }, (_, i) => Math.sin(Math.PI * i / 2048) ** 1.3);
+    const step = 2 * Math.cos(flutter / frames);
+    let wave = 0, last = -Math.sin(flutter / frames);
     let low = 0,
       mid = 0;
     for (let j = 0; j < frames && start + j < data.length; j++) {
-      const x = j / frames;
+      const x = j * 2048 / frames, i = Math.floor(x);
+      const envelope = shape[i] + (shape[i + 1] - shape[i]) * (x - i);
       const n = noise();
       mid += (n - mid) * cut;
       low += (mid - low) * cut * 0.24;
-      data[start + j] += amp * (mid - low) * Math.sin(Math.PI * x) ** 1.3 * (0.8 + 0.2 * Math.sin(x * flutter));
+      data[start + j] += amp * (mid - low) * envelope * (0.8 + 0.2 * wave);
+      const next = step * wave - last;
+      last = wave;
+      wave = next;
     }
   }
   function layer(start: number, len: number, at: number, gain: number, speed = 1) {
@@ -97,11 +98,12 @@ function makeClip(ctx: AudioContext, name: Cue, variant: number, contact?: CoinT
     const src = reel.getChannelData(0);
     const first = Math.round(at * rate);
     const n = Math.min(Math.round(len * rate), data.length - first);
+    const offset = start * reel.sampleRate, step = speed * reel.sampleRate / rate;
     let scale = 0.001;
     for (let j = 0; j < n; j++)
-      scale = Math.max(scale, Math.abs(src[Math.floor((start + (j * speed) / rate) * reel.sampleRate)] || 0));
+      scale = Math.max(scale, Math.abs(src[Math.floor(offset + j * step)] || 0));
     for (let j = 0; j < n; j++) {
-      const position = (start + (j * speed) / rate) * reel.sampleRate;
+      const position = offset + j * step;
       const index = Math.floor(position);
       const sample = src[index] ?? 0;
       const value = sample + ((src[index + 1] ?? sample) - sample) * (position - index);
@@ -269,7 +271,7 @@ function makeClip(ctx: AudioContext, name: Cue, variant: number, contact?: CoinT
       }
       break;
   }
-  for (const n of data) peak = Math.max(peak, Math.abs(n));
+  for (let i = 0; i < data.length; i++) peak = Math.max(peak, Math.abs(data[i]));
   for (let i = 0; i < data.length; i++)
     data[i] *= (0.44 / Math.max(peak, 0.001)) * Math.min(1, (data.length - 1 - i) / 380);
   return spatialClip(ctx, name, data, rate);
@@ -289,11 +291,10 @@ export function listenForCoin(listener: (power: number) => void) {
   return () => coinListeners.delete(listener);
 }
 
-export function quiet() {
+export function quiet(immediate = document.hidden) {
   for (const notify of coinListeners) notify(0);
-  cat?.pause();
-  cat = null;
-  activeCall = null;
+  if (immediate) stopVoice();
+  else leaveVoice();
   sweep = undefined;
   if (!context) return;
   const t = context.currentTime;
@@ -338,9 +339,8 @@ export function enableSound() {
   }
 }
 export function releaseSound() {
-  quiet();
+  quiet(true);
   clips.clear();
-  lastMeow = -Infinity;
   void context?.close().catch(() => {});
   bus = undefined;
   context = undefined;
@@ -419,49 +419,6 @@ export function foley(name: Cue, power = 0.72, pan = 0, motion?: CoinTimbre | "b
   }
 }
 
-let cat: HTMLAudioElement | null = null;
-let lastMeow = -Infinity;
-let visitor = "";
-type Call = { audio: HTMLAudioElement; clip: "lot" | "coins" | "tarot" | "chirp" };
-let activeCall: Call | null = null;
-const listeners = new Set<(call: Call) => void>();
-
-/** A close-up can finish decoding after the sound has already started. */
-export function listenForCall(method: string, onCall: (call: Call) => void) {
-  const hear = (call: Call) => {
-    if (visitor === method && !call.audio.paused && !call.audio.ended) onCall(call);
-  };
-  listeners.add(hear);
-  if (activeCall) hear(activeCall);
-  return () => listeners.delete(hear);
-}
-
 export function meow(method: "lot" | "coins" | "tarot", response?: "purr" | "chirp") {
-  if (!context || document.hidden) return;
-  const now = performance.now();
-  if (visitor === method && now - lastMeow < (response ? 900 : 1700)) return;
-  visitor = method;
-  lastMeow = now;
-  cat?.pause();
-  const purr = method === "lot" ? "purr" : method + "-purr";
-  const clip = response === "purr" ? purr : (response ?? method);
-  cat = new Audio("/audio/pavilion/" + clip + ".wav");
-  activeCall = null;
-  if (response !== "purr") {
-    const call: Call = { audio: cat, clip: response ?? method };
-    cat.onplaying = () => {
-      if (cat !== call.audio) return;
-      activeCall = call;
-      for (const notify of listeners) notify(call);
-    };
-  }
-  cat.volume =
-    response === "purr" ? { lot: 0.67, coins: 0.55, tarot: 0.62 }[method] : response === "chirp" ? 0.47 : 0.78;
-  if (response) {
-    cat.preservesPitch = false;
-    cat.playbackRate = { lot: 1, coins: 0.89, tarot: 1.08 }[method];
-  }
-  void cat.play().catch(() => {
-    /* A missing cat sound must not block the ritual. */
-  });
+  if (context && !document.hidden) playVoice(method, response);
 }

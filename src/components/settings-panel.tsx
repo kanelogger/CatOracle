@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, Check, ExternalLink, Eye, EyeOff, ListRestart, LoaderCircle, Plus, Trash2 } from "lucide-react";
+import { Check, ExternalLink, Eye, EyeOff, ListRestart, LoaderCircle, Plus, Trash2 } from "lucide-react";
 import { DEFAULT_CONFIG, testConnection } from "@/lib/client";
-import { GAME_NAME } from "@/lib/game/identity";
+import { BackButton } from "./back-button";
 import { CUSTOM_PROVIDER_ID, PROVIDER_PRESETS, presetById } from "@/lib/providers";
 import type { ModelConfig } from "@/lib/types";
 import styles from "./utility-views.module.css";
@@ -152,7 +152,7 @@ export function SettingsPanel({ configs, activeId, onSelect, onSave, onRemove, o
     <section className={styles.page} data-settings="" aria-labelledby={`${id}-title`}>
       <header className={styles.pageHeader}>
         <h1 id={`${id}-title`} className={styles.title} tabIndex={-1}>请神：模型设置</h1>
-        <button className="back-link" onClick={onBack} type="button"><ArrowLeft size={16} aria-hidden="true" /> 返回{GAME_NAME}</button>
+        <BackButton className="back-link" to="game" onClick={onBack} />
         <p className={styles.intro}>选一家模型服务，粘贴你自己的 API Key，再挑一个模型。所有服务商都用同一套 OpenAI 兼容接口，按各家的用量计费。</p>
       </header>
 
@@ -292,7 +292,7 @@ export function SettingsPanel({ configs, activeId, onSelect, onSave, onRemove, o
               </button>
             ))}
           </div>
-          <p className={styles.testHint}>Key 默认只保留在本次会话。勾选「记住 Key」才会保存在本浏览器。请求经本站服务端转发到所选服务商。服务端不保存、不记录 Key，调用费用从你的服务商账户扣除。留空 Key 时，塔罗显示正逆位牌义，摇签和六爻使用本地示例。</p>
+          <p className={styles.testHint}>Key 默认只保留在本次会话。勾选「记住 Key」才会保存在本浏览器。请求经本站服务端转发到所选服务商。服务端不保存、不记录 Key，调用费用从你的服务商账户扣除。留空 Key 时，塔罗按抽到的正位或逆位解读，摇签和六爻使用本地解读。</p>
         </form>
       </div>
     </section>

@@ -111,6 +111,31 @@ describe("request validation", () => {
     ).toThrow(ApiError);
   });
 
+  it.each(["127.0.0.1", "localhost"])("checks the original loopback host %s after URL normalization", hostname => {
+    const host = hostname + ":3198";
+    const validate = (origin: string, site = "same-origin") =>
+      validateRequestHeaders(new Request("http://localhost:3198/api/consult", {
+        method: "POST",
+        headers: { host, origin, "content-type": "application/json", "sec-fetch-site": site },
+      }));
+    expect(() => validate("http://" + host)).not.toThrow();
+    const alternate = hostname === "localhost" ? "127.0.0.1" : "localhost";
+    for (const origin of [
+      "http://" + alternate + ":3198", "http://" + hostname + ":3199", "https://" + host,
+      "http://127.0.0.2:3198", "http://localhost.example:3198", "null",
+    ]) expect(() => validate(origin)).toThrow(ApiError);
+    expect(() => validate("http://" + host, "cross-site")).toThrow(ApiError);
+  });
+
+  it("does not use loopback or forwarded hosts to override a non-loopback request URL", () => {
+    const origin = "http://127.0.0.1:3198";
+    const request = new Request("http://cats.example:3198/api/models/test", {
+      method: "POST",
+      headers: { "content-type": "application/json", host: "127.0.0.1:3198", "x-forwarded-host": "127.0.0.1:3198", origin },
+    });
+    expect(() => validateRequestHeaders(request)).toThrow(ApiError);
+  });
+
   it("enforces body limits even when Content-Length is missing", async () => {
     const request = new Request("https://cats.example/api/consult", {
       method: "POST",

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import type { CoinLine } from "@/lib/ritual/iching";
+import { lotInscription } from "@/lib/ritual/lots";
 import { HOST_NAMES } from "@/lib/game/identity";
 import { BaguaRing } from "@/components/art";
 import {
@@ -35,7 +36,7 @@ type Props = {
   onLot: (n: number) => void;
   onCoins: (lines: CoinLine[]) => void;
   onLotCommit?: (n: number) => void;
-  onCoinsCommit?: (lines: CoinLine[]) => void;
+  onCoinsCommit?: (lines: CoinLine[], tosses: string[]) => void;
   sound: boolean;
 };
 
@@ -43,6 +44,12 @@ const tap: Stroke = { dx: 0, dy: 0, distance: 0, ms: 0 };
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const stickSrc = "/art/ritual-v1/lot-stick.webp";
 const tubeSrc = "/art/pavilion/tube.webp";
+
+// The same button becomes usable again after a throw, or changes to pickup.
+// A held key must not take the player's next turn when the animation ends.
+function preventRepeat(event: KeyboardEvent) {
+  if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
+}
 
 export function warmBamboo() {
   for (const src of [stickSrc, tubeSrc]) {
@@ -136,6 +143,26 @@ function useSound(enabled: boolean) {
 
 const resting = Array<number>(12).fill(0);
 const rhythm = [17, -34, 40, -46, 44, -36, 21];
+
+// Each position has its own cut of bamboo. Reuse the same face, including
+// the chipped paint and narrow gloss, all the way from the rim to pickup.
+const stickFaces = resting.map((_, i) => {
+  const reverse = [1, 3, 4, 7, 9, 10].includes(i);
+  const stain = ["#ac531928", "#f7cc720d", "#853f152e", "#98461613"][i % 4];
+  const paint = ["#8e1f187a", "#cd4b214d", "#651a1980", "#a8301866"][i % 4];
+  return (
+    <>
+      <img src={stickSrc} alt="" draggable={false} style={reverse ? { transform: "scaleX(-1)" } : undefined} />
+      <span className={lotStyles.grain} style={{
+        "--stain": stain,
+        "--paint": paint,
+        "--chip-x": 20 + (i * 37) % 61 + "%",
+        "--chip-y": 5.6 + (i * 17) % 38 / 10 + "%",
+        "--gloss": 9 + (i * 29) % 62 + "%",
+      } as CSSProperties} />
+    </>
+  );
+});
 
 function Bamboo({ counter, sound, onLot, onLotCommit }: Pick<Props, "counter" | "sound" | "onLot" | "onLotCommit">) {
   const surface = useRef<HTMLDivElement>(null);
@@ -266,10 +293,14 @@ function Bamboo({ counter, sound, onLot, onLotCommit }: Pick<Props, "counter" | 
   const rise = Math.max(0, -dy);
   const airborne = rise / 43;
   const gap = `calc(${rise * 0.45}px + ${finish.separation * 0.63}%)`;
+  const gripX = pickup ? clamp(drag.dx, -36, 36) : 0;
+  const gripY = pickup ? clamp(drag.dy, -80, 18) : 0;
+  const lifted = Math.max(0, -gripY / 80);
   const action = pickup ? "拾起竹签" : phase === "fall" ? "竹签落下" : "摇一签";
+  const inscription = lotInscription(number);
   const hint =
     phase === "show"
-      ? "第 " + number + " 签"
+      ? inscription
       : pickup
         ? "拿起掉落的竹签，看看签号"
         : phase !== "ready"
@@ -278,7 +309,7 @@ function Bamboo({ counter, sound, onLot, onLotCommit }: Pick<Props, "counter" | 
             ? "松手，亮起的那支就会落下"
             : "按住签筒，左右摇一摇";
   return (
-    <section className={styles.stage} aria-label={`${HOST_NAMES.lot}的签筒`} data-phase={phase}>
+    <section className={styles.stage} aria-label={`${HOST_NAMES.lot}的签筒`} data-phase={phase} onKeyDown={preventRepeat}>
       <div ref={surface} className={styles.surface}>
         <span className={styles.halo} aria-hidden="true" />
         <span
@@ -301,6 +332,7 @@ function Bamboo({ counter, sound, onLot, onLotCommit }: Pick<Props, "counter" | 
             } as CSSProperties
           }
         >
+          <span className={lotStyles.reflectedRim} />
           <img className={styles.tubeBody} src={tubeSrc} alt="" draggable={false} />
           <span className={preview ? styles.bundle + " " + lotStyles.highlighted : styles.bundle}>
             {lift.map((height, i) => {
@@ -324,7 +356,7 @@ function Bamboo({ counter, sound, onLot, onLotCommit }: Pick<Props, "counter" | 
                     } as CSSProperties
                   }
                 >
-                  <img src={stickSrc} alt="" draggable={false} />
+                  {stickFaces[i]}
                   {lit && <span className={lotStyles.tip} />}
                 </span>
               );
@@ -350,6 +382,11 @@ function Bamboo({ counter, sound, onLot, onLotCommit }: Pick<Props, "counter" | 
                     "--rise": launch.rise + "%",
                     "--arc": -23 - kick * 14 + "%",
                     "--landing": 11 + kick * 12 + "deg",
+                    // The cast follows lateral movement, but stays on the wood
+                    // and softens as the hand lifts the stick off the table.
+                    "--shade-x": gripX + lifted * 12 + "px",
+                    "--shade-y": gripY + lifted * 62 + "px",
+                    "--shade-opacity": 1 - lifted * 0.84,
                   } as CSSProperties)
                 : undefined
             }
@@ -363,13 +400,13 @@ function Bamboo({ counter, sound, onLot, onLotCommit }: Pick<Props, "counter" | 
                 style={{
                   transform:
                     pickup && gesture.offset
-                      ? `translate(${clamp(drag.dx, -36, 36)}px,${clamp(drag.dy, -80, 18)}px)`
+                      ? `translate(${gripX}px,${gripY}px)`
                       : undefined,
                 }}
               >
-                <img src={stickSrc} alt="" draggable={false} />
+                {stickFaces[chosen]}
                 {phase !== "show" && <span className={lotStyles.tip} />}
-                <span className={styles.inscription}>第{number}签</span>
+                <span className={styles.inscription}>{inscription}</span>
               </span>
             )}
           </button>
@@ -406,7 +443,7 @@ export function warmCoins() {
   if (typeof window === "undefined") return;
   return (warming ??= Promise.allSettled([
     warmPhysics(),
-    ...[headSrc, tailSrc, edgeSrc].map(async (src) => {
+    ...[headSrc, tailSrc, edgeSrc, "/art/pavilion/jade.webp"].map(async (src) => {
       const image = new Image();
       if (src === headSrc) image.crossOrigin = "anonymous";
       image.decoding = "async";
@@ -422,7 +459,7 @@ function Coins({ counter, sound, onCoins, onCoinsCommit }: Pick<Props, "counter"
   const [faces, setFaces] = useState(initial);
   const [poses, setPoses] = useState<CoinPose[] | null>(null);
   const [landings, setLandings] = useState<CoinPose[] | null>(null);
-  const [lines, setLines] = useState<CoinLine[]>([]);
+  const [{ lines, tosses }, setCast] = useState<{ lines: CoinLine[]; tosses: string[] }>({ lines: [], tosses: [] });
   const [lift, setLift] = useState(tap);
   const [ripples, setRipples] = useState(calm);
   const flight = useRef<ReturnType<typeof tossCoins> | null>(null);
@@ -489,14 +526,17 @@ function Coins({ counter, sound, onCoins, onCoinsCommit }: Pick<Props, "counter"
       flight.current = null;
       const landed = poses.map((p) => p.face);
       const next = [...lines, countLine(landed)];
+      // Read the visible order without changing which body starts the next throw.
+      const row = [...poses].sort((a, b) => a.x - b.x).map(p => p.face === "head" ? "字" : "背").join("");
+      const rows = [...tosses, row];
       setPoses(null);
       setLandings(poses);
       setRipples(calm);
       setLift(tap);
       setFaces(landed);
-      setLines(next);
+      setCast({ lines: next, tosses: rows });
       if (next.length === 6) {
-        onCoinsCommit?.(next);
+        onCoinsCommit?.(next, rows);
         timer.current = window.setTimeout(() => onCoins(next), brief ? 430 : 1150);
       } else lock.current = false;
     }
@@ -516,6 +556,7 @@ function Coins({ counter, sound, onCoins, onCoinsCommit }: Pick<Props, "counter"
     <section
       className={styles.stage}
       aria-label={`${HOST_NAMES.coins}的六爻`}
+      onKeyDown={preventRepeat}
       data-phase={complete ? "show" : active ? "toss" : "ready"}
     >
       <div ref={surface} className={styles.surface}>
@@ -668,7 +709,7 @@ function Coins({ counter, sound, onCoins, onCoinsCommit }: Pick<Props, "counter"
         <p className={styles.hint} role="status">
           {hint}
           {!active && !!lines.length && (
-            <span className="visually-hidden">{faces.map((f) => (f === "head" ? "字" : "背")).join("、")}</span>
+            <span className="visually-hidden">从左到右，{tosses.at(-1)?.split("").join("、")}</span>
           )}
         </p>
         <button

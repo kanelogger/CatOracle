@@ -1,29 +1,31 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { flushSync } from "react-dom";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   Archive,
   BookOpen,
-  ArrowLeft,
   Volume2,
   VolumeX,
   Settings2,
   X,
   RotateCcw,
   ChevronRight,
+  ChevronDown,
   Check,
 } from "lucide-react";
 import { DEFAULT_CONFIG, loadModelConfigs, saveModelConfigs } from "@/lib/client";
 import { historyNotice } from "@/lib/local-session";
 import type { ModelConfig } from "@/lib/types";
 import { explain, readVisits, saveVisit, streamVisit, type Method, type Outcome, type Visit } from "@/lib/game";
+import { CoinReading } from "./coin-reading";
+import { removeOldReadings } from "@/lib/game/history";
 import { GAME_NAME } from "@/lib/game/identity";
 import { atlasCards, meaningKeywords } from "@/lib/game/tarot-meanings";
 import { fullName, readCoins, type CoinLine } from "@/lib/ritual/iching";
-import { lotByNumber } from "@/lib/ritual/lots";
+import { lotByNumber, lotInscription } from "@/lib/ritual/lots";
 import { TAROT } from "@/lib/ritual/tarot";
+import { BackButton } from "../back-button";
 import { hosts, type Phase } from "./hosts";
 import { counterOrigin, type PropOrigin } from "./approach";
 import { TouchLight } from "./touch-light";
@@ -32,6 +34,8 @@ import { Invitation, type Origin } from "./invitation";
 import { PhysicalRitual, warmBamboo, warmCoins } from "./physical";
 import { RevealedCard, TarotTable, type CardFlight } from "./tarot";
 import { CardMeaning } from "./card-meaning";
+import { LotReading } from "./lot-reading";
+import { LotSeal } from "./lot-seal";
 import { Ripples } from "./ripples";
 import { Music } from "./music";
 import { enableSound, foley, meow, quiet, releaseSound } from "./foley";
@@ -86,7 +90,10 @@ function Modal({ label, close, children }: { label: string; close: () => void; c
   );
 }
 function titleOf(o: Outcome) {
-  if (o.method === "lot") return "第 " + o.number + " 签 · " + lotByNumber(o.number)!.level + "签";
+  if (o.method === "lot") {
+    const { grade } = lotByNumber(o.number)!;
+    return lotInscription(o.number) + (grade ? " · " + grade + "签" : "");
+  }
   if (o.method === "coins") {
     const c = readCoins(o.lines);
     return fullName(c.primary) + (c.resulting ? " → " + fullName(c.resulting) : "");
@@ -94,7 +101,7 @@ function titleOf(o: Outcome) {
   return TAROT[o.index].name + (o.reversed ? " · 逆位" : " · 正位");
 }
 function localLabel(method: Method) {
-  return method === "tarot" ? "本地牌义" : "本地示例";
+  return method === "tarot" ? "本地牌义" : method === "lot" ? "本地解签" : "本地解卦";
 }
 
 function localVisit(visit: Visit): Visit {
@@ -131,21 +138,60 @@ function ArchiveList({ open }: { open: (record: Visit) => void }) {
   );
 }
 
-function ResultObject({ outcome: o, detail, flight }: { outcome: Outcome; detail: () => void; flight?: CardFlight }) {
-  const meaningButton = useRef<HTMLButtonElement>(null);
+type Inspect = (passage?: number) => void;
+
+// Animate just the selected stick or the six cast lines. A document-wide
+// snapshot here would freeze the animated water and the arriving reading.
+function landReading(landing: HTMLElement, origins: DOMRect[]) {
+  if (!landing.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const slip = origins.length === 1;
+  const targets = slip ? [landing] : Array.from(landing.querySelectorAll("i"));
+  const rects = targets.map(node => node.getBoundingClientRect());
+  const moves = targets.map((target, i) => {
+    const from = origins[i], to = rects[i];
+    const x = from.left - to.left + (from.width - to.width) / 2;
+    const y = from.top - to.top + (from.height - to.height) / 2;
+    const scale = slip ? Math.min(1.2, from.height / to.height) : from.width / to.width;
+    const start = `translate(${x}px,${y}px) scale(${scale})`;
+    return target.animate(slip ? [
+      { transform: start, clipPath: "inset(0 44%)", opacity: .6 },
+      { clipPath: "inset(0 0)", opacity: 1, offset: .72 },
+      { transform: "none", clipPath: "inset(0 0)" },
+    ] : [
+      { transform: start },
+      { transform: "none" },
+    ], { duration: 480, delay: i * 23, easing: "cubic-bezier(.18,.7,.2,1)", fill: "backwards" });
+  });
+  return () => moves.forEach(move => move.cancel());
+}
+
+function ResultObject({ outcome: o, detail, flight, origins }: {
+  outcome: Outcome; detail: Inspect; flight?: CardFlight; origins?: DOMRect[];
+}) {
+  const inspect = useRef<HTMLButtonElement>(null);
+  const omen = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (origins && omen.current) return landReading(omen.current, origins);
+  }, [origins]);
   useEffect(() => {
-    // The focused card on the table was removed by the flip.
-    meaningButton.current?.focus({ preventScroll: true });
+    // The last control on the table disappears when the result lands.
+    inspect.current?.focus({ preventScroll: true });
   }, []);
+  const controls = {
+    ref: inspect,
+    onClick(e: React.MouseEvent<HTMLButtonElement>) {
+      const part = e.target instanceof Element && e.target.closest<HTMLElement>("[data-passage]");
+      detail(part ? Number(part.dataset.passage) : undefined);
+    },
+    onKeyDown(e: React.KeyboardEvent<HTMLButtonElement>) {
+      if (e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault();
+    },
+  };
   if (o.method === "tarot")
     return (
       <button
-        ref={meaningButton}
+        {...controls}
         className={s.readCard}
-        onClick={detail}
-        onKeyDown={e => {
-          if (e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault();
-        }}
         aria-label={`查看牌义 · ${titleOf(o)}`}
       >
         <RevealedCard index={o.index} reversed={o.reversed} flight={flight} />
@@ -157,30 +203,25 @@ function ResultObject({ outcome: o, detail, flight }: { outcome: Outcome; detail
   if (o.method === "lot") {
     const item = lotByNumber(o.number)!;
     return (
-      <button className={s.inspect} onClick={detail} aria-label="逐联读签诗">
-        <div data-omen="" className={s.slip}>
-          <small>第 {item.number} 签</small>
-          <b>{item.level}</b>
-          <div>
-            {item.poem.map((line, i) => (
-              <span key={i}>{line}</span>
-            ))}
-          </div>
+      <div ref={omen} data-omen="" className={s.slip}>
+        <small>{lotInscription(item.number)}</small>
+        <div>
+          {item.poem.map((line, i) => (
+            <span key={i} data-verse="">{line}</span>
+          ))}
         </div>
-        <span>
-          <BookOpen size={16} /> 逐联读签诗
-        </span>
-      </button>
+        {item.grade && <LotSeal level={item.level} grade={item.grade} />}
+      </div>
     );
   }
   const cast = readCoins(o.lines);
   return (
-    <button className={s.inspect} onClick={detail} aria-label="查看六次投掷">
+    <button className={s.inspect} {...controls} aria-label="查看六次投掷">
       <div className={s.cast}>
         <strong>{fullName(cast.primary)}</strong>
-        <div data-omen="" className={s.hex} aria-label="从下往上六次掷钱的结果">
+        <div ref={omen} data-omen="" className={s.hex} aria-label="从下往上六次掷钱的结果">
           {o.lines.map((n, i) => (
-            <div key={i} data-yang={n % 2 === 1} data-active={n === 6 || n === 9}>
+            <div key={i} data-passage={i} data-yang={n % 2 === 1} data-active={n === 6 || n === 9}>
               <small>{["初", "二", "三", "四", "五", "上"][i]}爻</small>
               <i />
               <span>{n === 6 ? "×" : n === 9 ? "○" : ""}</span>
@@ -199,6 +240,7 @@ function ResultObject({ outcome: o, detail, flight }: { outcome: Outcome; detail
 function Answer({
   visit: v,
   flight,
+  origins,
   waiting,
   notice,
   stop,
@@ -212,31 +254,36 @@ function Answer({
   paused: boolean;
   visit: Visit;
   flight?: CardFlight;
+  origins?: DOMRect[];
   waiting: boolean;
   notice: string;
   stop: () => void;
   again: () => void;
   back: () => void;
-  detail: () => void;
+  detail: Inspect;
 }) {
   const o = v.outcome,
     host = hosts[o.method],
     card = o.method === "tarot" ? atlasCards[o.index] : null;
   // Reopen each draw in its original mode, including older local visits
   // that still have a generated example in storage.
-  const localCard = v.isDemo ? card : null;
-  const lines = localCard ? [] : v.content.split(/\n\s*\n/).filter(Boolean);
-  const date = card && !v.isDemo ? undefined : v.date ?? (localCard && new Date(v.createdAt).toLocaleDateString("zh-CN"));
+  const localCard = v.isDemo && o.method === "tarot" ? o : null;
+  const localHeading = localCard?.reversed ? "逆位解读" : "正位解读";
+  const lot = o.method === "lot" ? lotByNumber(o.number) : undefined;
+  const readingTitle = host.name + (lot ? "解签" : card ? "解牌" : "解卦");
+  const lines = v.isDemo ? [] : v.content.split(/\n\s*\n/).filter(Boolean);
+  const date = v.date ?? (localCard && new Date(v.createdAt).toLocaleDateString("zh-CN"));
   const mode = v.isDemo
-    ? localLabel(o.method) + (localCard ? "" : " · 未调用模型")
+    ? localLabel(o.method)
     : v.modelName + (v.partial ? " · 部分内容" : "");
   return (
-    <section className={s.answer} data-answer="" data-flipping={flight ? "" : undefined} aria-label="本次解读">
+    <section className={s.answer} data-answer="" data-flipping={flight ? "" : undefined}
+      data-landing={origins && o.method} aria-label="本次解读">
       <Sky outcome={o} paused={paused} />
       <Ripples outcome={o} sound={sound} paused={paused} />
       <div className={s.story}>
         <div className={s.storyArt}>
-          <ResultObject outcome={o} detail={detail} flight={flight} />
+          <ResultObject outcome={o} detail={detail} flight={flight} origins={origins} />
         </div>
         <article>
           <div className={s.identity}>
@@ -250,44 +297,32 @@ function Answer({
               )}
             </div>
             <h1>{titleOf(o)}</h1>
-            <div className={s.keywords}>
-              {o.method === "tarot"
-                ? meaningKeywords(o, o.reversed)
-                : o.method === "coins"
-                  ? readCoins(o.lines).primary.gist
-                  : "一支竹签，四句签诗"}
-            </div>
+            {o.method !== "coins" && (
+              <div className={s.keywords}>
+                {o.method === "tarot" ? meaningKeywords(o, o.reversed) : "一支竹签，四句签诗"}
+              </div>
+            )}
           </div>
-          {o.method === "tarot" && !v.isDemo && (
-            <section className={s.baseMeaning} aria-label="基础牌义">
-              <h2>基础牌义</h2>
-              <CardMeaning card={o} reversed={o.reversed} />
-            </section>
-          )}
           <div className={s.query} data-question="">
             {date && <small>{date} · </small>}
             {v.question}
           </div>
-          {localCard ? (
-            [false, true].map((reversed) => {
-              const label = reversed ? "逆位解读" : "正位解读";
-              return (
-                <section key={label} className={s.baseMeaning} aria-label={label}>
-                  <h2>{label}</h2>
-                  <CardMeaning card={localCard} reversed={reversed} />
-                </section>
-              );
-            })
-          ) : (
-            <div className={s.body}>
+          {localCard && (
+            <section className={s.baseMeaning} aria-label={localHeading}>
+              <h2>{localHeading}</h2>
+              <CardMeaning card={localCard} reversed={localCard.reversed} />
+            </section>
+          )}
+          {!v.isDemo && (
+            <div className={s.body} data-ai-reading="">
+              <h2>{readingTitle}<small>AI 解读</small></h2>
               {lines.map((line, i) => <p key={i}>{line}</p>)}
               {waiting && (
                 <p role="status" className={s.typing}>
                   {host.name}正在{lines.length ? "落笔" : "解读"}…
-                  {!lines.length &&
-                    "　可先点开这次的" +
-                      (o.method === "tarot" ? "牌义" : o.method === "coins" ? "卦象" : "签诗") +
-                      "。"}
+                  {!lines.length && (o.method === "coins"
+                    ? "　可先点开这次的卦象。"
+                    : "　可以先展开下方的" + (lot ? "总说" : "基础牌义") + "。")}
                 </p>
               )}
             </div>
@@ -297,13 +332,25 @@ function Answer({
               {notice}
             </p>
           )}
-          <div className={s.mode}>{mode}　·　仅供娱乐</div>
+          {o.method === "coins" && (
+            <CoinReading lines={o.lines} question={v.question} />
+          )}
+          {lot && (
+            <LotReading lot={lot} summary={v.isDemo ? v.content : lot.reading} expanded={v.isDemo || !!v.partial} />
+          )}
+          {o.method === "tarot" && !v.isDemo && (
+            <details className={s.reference} aria-label="基础牌义" open={!!v.partial}>
+              <summary>基础牌义<ChevronDown aria-hidden="true" /></summary>
+              <CardMeaning card={o} reversed={o.reversed} />
+            </details>
+          )}
+          {(!v.isDemo || o.method !== "coins") && <div className={s.mode}>{mode}</div>}
           <div className={s.actions}>
             {waiting ? (
               <button onClick={stop}>停笔</button>
             ) : (
               <>
-                <button data-return="" onClick={back}>
+                <button type="button" data-return="" onClick={back}>
                   回到阁中
                 </button>
                 <button onClick={again}>
@@ -356,6 +403,7 @@ export function Pavilion() {
   const [phase, setPhase] = useState<Phase>("gate"),
     [method, setMethod] = useState<Method>("tarot");
   const [panel, setPanel] = useState<Section | null>(null);
+  const [passage, setPassage] = useState<number>();
   const [configs, setConfigs] = useState<ModelConfig[]>([DEFAULT_CONFIG]);
   const [configInfo, setConfigInfo] = useState("");
   const [configToast, setConfigToast] = useState<{ text: string } | null>(null);
@@ -369,6 +417,7 @@ export function Pavilion() {
   const [greeting, setGreeting] = useState(0);
   const [visit, setVisit] = useState<Visit | null>(null);
   const [flight, setFlight] = useState<CardFlight>();
+  const [origins, setOrigins] = useState<DOMRect[]>();
   const [notice, setNotice] = useState("");
   const [sound, setSound] = useState(false),
     [waiting, setWaiting] = useState(false);
@@ -378,6 +427,7 @@ export function Pavilion() {
   const config = configs[0] ?? DEFAULT_CONFIG;
 
   useEffect(() => {
+    removeOldReadings();
     setConfigs(loadModelConfigs());
     const silence = () => {
       if (document.hidden) quiet();
@@ -419,6 +469,7 @@ export function Pavilion() {
     locked.current = false;
     setCommitted(false);
     setFlight(undefined);
+    setOrigins(undefined);
     setNotice("");
     setPhase(next);
     setPanel(null);
@@ -448,7 +499,7 @@ export function Pavilion() {
     setConfigs(safe);
     const message = "当前使用「" + safe[0].name + "」。" +
       (!safe[0].apiKey
-        ? "未填 Key，塔罗显示正逆位牌义，摇签和六爻使用本地示例。"
+        ? "未填 Key，塔罗按抽到的正位或逆位解读，摇签和六爻使用本地解读。"
         : safe[0].rememberKey
           ? "Key 已保存在此浏览器。"
           : "Key 仅在本次会话中使用。");
@@ -464,6 +515,11 @@ export function Pavilion() {
     setVisit(null);
     go("ritual");
     if (sound) foley(method === "tarot" ? "shuffle" : "cloth", 0.61);
+    // Load only the selected prop, during the ritual. Never wait on it to reveal.
+    if (method === "lot") {
+      const surface = new Image();
+      surface.src = "/art/pavilion/slip.webp";
+    }
     void import("./sky").catch(() => {});
   }
   function archive(item: Visit, message = "") {
@@ -472,7 +528,7 @@ export function Pavilion() {
   }
   // Start the reading as soon as the last physical decision is irreversible.
   // The remaining flip, lift or sixth toss stays visible while the stream begins.
-  async function commit(outcome: Outcome) {
+  async function commit(outcome: Outcome, tosses?: string[]) {
     if (locked.current || phase !== "ritual") return;
     locked.current = true;
     setCommitted(true);
@@ -487,6 +543,7 @@ export function Pavilion() {
       modelName: config.name,
       isDemo: false,
       outcome,
+      ...(tosses && { tosses }),
       content: "",
     };
     setPanel(null);
@@ -516,8 +573,8 @@ export function Pavilion() {
       if (partial.trim()) archive({ ...item, partial: true, content: partial }, message);
       else {
         const fallback = outcome.method === "tarot"
-          ? " 未收到模型回答，已显示这张牌的正逆位解读。"
-          : " 没有收到模型内容，已用这次结果生成本地示例。";
+          ? " 未收到模型回答，已显示「" + titleOf(outcome) + "」的本地解读。"
+          : " 没有收到模型内容，已用这次结果显示本地解读。";
         archive(localVisit(item), message + fallback);
       }
     } finally {
@@ -529,14 +586,12 @@ export function Pavilion() {
   }
   function reveal() {
     if (!locked.current) return;
-    const paint = () => setPhase("answer");
-    if (method !== "tarot" && document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      // Chrome freezes frames until the update callback returns. Commit before taking the new snapshot.
-      const transition = document.startViewTransition(() => flushSync(paint));
-      void transition.ready.catch(() => {
-        /* Rendering still proceeds when transitions are skipped. */
-      });
-    } else paint();
+    if (method !== "tarot" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const selector = method === "lot" ? "[data-drawn-slot]" : "[data-filled=true]";
+      const rects = Array.from(document.querySelectorAll('[data-phase="show"] ' + selector), el => el.getBoundingClientRect());
+      if (rects.length === (method === "lot" ? 1 : 6)) setOrigins(rects);
+    }
+    setPhase("answer");
     if (sound) foley(method === "lot" ? "stamp" : method === "coins" ? "resonance" : "reveal", 0.81);
   }
   function openVisit(v: Visit) {
@@ -545,7 +600,7 @@ export function Pavilion() {
     go("answer");
   }
   const canNavigate = phase !== "ritual" && !waiting;
-  const back = () => go(phase === "ritual" ? "ask" : phase === "hall" ? "gate" : "hall");
+  const destination = phase === "ritual" ? "ask" : phase === "hall" ? "gate" : "hall";
   return (
     <div className={s.game} data-pavilion="" data-screen={phase} data-host={method}>
       <Room
@@ -579,15 +634,13 @@ export function Pavilion() {
             <span>{GAME_NAME}</span>
           </button>
         ) : (
-          <button
+          <BackButton
+            to={destination}
             data-cancel={phase === "ritual" ? "" : undefined}
             disabled={waiting || (phase === "ritual" && committed)}
             className={s.back}
-            onClick={back}
-          >
-            <ArrowLeft size={18} />
-            {phase === "ritual" ? "收起" : phase === "hall" ? "门外" : "阁中"}
-          </button>
+            onClick={() => go(destination)}
+          />
         )}
         <nav aria-label="阁内导航">
           {canNavigate && (
@@ -661,7 +714,7 @@ export function Pavilion() {
                   onLot={reveal}
                   onCoins={reveal}
                   onLotCommit={(number) => commit({ method: "lot", number })}
-                  onCoinsCommit={(lines: CoinLine[]) => commit({ method: "coins", lines })}
+                  onCoinsCommit={(lines: CoinLine[], tosses: string[]) => commit({ method: "coins", lines }, tosses)}
                 />
               )}
             </div>
@@ -683,7 +736,13 @@ export function Pavilion() {
               setChosenDay("");
               go("hall");
             }}
-            detail={() => setPanel(visit.outcome.method === "tarot" ? "detail" : "meaning")}
+            detail={(part) => {
+              if (visit.outcome.method === "tarot") setPanel("detail");
+              if (visit.outcome.method === "coins") {
+                setPassage(part);
+                setPanel("meaning");
+              }
+            }}
           />
         )}
       </main>
@@ -711,7 +770,9 @@ export function Pavilion() {
               onBack={() => setPanel(null)}
             />
           )}
-          {panel === "meaning" && visit && <InsightDialog visit={visit} />}
+          {panel === "meaning" && visit?.outcome.method === "coins" && (
+            <InsightDialog lines={visit.outcome.lines} tosses={visit.tosses} initial={passage} />
+          )}
           {panel === "history" && <ArchiveList open={openVisit} />}
           {(panel === "atlas" || panel === "detail") && (
             <Atlas

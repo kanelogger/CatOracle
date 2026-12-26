@@ -212,6 +212,60 @@
   }
 }
 
+.candle {
+  position: absolute;
+  mask-image: linear-gradient(black 94%, transparent);
+}
+.candle g {
+  transform-box: view-box;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0 3px #ff981b);
+  animation: flame ease-in-out infinite;
+}
+/* The flame grows on the same beats as the reflections. A passing
+   draught tilts the tip before its height recovers. */
+@keyframes flame {
+  0%, 100% { transform: skewX(-1deg) scale(.98, .94); }
+  13% { transform: skewX(3deg) scale(1, 1.03); }
+  18% { transform: skewX(2deg) scale(1.06, .97); }
+  28% { transform: skewX(-2deg) scale(.93, 1.12); }
+  38% { transform: skewX(-4deg) scale(1.04, .98); }
+  46% { transform: skewX(1deg) scale(.97, 1.09); }
+  57% { transform: skewX(2deg) scale(1, 1.01); }
+  70% { transform: skewX(-6deg) scale(1.08, .89); }
+  78% { transform: skewX(-3deg) scale(.96, 1.04); }
+  85% { transform: skewX(1deg) scale(.98, 1.06); }
+  94% { transform: skewX(-2deg) scale(1, .98); }
+}
+.smoke {
+  position: absolute;
+  color: #efe6da;
+  mask-image: linear-gradient(transparent, #000 42% 97%, transparent);
+}
+.smoke svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 58.24% 100%;
+  filter: blur(1.5px);
+  animation: curl 5.3s ease-in-out infinite alternate;
+}
+.smoke svg + svg {
+  animation: eddy 4.2s -1.6s ease-out infinite;
+}
+@keyframes curl {
+  0% { transform: skewX(4deg) scaleY(.87); opacity: .08; }
+  36% { transform: skewX(-3deg) scaleY(1); opacity: .19; }
+  67% { transform: skewX(1deg) scaleY(1.08); opacity: .09; }
+  100% { transform: skewX(-6deg) scaleY(.96); opacity: .15; }
+}
+@keyframes eddy {
+  0% { transform: scale(.56, .42); opacity: 0; }
+  27% { transform: translateY(-4%) scale(.82); opacity: .17; }
+  69% { transform: translate(-8%, -19%) scale(1.1); opacity: .09; }
+  100% { transform: translate(4%, -38%) scale(1.35); opacity: 0; }
+}
 .plume {
   mask-image: linear-gradient(transparent, #000 40%, #000 92%, transparent);
 }
@@ -300,7 +354,14 @@
   }
 }
 
-.eyes i {
+.eyes {
+  position: absolute;
+  inset: 0;
+}
+.eyes i::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: radial-gradient(closest-side, #fff9df 0%, #fffbe299 23%, #fff5d92e 45%, transparent);
   animation: reflect 5.6s ease-in-out infinite;
 }
@@ -338,6 +399,9 @@
 }
 .lids i {
   overflow: hidden;
+}
+.lids [data-lid] canvas {
+  position: relative;
 }
 .lids canvas {
   display: block;

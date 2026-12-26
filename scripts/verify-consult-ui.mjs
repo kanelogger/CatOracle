@@ -175,15 +175,15 @@ async function ask(page, n) {
   assert.deepEqual(record.outcome, call.outcome);
   assert.equal(record.isDemo, n === 1);
   assert.equal(record.partial === true, n === 2);
-  assert.equal(record.modelName, n === 1 ? "本地示例" : name);
+  assert.equal(record.modelName, n === 1 ? "本地解签" : name);
   assert.ok(record.content.split("\n\n").every(line => text.includes(line)));
   if (n === 0) {
     assert.equal(record.content, initial + extra);
     assert.ok(text.includes(name) && !text.includes("部分内容"));
     console.log("OK streamed two chunks and kept the complete reading");
   } else if (n === 1) {
-    assert.ok(text.includes(unavailable) && text.includes("本地示例 · 未调用模型"));
-    assert.ok(record.content.includes("第 " + call.outcome.number + " 签"));
+    assert.ok(text.includes(unavailable) && text.includes("本地解签"));
+    assert.equal(await page.$eval("[data-answer] details", el => el.open), true);
     console.log("OK model failure retained the same draw as a labeled local example");
   } else {
     assert.equal(await page.evaluate(() => window.consultCheck.aborted), 1);

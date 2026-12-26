@@ -35,13 +35,16 @@ describe("月见的基础牌义", () => {
     expect(atlasCards[16]).toMatchObject({ name: "高塔", sourceName: "塔" });
   });
 
-  it("基础牌义独立于提问、模型请求和签匣中保存的回答", () => {
+  it("模型只参考抽中方向的基础牌义，牌义不混入本地示例回答", () => {
     for (const card of TAROT) {
       for (const reversed of [false, true]) {
         const outcome = { method: "tarot", index: card.index, reversed } as const;
         const reading = explain("今晚要主动联系对方吗？", outcome);
         expect(reading).not.toContain(baseMeaning(card, reversed));
-        expect(evidence(outcome)).not.toContain(baseMeaning(card, reversed));
+        const source = evidence(outcome);
+        expect(source).toContain(baseMeaning(card, reversed));
+        expect(source).toContain(meaningKeywords(card, reversed));
+        expect(source).not.toContain(baseMeaning(card, !reversed));
       }
     }
   });

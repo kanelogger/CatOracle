@@ -58,6 +58,20 @@ export function parseTestInput(value: unknown): ModelConfig {
   };
 }
 
+function requestOrigin(request: Request): string {
+  const url = new URL(request.url);
+  // NextURL normalizes 127.0.0.1 to localhost. Recover only the exact loopback
+  // host the browser used, keeping the request URL's protocol and port.
+  if (url.hostname === "localhost" || url.hostname === "127.0.0.1") {
+    const host = request.headers.get("host");
+    const port = url.port ? ":" + url.port : "";
+    if (host === "127.0.0.1" + port || host === "localhost" + port) {
+      return url.protocol + "//" + host;
+    }
+  }
+  return url.origin;
+}
+
 export function validateRequestHeaders(request: Request): void {
   if (
     request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
@@ -67,7 +81,7 @@ export function validateRequestHeaders(request: Request): void {
   }
   const origin = request.headers.get("origin");
   if (
-    (origin && origin !== new URL(request.url).origin) ||
+    (origin !== null && origin !== requestOrigin(request)) ||
     request.headers.get("sec-fetch-site") === "cross-site"
   ) {
     throw new ApiError(403, "此请求来源不受支持，请从本站页面重试。");

@@ -162,21 +162,28 @@ function riverLamp(plate: HTMLImageElement) {
     "M9 20L4 17L10 16L8 9Q20 11 29 19 Q28 9 43 0L47 4L51 1Q68 3 77 20Q90 6 105 2Q112 6 112 18L124 13Q119 38 99 51Q115 51 109 64C100 75 23 75 15 65L15 55L27 50Q13 43 9 20Z",
   ));
   c.drawImage(plate, 51, 746, 125, 75, 0, 0, 125, 75);
-  return c.canvas;
+  // Filter out the hard edge of the cutout once. A smaller spot crosses
+  // the focal plane in the foreground. The reflection is softer still.
+  const soften = (width: number) => {
+    const reduced = sheet(width, Math.round(width * .6));
+    reduced.drawImage(c.canvas, 0, 0, width, reduced.canvas.height);
+    return reduced.canvas;
+  };
+  return { near: soften(60), far: soften(28), reflected: soften(16) };
 }
 
 // A narrow, broken path of light on rippling water. The spacing of each
 // highlight grows towards the viewer, and the contact reflection stays put.
-function glimmer(c: Ctx, x: number, y: number, w: number, depth: number, time: number) {
+function glimmer(c: Ctx, x: number, y: number, w: number, depth: number, time: number, crest: HTMLCanvasElement) {
   bloom(c, x, y + depth * 0.23, w, depth * 0.67, "#ff70162b");
   for (let i = 0; i < 38; i++) {
     const f = (i / 38) ** 1.4;
     const phase = 761 * i + time * (1.1 + i * 0.022);
     const dr = (0.23 + f) * sin(phase) * 0.36;
     const len = w * (0.13 + 0.18 * f + 0.12 * cos(phase + 1.8));
-    c.globalAlpha = (1 - f) * (0.34 + 0.24 * cos(phase));
-    c.fillStyle = i % 3 ? "#ff9736" : "#ffe5a0";
-    c.fillRect(x + w * dr - len * 0.5, y + f * depth, len, 0.7 + f * 1.8);
+    const ripple = sin(i * 5.72 + time * 2.1);
+    c.globalAlpha = (1 - f) ** 1.45 * (.43 + .29 * cos(phase));
+    c.drawImage(crest, x + w * dr - len * .7, y + f * depth + ripple * 1.9, len * 1.4, 2.2 + 2 * f);
   }
   c.globalAlpha = 1;
 }
@@ -188,6 +195,7 @@ export function* festivalLights(
   height: number,
   mobile: boolean,
   crop?: WharfCrop,
+  paper?: HTMLImageElement,
 ) {
   let state = id + 1009;
   const random = () => {
@@ -198,8 +206,17 @@ export function* festivalLights(
   // In rain and snow the paper lantern hangs under shelter, tethered by a
   // silk cord. On fine nights loose lanterns rise over the bridge instead.
   const hanging = count === 0;
-  const light = yield* lantern(hanging, dye, random);
+  // Keep the cluster independent of whether the close-up was cached.
+  const light = paper && !hanging ? paper : yield* lantern(hanging, dye, random);
+  state = id + 3473;
+  // Prefilter once for the distant lamps. A single point-sample of the
+  // full-size flame would flicker as a tiny lamp drifts across a pixel.
+  const far = sheet(36, 48);
+  far.drawImage(light, 0, 0, 36, 48);
   const lotus = !mobile && crop && riverLamp(crop.image);
+  const crest = sheet(48, 8);
+  bloom(crest, 24, 4, 24, 4, "#ffab4dee");
+  bloom(crest, 29, 3, 11, 2, "#fff4b9dd");
   const water = crop ? (650 - crop.top) * crop.scale : height * 0.565;
   const span = height - water;
   const scale = Math.min(1.04, width * (mobile ? 0.00104 : 0.00058));
@@ -241,7 +258,7 @@ export function* festivalLights(
       c.rotate(sin(t * 0.43 + l.phase) * 0.14);
       c.globalAlpha = (0.53 + (1.35 * l.size) / scale) * Math.min(1, (gap - 106) / 44);
       bloom(c, 0, 43, 226, 248, "#ffa64679");
-      c.drawImage(light, -80, -103, 160, 208);
+      c.drawImage(far.canvas, -80, -103, 160, 208);
       c.restore();
     }
     c.save();
@@ -256,6 +273,12 @@ export function* festivalLights(
     bloom(c, 0, 9, 140, 148, "#ff8d3977");
     c.globalAlpha = 1;
     c.drawImage(light, -80, -103, 160, 208);
+    if (!hanging) {
+      c.globalAlpha = .47 + .15 * sin(7.2 * t + wind) + .09 * sin(12.3 * t);
+      bloom(c, 0, 60, 62, 86, "#ffbb4abf");
+      bloom(c, 0, 78, 22, 25, "#fff8bdfe");
+      c.globalAlpha = 1;
+    }
     if (hanging) {
       c.translate(0, 81);
       c.rotate(-0.12 * sin(t * 0.8 + wind - 0.45));
@@ -271,23 +294,29 @@ export function* festivalLights(
     bloom(c, 0, hanging ? 0 : 74, 52, 32, "#fff09f89");
     c.restore();
     if (!lotus || mobile) return;
-    glimmer(c, x, water, size * 149, span, t);
+    glimmer(c, x, water, size * 149, span, t, crest.canvas);
     for (const [i, raft] of floating.entries()) {
       const u = raft.x * width + 12 * sin(t * 0.52 + i);
       const v = water + raft.depth * span + 1.5 * cos(i + t);
       const w = (16 + 79 * raft.depth) * scale;
       // Broken, inverted petals extend into the ripples immediately below
       // each raft. Their displacement grows with distance from the waterline.
-      for (let j = 0; j < 14; j++) {
-        const f = j / 14;
-        const offset = (0.03 + 0.18 * f) * sin(2.2 * t + i + j * 8.1);
-        c.globalAlpha = 0.53 * (1 - f);
-        c.drawImage(lotus, 0, 65 - j * 4.8, 125, 4.8, u + (offset - 0.5) * w, v + w * f * 0.82, w, w * 0.05);
+      const mirror = lotus.reflected;
+      for (let j = 0; j < mirror.height; j++) {
+        const f = j / mirror.height;
+        const wave = sin(2.2 * t + i + j * 8.1);
+        const offset = (0.03 + 0.23 * f) * wave;
+        const spread = (.62 + wave * .12 - .25 * f) * w;
+        c.globalAlpha = .44 * (1 - f) ** 1.7 * (.84 + .16 * wave);
+        c.drawImage(mirror, 0, mirror.height - j - 1, mirror.width, 1,
+          u + offset * w - spread / 2, v + w * (.68 * f + .025 * wave), spread, w * (.08 + .02 * wave));
       }
       c.globalAlpha = 1;
-      glimmer(c, u, v, w, w * 1.5, t + i);
+      glimmer(c, u, v, w, w * 1.5, t + i, crest.canvas);
       bloom(c, u, v - 0.17 * w, w, w * 0.71, "#ff5a0f69");
-      c.drawImage(lotus, u - 0.5 * w, v - 0.54 * w, w, 0.6 * w);
+      c.globalAlpha = .73 + .37 * raft.depth;
+      c.drawImage(raft.depth > .4 ? lotus.near : lotus.far, u - 0.5 * w, v - 0.54 * w, w, 0.6 * w);
+      c.globalAlpha = 1;
       bloom(c, u, v - 0.27 * w, w * 0.22, w * 0.24, "#fff8a3a0");
     }
   };

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowLeft, ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { BackButton } from "../back-button";
 import { atlasCards, meaningKeywords } from "@/lib/game/tarot-meanings";
 import { HOST_NAMES } from "@/lib/game/identity";
 import { TAROT, type TarotCard } from "@/lib/ritual/tarot";
@@ -162,10 +163,7 @@ export function Atlas({ initial }: { initial?: Selection }) {
     <div className={styles.atlas} data-atlas-detail={initial ? "result" : "browse"} ref={container}>
       {!initial && (
         <nav className={styles.nav} aria-label="切换塔罗牌">
-          <button type="button" onClick={() => select(undefined)}>
-            <ArrowLeft size={18} />
-            {term ? "搜索结果" : "全部牌面"}
-          </button>
+          <BackButton to={term ? "search" : "atlas"} onClick={() => select(undefined)} />
           {matches.length > 1 && (
             <div className={styles.pages}>
               <button type="button" onClick={() => advance(-1)} aria-label="上一张">

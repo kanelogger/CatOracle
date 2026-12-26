@@ -114,7 +114,7 @@
 .lift {
   transition: transform 0.23s cubic-bezier(0.16, 0.84, 0.36, 1);
 }
-.card[data-hot="true"] .lift {
+.card[data-pull="true"] .lift {
   perspective: 1250px;
 }
 .lift[data-turn] {
@@ -130,7 +130,7 @@
   position: absolute;
   inset: 1%;
   border-radius: inherit;
-  box-shadow: var(--shade-x) var(--shade-y) var(--shade-blur) #0205109e;
+  box-shadow: var(--shade-x) var(--shade-y) var(--shade-blur) #010207ca;
   transition: box-shadow 0.18s ease;
 }
 .card[data-pull="true"] .lift::before {
@@ -148,7 +148,7 @@
     rgb(1 4 10 / calc(0.8 - 0.26 * var(--sine))),
     rgb(1 4 10 / calc(0.8 + 0.26 * var(--sine)))
   );
-  box-shadow: 0 0 14px 6px #04091478;
+  box-shadow: 0 0 14px 6px #010308ba;
   filter: blur(calc(3px + 6px * var(--rise)));
   transition: none;
 }
@@ -157,8 +157,10 @@
   box-shadow: 0 2px 2px #100805b8;
   background: #9a7647;
 }
-/* Only the lifted card needs a 3D compositing context. The rest lie flat. */
-.card[data-hot="true"] .pivot {
+/* Keep the resting fan on one plane. A permanent perspective on the
+   highlighted strip can rasterize every overlapping card to its right.
+   A pull still tilts the picked card in 3D above its neighbours. */
+.card[data-pull="true"] .pivot {
   transform: rotateX(var(--tilt));
 }
 .lift[data-turn] .pivot {
@@ -215,6 +217,7 @@
    so a relayout or a second layout effect always measures the same box. */
 .face {
   position: relative;
+  box-shadow: 0 16px 28px #0006;
 }
 .face,
 .landing::after {
@@ -274,7 +277,7 @@
 .back::after {
   background:
     radial-gradient(ellipse at var(--sheen-x) 6%, rgb(255 236 175 / var(--sheen-power)), transparent 66%),
-    linear-gradient(119deg, #fff6d115, transparent 49%, #050a213d);
+    linear-gradient(119deg, #fff6d115, transparent 45%, #050a215c);
   box-shadow:
     inset 1px 1px 1px #fff2baab,
     inset -1px -2px 2px #3318025e;
@@ -310,23 +313,50 @@
 }
 .lift[data-turn] .back::after {
   background:
-    linear-gradient(115deg, #fce5c211, #08082114 70%, #0b0b1a3b),
+    radial-gradient(ellipse 77% 65% at 3% 1%, #ffdda549, transparent),
+    radial-gradient(ellipse 57% 74% at 110% 71%, #7db3dd24, transparent),
+    linear-gradient(115deg, #fce5c20e, #0808211f 66%, #0b0b1a6b),
     linear-gradient(
       90deg,
       rgb(10 7 19 / max(0, calc(var(--sine) * -0.45))),
       rgb(12 10 22 / max(0, calc(var(--sine) * 0.45)))
     );
   box-shadow:
-    inset 1px 2px 1px #ffedbbad,
-    inset -2px -2px 1px #4c2d126b;
+    inset 1px 2px 1px #fff6d9d9,
+    inset -2px -2px 1px #4c2d129e;
 }
 .front::after {
   transform: translateX(calc(73% - 154% * var(--sine)));
   opacity: min(0.42, calc(var(--rise) * 1.2));
 }
+/* A single sweep after the card settles hints at the sideways gesture.
+   The instant a finger tilts it, the real angle controls the varnish. */
+@media (prefers-reduced-motion: no-preference) {
+  .lift[data-turn="0"] .polish {
+    animation: catchLight 920ms 820ms ease-in-out;
+  }
+}
+@keyframes catchLight {
+  0%, 100% { opacity: 0; }
+  0% { transform: translateX(-75%); }
+  50% { opacity: .42; }
+  100% { transform: translateX(75%); }
+}
 
-.card[data-hot="true"] .lift {
+.card:is([data-rising], [data-hot="true"]) .lift {
   transform: translateY(-17%) scale(1.035);
+}
+/* Finish the initial rise at 600 ms, before the last dealt card settles
+   (635 ms). The first interactive frame no longer starts a transform
+   transition that temporarily rasterizes the rest of the fan. */
+@media (prefers-reduced-motion: no-preference) {
+  .card[data-rising] .lift {
+    transition: none;
+    animation: dealLift 230ms 370ms cubic-bezier(.16, .84, .36, 1) backwards;
+  }
+}
+@keyframes dealLift {
+  from { transform: none; }
 }
 .card[data-pull="true"] .lift {
   transition-duration: 0ms;
@@ -337,12 +367,12 @@
     0 2px 18px #ffca6466;
 }
 .card[data-focused="true"] .pivot {
-  box-shadow: 0 0 18px #ffe2a22e;
+  box-shadow: 1px 3px 2px #0c0807a6;
 }
 .table .card:focus-visible {
   outline: none;
 }
-.card[data-focused="false"]:focus-visible .pivot {
+.card:focus-visible .pivot {
   outline: 3px solid #ffecc2;
   outline-offset: 4px;
 }
@@ -352,13 +382,15 @@
 
 .glint {
   position: absolute;
-  width: 17%;
-  left: 8%;
-  top: 5%;
+  width: 22%;
+  left: -5%;
+  top: -3.2%;
   aspect-ratio: 1;
-  background: #fff9db;
-  filter: drop-shadow(0 0 5px #ffe399);
-  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+  background:
+    radial-gradient(ellipse 42% 5%, #fffef4 15%, transparent),
+    radial-gradient(ellipse 5% 50%, #fffdf4 15%, transparent),
+    radial-gradient(circle closest-side, #fffde9 12%, #ffeaafc9 20%, #ffc04d5e 43%, transparent);
+  pointer-events: none;
 }
 
 .actions {

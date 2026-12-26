@@ -5,8 +5,8 @@ import calls from "./fixtures/fixed-draw-calls.json";
 
 describe("fixed examples for the three tables", () => {
   it.each([
-    [calls.midReversed, "第 3 签，中签", "月有阴晴时", "逆位", "冒失、犹豫、错过起点"],
-    [calls.lowUpright, "第 5 签，下下签", "雷声震屋瓦", "正位", "新的开始、冒险、天真"],
+    [calls.midReversed, "第 3 签，下下签", "冲风冒雨去还归", "逆位", "鲁莽 / 粗心 / 分心"],
+    [calls.lowUpright, "第 5 签，中平签", "一锄掘地要求泉", "正位", "开端 / 自由 / 纯真"],
   ] as const)("replays the recorded coin faces, slip and card independently (%s)", (queue, grade, poem, direction, meaning) => {
     expect(queue).toHaveLength(21);
     const lines = Array.from({ length: 6 }, (_, i) =>

@@ -134,6 +134,36 @@ export function TarotTable({ counter, sound, onReveal }: Props) {
     }
   }, [phase, deck.length, counter]);
 
+  useEffect(() => {
+    if (!front || chosen === null) return;
+    // The face points away from the viewer until halfway through the flip.
+    // Decode it during the lift so the first visible frame needn't do it.
+    const image = cards.current[chosen]?.querySelector("img");
+    void image?.decode?.().catch(() => {});
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motion.matches) return;
+    let live = true;
+    let release: ((revealed: boolean) => void) | undefined;
+    // Ignore a quick change of mind or an immediate keyboard flip. The
+    // existing artwork preload is independent of this background work.
+    const timer = window.setTimeout(() => {
+      void import("./sky").then(({ warmCardSky }) => {
+        if (live && !committed.current) release = warmCardSky({ method: "tarot", ...front });
+      }).catch(() => {});
+    }, 150);
+    function stop() {
+      if (!live) return;
+      live = false;
+      window.clearTimeout(timer);
+      release?.(committed.current);
+    }
+    motion.addEventListener("change", stop);
+    return () => {
+      motion.removeEventListener("change", stop);
+      stop();
+    };
+  }, [front, chosen]);
+
   function shuffle() {
     if (!fan || drag.current) return;
     setHover(null);
@@ -190,7 +220,7 @@ export function TarotTable({ counter, sound, onReveal }: Props) {
         putBack();
       } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
         event.preventDefault();
-        flip(event.key === "ArrowLeft" ? -1 : 1);
+        if (!event.repeat) flip(event.key === "ArrowLeft" ? -1 : 1);
       }
       return;
     }
@@ -282,6 +312,9 @@ export function TarotTable({ counter, sound, onReveal }: Props) {
       // Pointer capture keeps event.target on the starting card throughout the sweep.
       const table = area.current.getBoundingClientRect();
       const target = sweptSlot(layout, hand.slot, event.clientX - table.left - table.width / 2, slotAt(event));
+      // sweptSlot never leaves this row. Record even a last move delivered
+      // on pointerup, before React has painted the new highlight.
+      hand.slot = target;
       if (target !== hover) preview(target, hand.power * 0.55);
     }
     if (hand.mode === "pull") setPull({ x: clamp(x, width * 0.3), y: clamp(y, height * 0.35) });
@@ -295,12 +328,22 @@ export function TarotTable({ counter, sound, onReveal }: Props) {
     setPull({ x: 0, y: 0 });
     if (cancel) {
       setTurn(hand.fromTurn);
+      // An interrupted touch must not steal keyboard focus, or leave the
+      // lit card somewhere other than the button that will receive Enter.
+      if (fan && document.activeElement instanceof HTMLButtonElement) {
+        const focused = cards.current.indexOf(document.activeElement);
+        if (focused >= 0) setHover(focused);
+      }
       return;
     }
     if (hand.mode === "turn") {
       if (hand.travelled < 6) flip();
       else setTurn(turnOnRelease(hand.fromTurn + hand.x / Math.max(1, closeWidth * 0.84)));
-    } else if (hand.mode === "pull" || hand.mode === "tap") {
+    } else if (hand.mode === "browse") {
+      // Capture leaves focus on the first card. Enter must pick the last
+      // raised card without revealing or picking anything on release.
+      cards.current[hand.slot]?.focus({ preventScroll: true });
+    } else {
       pick(hand.slot, hand.mode === "tap" ? 0.56 : hand.power);
     }
   }
@@ -321,6 +364,7 @@ export function TarotTable({ counter, sound, onReveal }: Props) {
         {slots.map(({ x, y, angle, hitWidth, seam }, i) => {
           const focused = chosen === i;
           const hot = active === i && fan;
+          const rising = active === i && phase === "deal";
           const pulling = hot && Boolean(pull.x || pull.y);
           const hidden = chosen !== null && !focused;
           const stack = phase === "stack";
@@ -333,13 +377,14 @@ export function TarotTable({ counter, sound, onReveal }: Props) {
           const w = focused ? closeWidth : cardWidth;
           const heightRatio = pulling ? Math.min(1, Math.hypot(pull.x, pull.y) / Math.max(1, w * .75)) : 0;
           const glintX = clamp(((x + (pulling ? pull.x : 0)) * 2) / Math.max(1, width));
-          const cast = hot ? 0.065 + 0.1 * heightRatio : 0.016;
+          const cast = hot || rising ? 0.065 + 0.1 * heightRatio : 0.016;
           return (
             <button
               key={i}
               type="button"
               data-tarot-slot={i}
               data-hot={hot}
+              data-rising={rising || undefined}
               data-pull={pulling}
               data-focused={focused}
               className={styles.card}
@@ -366,6 +411,7 @@ export function TarotTable({ counter, sound, onReveal }: Props) {
               aria-label={
                 focused ? "翻开第 " + (i + 1) + " 张牌" : "抽出第 " + (i + 1) + " 张牌"
               }
+              aria-description={focused ? "轻点或左右滑动翻牌，按 Esc 换一张。" : "用方向键选牌，按回车抽出。"}
               aria-hidden={hidden || !ready}
               tabIndex={ready && (focused || (fan && i === active)) ? 0 : -1}
               disabled={!ready || hidden}

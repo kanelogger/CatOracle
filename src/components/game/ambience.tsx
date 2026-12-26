@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { PawPrint } from "lucide-react";
 import { CARD_BACK_SRC } from "../art";
 import { projection, tables } from "./card-camera";
-import { eyeBounds, watchGaze } from "./gaze";
+import { eyeBounds, eyeGlints, lightCenter, watchGaze } from "./gaze";
+import { hallLayers } from "./hall-layers";
 import { hosts, order, portraitSrc } from "./hosts";
 import { lick, muzzle } from "./muzzle";
 import { blinkSteps as steps, eyelid, lidBounds, portraits } from "./eyelids";
@@ -29,7 +30,7 @@ function box(x: number, y: number, width: number, height = width): CSSProperties
   };
 }
 
-function glow(x: number, y: number, width: number, height: number, color: string, period: number) {
+function glow(x: number, y: number, width: number, height: number, color: string, period: number, sourceX = x) {
   return (
     <i
       className={s.glow}
@@ -37,9 +38,60 @@ function glow(x: number, y: number, width: number, height: number, color: string
         ...box(x, y, width, height),
         color,
         animationDuration: period + "s",
-        animationDelay: -(x % 5) + "s",
+        animationDelay: -(sourceX % 5) + "s",
       }}
     />
+  );
+}
+
+function Candle() {
+  // The flame on the plate reaches (36, 517). Feather over its bright
+  // core only. Stop above the charred wick at y = 574 and the wax rim.
+  const [x, y, period] = sources.hall[0];
+  return (
+    <>
+      <svg className={s.candle} style={box(37, 534, 60, 80)} viewBox="0 0 60 80" data-flame="">
+        <defs>
+          <radialGradient id="candle-halo" cx=".5" cy=".58" r=".5">
+            <stop stopColor="#db872f" />
+            <stop offset=".6" stopColor="#ae5b18" />
+            <stop offset="1" stopColor="#944814" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="candle-flame" x2="0" y2="1">
+            <stop stopColor="#ffb249" />
+            <stop offset=".18" stopColor="#fff9dc" />
+            <stop offset=".74" stopColor="#fffaf0" />
+            <stop offset="1" stopColor="#ffc172" />
+          </linearGradient>
+        </defs>
+        <rect width="60" height="80" fill="url(#candle-halo)" />
+        <g style={{ animationDuration: period + "s", animationDelay: -(x % 5) + "s" }}>
+          <path d="M29 22 C28 31 12 76 30 80 C46 76 31 35 29 22" fill="#ffb32d" opacity=".8" />
+          <path d="M29 23 C29 36 16 74 30 80 C43 75 31 38 29 23" fill="url(#candle-flame)" />
+          <path d="M26 79 Q30 60 34 79" fill="#fa941e" opacity=".62" />
+        </g>
+      </svg>
+      {glow(x, y, 137, 197, "#ffbb4c97", period)}
+      {glow(120, 763, 208, 40, "#ffad3c55", period, x)}
+    </>
+  );
+}
+
+// One strand stays attached to the censer's finial. The other rolls
+// off towards the shelf, following the pale trace in the background.
+function HallIncense() {
+  return (
+    <div className={s.smoke} data-incense="" style={box(85, 258, 170, 240)}>
+      <svg viewBox="0 0 170 240" fill="currentColor">
+        <path d="M99 240 C106 204 66 189 77 162 C89 130 145 147 118 95
+          C103 61 9 16 22 5 C4 22 110 72 111 100 C123 136 81 136 72 158 C58 191 99 201 99 240Z" />
+        <path opacity=".6" d="M99 240 C113 202 92 175 83 157 C105 176 117 207 99 240Z" />
+      </svg>
+      <svg viewBox="0 0 170 240" fill="currentColor">
+        <path d="M95 220 C127 168 43 168 99 131 C121 113 56 79 79 45
+          C64 83 135 106 107 133 C58 168 143 174 95 220Z" />
+      </svg>
+    </div>
   );
 }
 
@@ -63,17 +115,6 @@ function incense(x: number, y: number, width: number, height: number, warm = fal
           />
         </svg>
       ))}
-    </div>
-  );
-}
-
-// Catchlights are anchored on the existing bright pixels of each iris.
-function catchlights(x: number, y: number, rightX: number, rightY: number, seat?: number) {
-  const size = seat === undefined ? 13 : 10;
-  return (
-    <div className={s.eyes} data-cat={seat}>
-      <i style={box(x, y, size)} />
-      <i style={box(rightX, rightY, size)} />
     </div>
   );
 }
@@ -147,13 +188,13 @@ export function ParlorTargets({
 function Blink({ kind, seat, speaker }: { kind: Exclude<Kind, "gate">; seat: number; speaker?: number }) {
   const pair = portraits[kind][seat];
   const light = sources[kind][seat];
-  const x = Math.round((pair[0][0] + pair[1][0] + pair[1][1]) / 2);
-  const y = pair[0][2][0] + 80;
+  const { x, y } = lightCenter(pair);
   const holder = useRef<HTMLDivElement>(null);
   const gaze = useRef<HTMLCanvasElement>(null);
   const method = kind === "hall" ? order[seat] : kind;
   const [bx, by, bw, bh] = bounds[method];
   const patch = eyeBounds(method, kind === "hall");
+  const glints = eyeGlints(method, kind === "hall");
   const pin = kind === "coins" ? pins.coins : null;
   const glance = useRef<ReturnType<typeof watchGaze>>(undefined);
   const currentSpeaker = useRef(speaker);
@@ -161,9 +202,11 @@ function Blink({ kind, seat, speaker }: { kind: Exclude<Kind, "gate">; seat: num
     currentSpeaker.current = speaker;
     if (speaker !== undefined) glance.current?.speaker(speaker);
   }, [speaker]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!holder.current || !pair) return;
     const el = holder.current;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    if (document.hidden || motion.matches) return;
     const eyes = Array.from(el.querySelectorAll<HTMLCanvasElement>("i canvas"));
     const reflection = el.querySelector<HTMLCanvasElement>("[data-reflection]")!;
     const contact = el.querySelector<HTMLElement>("[data-catch]");
@@ -176,9 +219,11 @@ function Blink({ kind, seat, speaker }: { kind: Exclude<Kind, "gate">; seat: num
     let ready = false,
       last = -Infinity,
       timeout = 0;
-    const image = new Image();
+    const hall = kind === "hall" ? hallLayers(seat) : undefined;
+    const image = hall?.image ?? new Image();
     const sheet = kind === "hall" ? null : new Image();
     let live = true;
+    let firstTouch: 1 | -1 | undefined;
     let local = kind === "hall";
     let material: PortraitLayers["material"] | undefined;
     let lit = false;
@@ -193,6 +238,7 @@ function Blink({ kind, seat, speaker }: { kind: Exclude<Kind, "gate">; seat: num
     }
     function onLayers(layers: PortraitLayers) {
       if (!live || !el.isConnected) return;
+      hall?.remember(layers);
       if (layers.pendant) primePendant(image, new ImageData(layers.pendant.data, layers.pendant.width));
       if (layers.reflection && !lit) {
         paint(reflection, layers.reflection);
@@ -206,6 +252,7 @@ function Blink({ kind, seat, speaker }: { kind: Exclude<Kind, "gate">; seat: num
         eyes[i].dataset.material = layers.material;
       });
       material = layers.material;
+      replayTouch();
     }
     function localLids(fur?: HTMLImageElement) {
       if (material === method || (material && !fur)) return;
@@ -268,14 +315,32 @@ function Blink({ kind, seat, speaker }: { kind: Exclude<Kind, "gate">; seat: num
       clearTimeout(timeout);
       timeout = window.setTimeout(blink, 7200 + Math.random() * 5300);
     }
-    function wake(event: MouseEvent) {
-      if (!(event.target instanceof Element && event.target.closest("[data-pet]"))) return;
-      const head = event.target.closest("[data-pet]")!.getBoundingClientRect();
-      const direction = event.detail && event.clientX < head.left + head.width / 2 ? 1 : -1;
+    function pet(direction: number) {
       // The cat leans into the touch. The suspended charm initially trails it.
       body?.pet(-direction);
       blink(true);
-      if (ready && performance.now() - lastReaction > 2350) {
+    }
+    function replayTouch() {
+      // Local lids can arrive inside load(), or asynchronously from a
+      // worker. Consume the touch once, before any later texture upgrade.
+      if (firstTouch === undefined || !ready || (body && !material)) return;
+      const direction = firstTouch;
+      firstTouch = undefined;
+      if (live && el.isConnected && !document.hidden && !motion.matches) pet(direction);
+    }
+    function wake(event: MouseEvent) {
+      if (!live || document.hidden || motion.matches || !(event.target instanceof Element)) return;
+      const face = event.target.closest("[data-pet]");
+      if (!face || face.closest("[data-light]")?.getAttribute("data-light") !== kind) return;
+      const head = face.getBoundingClientRect();
+      const direction = event.detail && event.clientX < head.left + head.width / 2 ? 1 : -1;
+      if (!ready || (body && !material)) {
+        firstTouch ??= direction;
+        clearTimeout(timeout);
+        return;
+      }
+      pet(direction);
+      if (performance.now() - lastReaction > 2350) {
         lastReaction = performance.now();
         stopReaction?.();
         if (mouth && kind === "lot") stopReaction = lick(mouth);
@@ -286,12 +351,15 @@ function Blink({ kind, seat, speaker }: { kind: Exclude<Kind, "gate">; seat: num
     }
     let prepare = 0;
     const load = async () => {
-      if (image.naturalWidth !== 1672 || image.naturalHeight !== 941) return;
-      // Decoding during the first synchronous readback can block a camera cut.
-      try {
-        await image.decode();
-      } catch {
-        if (!image.complete || !image.naturalWidth) return;
+      if (hall) {
+        if (!await hall.ready) return;
+      } else {
+        if (image.naturalWidth !== 1672 || image.naturalHeight !== 941) return;
+        try {
+          await image.decode();
+        } catch {
+          if (!image.complete || !image.naturalWidth) return;
+        }
       }
       if (!live || !el.isConnected || !el.animate) return;
       if (mouth && kind !== "hall") {
@@ -302,7 +370,15 @@ function Blink({ kind, seat, speaker }: { kind: Exclude<Kind, "gate">; seat: num
           (open) => body?.speak(open),
         );
       }
-      if (!body) {
+      if (hall) {
+        // Interactive gaze and the first-blink timer do not wait for the
+        // worker. The original, open eyes remain visible until it returns.
+        void hall.get().then(layers => {
+          if (!live || !el.isConnected) return;
+          if (layers) onLayers(layers);
+          else prepare = window.setTimeout(() => fallback("photo"), [146, 64, 225][seat]);
+        });
+      } else if (!body) {
         const panel = el.querySelector<HTMLCanvasElement>("[data-body]");
         if (panel) panel.dataset.body = "fallback";
         fallback("photo");
@@ -313,21 +389,22 @@ function Blink({ kind, seat, speaker }: { kind: Exclude<Kind, "gate">; seat: num
         if (currentSpeaker.current !== undefined) glance.current?.speaker(currentSpeaker.current);
       }
       ready = true;
-      timeout = window.setTimeout(blink, kind === "hall" ? [2850, 1320, 4730][seat] : 1240);
+      if (firstTouch !== undefined) replayTouch();
+      else timeout = window.setTimeout(blink, kind === "hall" ? [2850, 1320, 4730][seat] : 1240);
     };
-    // The central cat is revealed first. Stagger the two sides behind the
-    // moving door instead of sampling all three sets of eyelids at once.
-    image.onload = () => {
-      if (kind === "hall") prepare = window.setTimeout(load, [146, 64, 225][seat]);
-      else void load();
-    };
-    image.src = portraitSrc(kind);
-    if (kind !== "hall") document.addEventListener("click", wake);
+    if (hall) void load();
+    else {
+      image.onload = load;
+      image.src = portraitSrc(kind);
+      document.addEventListener("click", wake);
+    }
     return () => {
       live = false;
+      firstTouch = undefined;
       clearTimeout(prepare);
       clearTimeout(timeout);
-      image.onload = null;
+      if (hall) hall.release();
+      else image.onload = null;
       if (sheet) sheet.onload = null;
       body?.stop();
       stopReaction?.();
@@ -391,10 +468,21 @@ function Blink({ kind, seat, speaker }: { kind: Exclude<Kind, "gate">; seat: num
           ...box(patch.left + patch.width / 2, patch.top + patch.height / 2, patch.width, patch.height),
         }}
       />
-      {pair.map((lid) => {
+      {pair.map((lid, index) => {
         const { x, y, width, height: h } = lidBounds(lid);
+        const [gx, gy] = glints[index];
+        const size = kind === "hall" ? 10 : 13;
         return (
           <i key={x} data-lid="" style={box(x + width / 2, y + h / 2, width, h)}>
+            {/* Move with the eye socket. The lid sheet covers the reflection as it closes. */}
+            <span className={s.eyes} data-cat={kind === "hall" ? seat : undefined}>
+              <i data-glint="" style={{
+                left: ((gx - x - size / 2) / width) * 100 + "%",
+                top: ((gy - y - size / 2) / h) * 100 + "%",
+                width: (size / width) * 100 + "%",
+                height: (size / h) * 100 + "%",
+              }} />
+            </span>
             <canvas style={{ width: (steps + 1) * 100 + "%" }} />
           </i>
         );
@@ -417,14 +505,10 @@ function lights(kind: Kind) {
     case "hall":
       return (
         <>
-          {incense(99, 378, 84, 157)}
-          {glow(36, 553, 137, 197, "#ffbb4ca1", 1.72)}
-          {glow(120, 763, 208, 40, "#ffad3c55", 1.72)}
+          <HallIncense />
+          <Candle />
           {glow(1629, 406, 221, 260, "#ffbf5868", 3.9)}
           {glow(932, 90, 212, 192, "#cbf2ff38", 7.9)}
-          {catchlights(338, 345, 421, 352, 0)}
-          {catchlights(805, 355, 882, 355, 1)}
-          {catchlights(1315, 378, 1388, 378, 2)}
         </>
       );
     case "lot":
@@ -434,7 +518,6 @@ function lights(kind: Kind) {
           {glow(40, 632, 164, 138, "#ffb63197", 1.87)}
           {glow(935, 700, 114, 201, "#ffb34369", 3.9)}
           {incense(825, 712, 113, 188, true)}
-          {catchlights(473, 278, 581, 310)}
         </>
       );
     case "coins":
@@ -444,7 +527,6 @@ function lights(kind: Kind) {
           {glow(960, 301, 91, 42, "#ffb95c70", 4.2)}
           {incense(140, 543, 158, 284)}
           <i className={s.fog} style={box(750, 311, 342, 76)} />
-          {catchlights(406, 269, 514, 268)}
         </>
       );
     case "tarot":
@@ -461,7 +543,6 @@ function lights(kind: Kind) {
           ].map(([x, y], i) => (
             <i key={x} className={s.star} style={{ ...box(x, y, 30), animationDelay: -i * 1.24 + "s" }} />
           ))}
-          {catchlights(443, 310, 542, 309)}
         </>
       );
   }
@@ -495,7 +576,8 @@ function TableCards({ kind }: { kind: keyof typeof tables }) {
 
 export function AmbientLight({ kind, seat, active = true }: Props) {
   const [visible, setVisible] = useState(false);
-  useEffect(() => {
+  // Install the portrait's click listener before its first interactive paint.
+  useLayoutEffect(() => {
     if (!active) return;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const check = () => setVisible(!document.hidden && !motion.matches);

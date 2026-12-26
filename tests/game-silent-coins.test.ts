@@ -1,76 +1,91 @@
-import { describe, expect, it } from "vitest";
-import { explain } from "../src/lib/game/explain";
+import { expect, it } from "vitest";
+import { notes } from "../src/lib/game/coin-notes";
+import { coinReading } from "../src/lib/game/coin-reading";
+import { changes } from "../src/lib/game/changes";
+import { evidence, explain } from "../src/lib/game/explain";
 import { SILENT_QUESTION } from "../src/lib/game/silent";
-import { fullName, HEXAGRAMS, LINE_NAMES, TRIGRAMS, type CoinLine, type Hexagram } from "../src/lib/ritual/iching";
+import { HEXAGRAMS, TRIGRAMS, fullName, type CoinLine } from "../src/lib/ritual/iching";
 
-const bits = (hex: Hexagram) => [...TRIGRAMS[hex.lower].lines, ...TRIGRAMS[hex.upper].lines];
-const answer = (lines: CoinLine[]) => explain(SILENT_QUESTION, { method: "coins", lines }).split("\n\n");
+it("keeps the classical lines in throwing order, including use-nine and use-six", () => {
+  expect(changes).toHaveLength(64);
+  expect(new Set(changes.map(row => row[1])).size).toBe(64);
+  expect(changes[0][2][0]).toBe("潜龙勿用。");
+  expect(changes[0][2][5]).toContain("亢龙");
+  expect(changes[0][2][6]).toContain("群龙无首");
+  expect(changes[1][2][6]).toBe("利永贞。");
+});
 
-describe("玄机的默念解读", () => {
-  // Build throws in reverse from a known pair. Every original line can
-  // either stay put or move, so 64 × 64 covers all 4^6 possible casts.
-  it.each(HEXAGRAMS)("$name 的六十四种动静组合与实际掷钱相符", primary => {
-    const start = bits(primary);
-    const prompts = new Set<string>();
-    const actions = new Set<string>();
-    const results = new Set<string>();
-    for (const end of HEXAGRAMS) {
-      const finish = bits(end);
-      const lines = start.map((yang, i): CoinLine => {
-        if (yang === finish[i]) return yang ? 7 : 8;
-        return yang ? 9 : 6;
-      });
-      const moved = LINE_NAMES.filter((_, i) => start[i] !== finish[i]);
-      const parts = answer(lines);
-      expect(parts).toHaveLength(3);
-      const [clue, thought, action] = parts;
-      expect(clue).toContain(`下卦${primary.lower}（${TRIGRAMS[primary.lower].image}）`);
-      expect(clue).toContain(`上卦${primary.upper}（${TRIGRAMS[primary.upper].image}）`);
-      expect(clue).toContain(`本卦是「${fullName(primary)}」`);
-      if (!moved.length) {
-        expect(clue).toMatch(/六爻都静。$/);
-        expect(clue).not.toMatch(/动|变成/);
-      } else {
-        const who = moved.length === 6 ? "六爻全" : moved.map(pos => pos + "爻").join("、");
-        expect(clue.split("。")[1]).toBe(`${who}动，变成「${fullName(end)}」`);
-        expect(clue).not.toContain("静");
-      }
-      expect(thought).toMatch(/在下|钱/);
-      expect(thought.match(/？/g)).toHaveLength(1);
-      expect(action.length).toBeGreaterThan(10);
-      expect(parts.join("")).not.toMatch(/undefined|心中默念|我猜你|你想问的是|读心|说出来|注定|一定会|将会/);
-      prompts.add(thought.split("。").at(-1)!);
-      actions.add(action);
-      results.add(lines.join(""));
+it.each(HEXAGRAMS)("reads $name for every combination of moving lines", primary => {
+  const [text, reading, verses] = changes[primary.number - 1];
+  expect(text).toContain(primary.name);
+  expect(verses).toHaveLength(primary.number < 3 ? 7 : 6);
+  const bits = [...TRIGRAMS[primary.lower].lines, ...TRIGRAMS[primary.upper].lines];
+  for (let mask = 0; mask < 64; mask++) {
+    const lines = bits.map((bit, i): CoinLine => mask & (1 << i) ? bit ? 9 : 6 : bit ? 7 : 8);
+    const draw = { method: "coins" as const, lines };
+    expect(explain(SILENT_QUESTION, draw)).toBe(reading);
+    expect(explain("最近适合换工作吗？", draw)).toBe(notes[primary.number].jobChange);
+    const cast = coinReading(lines, SILENT_QUESTION);
+    const prompt = evidence(draw);
+    expect(prompt).toContain(fullName(primary));
+    const changed = bits.flatMap((bit, i) => mask & (1 << i) ? [i] : []);
+    expect(cast.changing).toEqual(changed.map(i => i + 1));
+    expect(cast.moving.map(row => row.original)).toEqual(changed.map(i => verses[i]));
+    expect(cast.moving.map(row => row.plain)).toEqual(changed.map(i => notes[primary.number].lines[i]));
+    for (const row of cast.moving) expect(prompt).toContain(row.name + "：" + row.original + "白话：" + row.plain);
+    const expected = bits.map((bit, i) => mask & (1 << i) ? 1 - bit : bit);
+    if (mask) {
+      const hex = cast.resulting!;
+      expect([...TRIGRAMS[hex.lower].lines, ...TRIGRAMS[hex.upper].lines]).toEqual(expected);
+      expect(cast.end).toBe(changes[hex.number - 1][1]);
+      expect(cast.turn.length).toBeGreaterThan(0);
+      expect(prompt).toContain("之卦" + fullName(hex));
+      expect(prompt).toContain(notes[hex.number].gloss);
+    } else {
+      expect(cast.resulting).toBeUndefined();
+      expect(cast.end).toBeUndefined();
+      expect(prompt).not.toMatch(/之卦|实际变爻/);
     }
-    expect(results.size).toBe(64);
-    expect(prompts.size).toBe(64);
-    expect(actions.size).toBe(64);
-  });
+    expect(!!cast.extra).toBe(mask === 63 && primary.number <= 2);
+    if (cast.extra) expect(prompt).toContain(cast.extra.name + "：" + verses[6]);
+    expect(prompt).not.toMatch(/undefined|NaN/);
+  }
+});
 
-  it("六次都没掷出三枚同面时，只数一字两背和两字一背", () => {
-    expect(answer([7, 7, 7, 7, 7, 7])[1]).toContain("六回都是一字两背");
-    expect(answer([8, 8, 8, 8, 8, 8])[1]).toContain("六回都是两字一背");
-    expect(answer([7, 8, 8, 7, 8, 8])[1]).toContain("两回一字两背，四回两字一背");
-  });
+it("includes a complete reading for every figure, with the correct moving-line names", () => {
+  expect(Object.keys(notes).map(Number)).toEqual(HEXAGRAMS.map(hex => hex.number));
+  const names = ["初", "二", "三", "四", "五", "上"];
+  for (const hex of HEXAGRAMS) {
+    const entry = notes[hex.number];
+    const values = [...TRIGRAMS[hex.lower].lines, ...TRIGRAMS[hex.upper].lines];
+    const { moving } = coinReading(values.map(value => value ? 9 : 6), SILENT_QUESTION);
+    expect(moving.map(row => row.name)).toEqual(values.map((bit, i) => {
+      const digit = bit ? "九" : "六";
+      return i === 0 || i === 5 ? names[i] + digit : digit + names[i];
+    }));
+    expect(entry.lines.length).toBe(6);
+    expect(entry.cues.length).toBe(6);
+    expect(entry.topics.length).toBe(3);
+    for (const value of [entry.gloss, ...entry.lines, ...entry.cues, ...entry.image, ...entry.topics, entry.jobChange]) {
+      expect(value.trim()).toBe(value);
+      expect(value).not.toMatch(/TODO|undefined|□|[卦]象待补/);
+      expect(value.length).toBeGreaterThan(2);
+    }
+  }
+});
 
-  it("同一卦只改一掷，能指认是第几次、三字还是三背", () => {
-    const [, start, firstStep] = answer([7, 7, 7, 7, 7, 7]);
-    const [clue, turn, nextStep] = answer([9, 7, 7, 7, 7, 7]);
-    expect(clue).toContain("初爻动，变成「天风姤」");
-    expect(turn).toContain("第一掷，三枚铜钱全是字");
-    expect(turn).not.toEqual(start);
-    expect(nextStep).not.toEqual(firstStep);
-    expect(answer([8, 8, 8, 8, 8, 6])[1]).toContain("第六掷，三枚铜钱全是背");
-  });
-
-  it("多爻动只计同面的次数，自问呼应实际变卦", () => {
-    const [clue, thought, action] = answer([6, 9, 6, 9, 6, 9]);
-    expect(clue).toContain("火水未济」。六爻全动，变成「水火既济」");
-    expect(thought).toContain("三回全是字，三回全是背");
-    expect(thought).toContain("水在火上");
-    expect(action).toContain("壶盖");
-    expect(answer([9, 8, 9, 8, 7, 7])[1]).toContain("两回全是字");
-    expect(answer([6, 8, 7, 6, 6, 7])[1]).toContain("三回全是背");
-  });
+it("keeps both approved examples and separates unrelated questions", () => {
+  const change = "最近适合换工作吗？";
+  const pair: CoinLine[] = [8,7,8,6,8,6];
+  const first = coinReading(pair, change);
+  expect(first.moving.map(row => row.name)).toEqual(["六四", "上六"]);
+  expect(first.turn).toContain("可以开始找");
+  expect(first.end).toContain("再递辞呈");
+  expect(coinReading(pair, "他喜欢我吗？").start).toBe(notes[7].topics[0]);
+  expect(coinReading(pair, "财运怎么样？").start).toBe(notes[7].topics[2]);
+  expect(coinReading(pair, SILENT_QUESTION).turn).not.toContain("团队");
+  const second = coinReading([7,8,7,8,9,8], change);
+  expect(second.moving.map(row => row.name)).toEqual(["九五"]);
+  expect(second.turn).toContain("头衔");
+  expect(second.resulting?.number).toBe(36);
 });

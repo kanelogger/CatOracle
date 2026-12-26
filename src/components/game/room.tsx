@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AmbientLight } from "./ambience";
 import type { Method } from "@/lib/game";
 import { GAME_NAME } from "@/lib/game/identity";
+import { portraitCamera } from "./gaze";
 import { hosts, order, portraitSrc, type Phase } from "./hosts";
 import s from "./room.module.css";
 
@@ -26,20 +27,52 @@ function distanceToSeat(x: number) {
 }
 type Position = { x: number; z: number };
 
-// In the hall Yuejian is at the far right. A normal pan stops when the
-// photograph runs out. Match the portrait's pupil midpoint and separation
-// instead, allowing the unlit side of the room to fall behind the question.
-// Sample the actual cover crop once on arrival and after viewport changes.
-function moonCamera(plate: HTMLElement, wallWidth: number) {
-  const w = plate.clientWidth, portraitHeight = plate.clientHeight;
-  const style = getComputedStyle(plate);
-  const cover = Math.max(w / 1672, portraitHeight / 941);
-  const eyeX = 495 * cover + (w - 1672 * cover) * parseFloat(style.backgroundPositionX) / 100;
-  const eyeY = plate.offsetTop + 317 * cover + (portraitHeight - 941 * cover) * parseFloat(style.backgroundPositionY) / 100;
-  const scale = (cover * 101.5) / 76.5;
-  const left = eyeX - 1353.25 * scale;
-  const top = eyeY - 384 * scale;
-  return `translate3d(${left}px, ${top}px, 0) scale(${(1672 * scale) / wallWidth})`;
+// Both lamps sit near the sides of the 1672 × 941 hall. Start with its
+// full width. Recover the closer framing as the player moves to a seat.
+export function hallCamera(w: number, h: number, x: number, z: number) {
+  const pan = Math.abs(x) / 4.85;
+  const overscan = 0.17 * pan + 0.04 * z * (1 - pan);
+  const far = Math.max(w * (1 + overscan), h * (w / h < 1.05 ? 1.21 : 1.48));
+  const width = far / (1 - z * 0.31);
+  const height = width * 941 / 1672;
+  const left = clamp(0.5 * w - (0.5 + x / 16) * width, w - width, 0);
+  const top = 0.45 * h - height * 0.445;
+  // The tray ends at y=792. Give the names room on the counter edge
+  // below it, without cutting off the moon to force a fit. On closer
+  // views the names move to the embroidered chest, above the paws.
+  const desktop = w >= 790 && h > 620 && w / h > 1.05;
+  const nameHeight = Math.ceil(4 + 1.2 * clamp(w * 0.017, 18, 26));
+  const shelf = top + height * 0.846;
+  const shift = desktop ? Math.max(0, shelf + nameHeight + 8 + 44 - 0.955 * h) : 0;
+  const lift = Math.min(shift, 0.045 * h);
+  return { width, height, left, top: top - lift, shelf: desktop && lift === shift };
+}
+
+// Keep the wall's layout fixed during the hand-off. Measure the portrait's
+// actual cover crop before the first paint and when the crop changes.
+function framePortrait(room: HTMLElement, method: Method) {
+  const wall = room.querySelector<HTMLElement>("[data-wall]")!;
+  const plate = room.querySelector<HTMLElement>("[data-portrait]")!;
+  function align() {
+    const style = getComputedStyle(plate);
+    const width = parseFloat(style.width), height = parseFloat(style.height);
+    const cover = Math.max(width / 1672, height / 941);
+    const { left, top, scale } = portraitCamera(method, {
+      left: (width - 1672 * cover) * parseFloat(style.backgroundPositionX) / 100,
+      top: plate.offsetTop + (height - 941 * cover) * parseFloat(style.backgroundPositionY) / 100,
+      scale: cover,
+    });
+    const wallWidth = parseFloat(wall.style.width) || width;
+    if (wallWidth && cover)
+      wall.style.setProperty("--portrait-view", `translate3d(${left}px, ${top}px, 0) scale(${1672 * scale / wallWidth})`);
+  }
+  align();
+  const observer = new ResizeObserver(align);
+  observer.observe(plate);
+  return () => {
+    observer.disconnect();
+    wall.style.removeProperty("--portrait-view");
+  };
 }
 
 function startMotion(
@@ -58,7 +91,6 @@ function startMotion(
     x = 0,
     z = 0,
     nearest = 1,
-    focus = 0,
     prevPhase = get().phase;
   const active = () => !get().paused && !document.hidden;
   function wake() {
@@ -115,12 +147,7 @@ function startMotion(
       if (phase === "gate") target.x = target.z = 0;
       prevPhase = phase;
     }
-    if (phase === "ritual" || phase === "answer") return;
-    if (phase === "ask" && method === "tarot") {
-      const plate = container.querySelector<HTMLElement>("[data-portrait]");
-      if (plate) wall.style.setProperty("--portrait-view", moonCamera(plate, parseFloat(wall.style.width) || w));
-      return;
-    }
+    if (phase !== "hall" && phase !== "gate") return;
     if (phase === "hall") {
       const dir = (a: string, b: string) => +(keys.has(a) || keys.has(b));
       target.x = clamp(target.x + dt * 5.4 * (dir("arrowright", "d") - dir("arrowleft", "a")), -4.7, 4.85);
@@ -133,19 +160,14 @@ function startMotion(
     }
     const approach = (value: number, to: number) =>
       motion.matches || Math.abs(value - to) < 0.001 ? to : value + (to - value) * (1 - Math.exp(-dt * 7));
-    const close = Number(phase === "ask");
     x = approach(x, target.x);
     z = approach(z, target.z);
-    focus = approach(focus, close);
-    const far = Math.max(w * (1.04 + (0.13 * Math.abs(x)) / 4.85), h * (mobile ? 1.21 : 1.48));
-    const width = (far / (1 - z * 0.31)) * (1 + focus * (mobile ? 0.05 : 0.19));
-    const height = (width * 941) / 1672;
-    const left = clamp((0.5 + (mobile ? 0 : -0.164 * focus)) * w - (0.5 + x / 16) * width, w - width, 0);
-    const top = (0.45 - (mobile ? 0.21 : 0.012) * focus) * h - height * 0.445;
+    const { width, height, left, top, shelf } = hallCamera(w, h, x, z);
+    wall.toggleAttribute("data-shelf", shelf);
     wall.style.width = width.toFixed(2) + "px";
     wall.style.height = height.toFixed(2) + "px";
     wall.style.setProperty("--hall-view", "translate3d(" + left.toFixed(2) + "px," + top.toFixed(2) + "px,0)");
-    if (keys.size || x !== target.x || z !== target.z || focus !== close) wake();
+    if (keys.size || x !== target.x || z !== target.z) wake();
   }
   const observer = new ResizeObserver(([entry]) => {
     dims.w = entry.contentRect.width;
@@ -179,6 +201,10 @@ export function Room(props: Props) {
     current = useRef(props);
   const target = useRef({ x: 0, z: 0 });
   const drag = useRef({ x: 0, y: 0, baseX: 0, baseZ: 0, moved: false });
+  useLayoutEffect(() => {
+    if (phase === "ask" && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return framePortrait(surface.current!, method);
+  }, [phase, method]);
   useEffect(() => {
     current.current = props;
     surface.current?.dispatchEvent(new Event("wake"));
@@ -297,8 +323,9 @@ export function Room(props: Props) {
         <div className={s.frame}>
           <div className={s.opening}>
             <div className={s.left} />
-            <div className={s.right} />
+            <div className={s.right}><i className={s.twig} /></div>
           </div>
+          <i className={s.twig} />
           <AmbientLight kind="gate" active={!props.paused && phase === "gate"} />
         </div>
         <div className={s.gateLight} />
@@ -373,16 +400,20 @@ export function Room(props: Props) {
             <button className={s.turn} aria-label="上一位" onClick={() => focusSeat((highlighted + 2) % 3)}>
               <ChevronLeft />
             </button>
-            <div aria-live="polite" key={host.name}>
-              {host.intro}
-            </div>
+            <button
+              type="button"
+              data-meet=""
+              className={s.meet}
+              title={`向${host.name}提问`}
+              aria-live="polite"
+              onClick={() => choose(order[highlighted])}
+            >
+              <span key={host.name}>{host.intro}</span>
+            </button>
             <button className={s.turn} aria-label="下一位" onClick={() => focusSeat((highlighted + 1) % 3)}>
               <ChevronRight />
             </button>
           </div>
-          <button data-meet="" className={s.meet} onClick={() => choose(order[highlighted])}>
-            问问{host.name} <span>→</span>
-          </button>
         </div>
       )}
     </div>

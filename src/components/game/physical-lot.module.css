@@ -1,3 +1,19 @@
+.reflectedRim {
+  /* Mirror only the lower band of the vessel. The wood scatters its gold
+     and lacquer before a distinct second picture can form. */
+  position: absolute;
+  z-index: -2;
+  top: 98%;
+  height: 12%;
+  left: 11.5%;
+  width: 77%;
+  background: url("/art/pavilion/tube.webp") center bottom / 100% 350% no-repeat;
+  transform: var(--contact-transform) scaleY(-1);
+  opacity: calc(0.31 * var(--contact-opacity));
+  mask-image: linear-gradient(to top, #000, transparent 93%);
+  filter: blur(4px);
+}
+
 .highlighted[class] {
   /* Give the outermost glints room while keeping the bamboo behind the rim. */
   clip-path: polygon(-10% -30%, 110% -30%, 110% 22%, 80% 32%, 77% 39%, 76% 49%, 24% 49%, 22% 39%, 20% 32%, -10% 22%);
@@ -5,6 +21,21 @@
 
 .highlighted [data-lit] {
   transition: none;
+}
+
+/* Confine the finish to the wood, leaving the transparent border and
+   the edge of the red cap intact. The inscription stays above the grain. */
+.grain {
+  position: absolute;
+  left: 44%;
+  top: 2.6%;
+  width: 11.6%;
+  height: 94%;
+  border-radius: 50% 50% 42% 42% / 4.6% 4.6% 1.4% 1.4%;
+  background:
+    radial-gradient(ellipse 12% .75% at var(--chip-x) var(--chip-y), #fdd9a5bd 32%, transparent),
+    linear-gradient(90deg, transparent calc(var(--gloss) - 8%), #fff4bd55 var(--gloss), transparent calc(var(--gloss) + 11%)),
+    linear-gradient(var(--paint) 4%, transparent 9%, var(--stain) 17%, transparent 83%);
 }
 
 /* Follow the red lacquer cap on both the fanned and airborne bamboo. */

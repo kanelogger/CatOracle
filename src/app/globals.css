@@ -14,6 +14,7 @@
   --error: #8d3b2c;
   --font-display: "LXGW WenKai", "Songti SC", "STSong", serif;
   --font-poem: "Noto Serif SC Poem", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+  --font-slip: "Slip Kai", "Kaiti SC", "STKaiti", "KaiTi", var(--font-display);
   --font-ui: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "WenQuanYi Micro Hei", sans-serif;
   --type-title: 22px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -23,6 +24,13 @@
   background: var(--night-950);
 }
 
+@font-face {
+  font-family: "Slip Kai";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: local("STKaitiSC-Bold"), local("Kaiti SC Bold");
+}
 @font-face {
   font-family: "LXGW WenKai";
   font-style: normal;
@@ -91,20 +99,4 @@ p { margin: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-}
-
-/* Carry the physical draw over the cut to the reading. */
-@media(prefers-reduced-motion:no-preference) {
-  [data-pavilion] [data-phase="show"] [data-omen],
-  [data-pavilion]:not([data-host="tarot"]) [data-answer] [data-omen] {
-    view-transition-name: pavilion-omen;
-  }
-  ::view-transition-group(pavilion-omen) {
-    animation-duration: .78s;
-    animation-timing-function: cubic-bezier(.21,.74,.17,1);
-  }
-  ::view-transition-old(pavilion-omen), ::view-transition-new(pavilion-omen) {
-    animation-duration: .64s;
-    object-fit: contain;
-  }
 }

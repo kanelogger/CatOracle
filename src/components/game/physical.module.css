@@ -120,8 +120,10 @@
   transition: none;
 }
 .tube::before {
-  inset: 86% -8% -6% 8%;
-  background: radial-gradient(ellipse closest-side, #080100fa 20%, #0a0200c4 52%, #0f030044 77%, transparent);
+  inset: 86% -56% -6% 6%;
+  background:
+    radial-gradient(ellipse 34% 50% at 35% 49%, #080100fa 20%, #0a0200c4 52%, #0f030044 77%, transparent),
+    radial-gradient(ellipse 46% 45% at 54% 56%, #0e0300a8 13%, transparent);
   opacity: var(--cast-opacity);
   transform: var(--cast-transform);
 }
@@ -257,7 +259,8 @@
   inset: 0;
   background: #170700c2;
   mask: url("/art/ritual-v1/lot-stick.webp") center / 100% 100% no-repeat;
-  transform: translate(4%, 1%);
+  transform: translate(calc(4% + var(--shade-x)), calc(1% + var(--shade-y)));
+  opacity: var(--shade-opacity);
   animation: land-shadow 0.65s linear backwards;
 }
 .stage[data-phase="show"] .ejection::before {
@@ -300,13 +303,14 @@
 }
 .inscription {
   position: absolute;
-  top: 34%;
+  top: 52%;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   color: #462713;
   font: 600 9cqw/1.15 var(--font-poem);
   writing-mode: vertical-rl;
   text-orientation: upright;
+  white-space: nowrap;
   letter-spacing: 0.18em;
   opacity: 0;
 }
@@ -508,8 +512,9 @@
 .contact {
   position: absolute;
   inset: 10% 0 5% 1%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, transparent 63%, #1008029e 84%, #070500c9 87%, transparent);
+  background:
+    radial-gradient(ellipse 18% 8% at 30% 91%, #ffc37653, transparent),
+    radial-gradient(closest-side, transparent 63%, #1008029e 84%, #070500c9 87%, transparent);
 }
 .shadow {
   position: absolute;
@@ -783,7 +788,7 @@
 .stone {
   position: absolute;
   inset: 0;
-  filter: drop-shadow(1px 2px 1px #010303e6) drop-shadow(5px 8px 6px #000509bc);
+  filter: drop-shadow(1px 2px 1px #010303e6) drop-shadow(8px 10px 8px #000509ce);
 }
 .stone::before,
 .stone::after,
@@ -809,8 +814,9 @@
   background:
     linear-gradient(0deg, #ffdfaa99, transparent 0.28% 99.7%, #fff2c978),
     radial-gradient(ellipse 24% 9% at 43% 100%, #fff4d4, transparent),
-    linear-gradient(116deg, #573e26, #b67b42df 10%, #ffebbe 19%, #b58751d1 24%, #573d26bd 33%,
-      #ce9b60e8 46%, #ffe1a6 50%, #977146cf 53%, #483728d1 69%, #ac824ede 82%, #49311fcc 87%),
+    linear-gradient(116deg, #573e26aa, #b67b42b3 10%, #ffebbeee 19%, #b58751aa 24%, #573d26aa 33%,
+      #ce9b60bd 46%, #ffe1a6e8 50%, #97714699 53%, #483728ac 69%, #ac824ebb 82%, #49311fb8 87%),
+    url("/art/pavilion/coin-edge.webp") center / 110% 100%,
     url("/art/pavilion/stone.webp") center / cover;
 }
 /* The dark inner bevel separates the metal edge from the recessed stone.
@@ -822,11 +828,15 @@
 .tray::before {
   z-index: 1;
   inset: 1.2% 5.58% calc(var(--tray-depth) + 1.2%);
+  /* Cut the recessed face from the jade used for the reading. Keeping its
+     veins separate from the slate table also makes the lip read in depth. */
   background:
-    radial-gradient(ellipse 54% 54%, transparent 86%, #130f0d96),
+    radial-gradient(circle closest-side, transparent 95%, #030c0c96 97%, #c5ad8330 98.5%, transparent),
+    radial-gradient(ellipse 54% 54%, transparent 82%, #130f0db8),
+    radial-gradient(ellipse 42% 14% at 66% 101%, #77b3c429, transparent),
     radial-gradient(ellipse at 7% 35%, #ffb56a35, transparent 50%),
-    linear-gradient(150deg, #b2cdde28, #131d2626 42%, #100f0f59),
-    url("/art/pavilion/stone.webp") 66% 57% / 225% auto no-repeat;
+    linear-gradient(150deg, #b2cdde47, #23425762 45%, #0a101748),
+    url("/art/pavilion/jade.webp") center 32% / 120% auto no-repeat #0c2124;
 }
 .bagua,
 .lines,
@@ -843,6 +853,16 @@
   fill-opacity: 0.74;
   stroke: #ffdc9e80;
   stroke-width: 0.18;
+}
+/* The brass inlays nearest the window catch more light than those under
+   the near lip. Keep the original geometry and the six active lines. */
+.bagua > g:nth-of-type(n + 7) > :is(g, rect) {
+  fill: #ffe2a7;
+  fill-opacity: .86;
+}
+.bagua > g:nth-of-type(n + 3):nth-of-type(-n + 5) > :is(g, rect) {
+  fill: #d4a66d;
+  fill-opacity: .65;
 }
 .lines {
   z-index: 2;

@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import puppeteer from "puppeteer-core";
+import { lotByNumber, lotInscription } from "../src/lib/ritual/lots.ts";
 
 const base = new URL(process.env.BASE_URL ?? "http://localhost:3000");
 const chrome = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -38,7 +39,7 @@ async function screen(page, phase) {
 }
 
 async function checkLayout(page, stage) {
-  // The selected couplet or line gets a new article on each change. Wait for
+  // A selected coin line gets a new article on each change. Wait for
   // the last one, including any finite entrance animation on its ancestors.
   await page.waitForFunction(() => {
     const root = document.querySelector('dialog[open]') ?? document.querySelector('[data-answer]');
@@ -254,7 +255,7 @@ async function answer(page, method, count, prefix = "desktop", question = questi
   if (method === "tarot") {
     assert.equal(record.content, "");
     assert.deepEqual(await page.$$eval("[data-answer] [data-card-meaning]", els => els.map(el => el.dataset.cardMeaning)),
-      ["upright", "reversed"]);
+      [record.outcome.reversed ? "reversed" : "upright"]);
   } else assert.equal(record.content.split("\n\n").length, 3);
   assert.equal(new Set(records.map(({ id }) => id)).size, count);
   const text = await page.$eval("[data-answer]", el => el.textContent.replace(/\s/g, ""));
@@ -264,6 +265,7 @@ async function answer(page, method, count, prefix = "desktop", question = questi
   await page.waitForSelector("[data-answer] canvas");
   await page.waitForFunction(()=>document.querySelector("[data-answer] canvas").width > 300);
   await checkLayout(page, prefix + "-" + method);
+  if (method === "lot") await checkPoem(page, record, prefix.startsWith("mobile"));
   console.log("OK", prefix, method, record.outcome);
   return record;
 }
@@ -404,48 +406,61 @@ async function drawLot(page) {
   await page.waitForSelector(tube + '[data-phase="pick"]');
   await missObject(page, tube, "pick");
   assert.equal(await page.$eval("[data-drawn-slot]", el => el.dataset.drawnSlot), candidate, "Preview changed on release");
-  const selected = await page.$eval(tube, el => Number(el.textContent.match(/第(\d+)签/)?.[1]));
-  assert.ok(selected >= 1 && selected <= 100);
+  const selected = await page.$eval("[data-drawn-slot]", el => el.textContent.trim());
+  assert.match(selected, /^第[壹贰叁肆伍陆柒捌玖拾佰]{1,3}签$/);
   await drag(page, tube + ' button[aria-label="向上拖动拾签"]', [[0, -95]]);
   const record = await answer(page, "lot", 1);
-  assert.equal(record.outcome.number, selected, "the picked stick must match the saved number");
-  await inspect(page,"lot",record);
+  assert.equal(lotInscription(record.outcome.number), selected, "the picked stick must match the saved number");
   await back(page);
 }
 
-async function inspect(page,method,record){
-  const saved=await visits(page);
-  const selector=method==="lot"?'[aria-label="逐联读签诗"]':'[aria-label="查看六次投掷"]';
-  await page.click(selector);
-  const name=method==="lot"?"data-couplet":"data-toss";
-  const total=method==="lot"?2:6;
-  for(let i=0;i<total;i++){
-    const key='dialog[open] ['+name+'="'+(method==="lot"?i:i+1)+'"]';
-    await page.waitForSelector(key,{visible:true});
+async function checkPoem(page, record, mobile) {
+  const saved = await visits(page);
+  const paper = "[data-answer] [data-omen]";
+  const result = await page.$eval(paper, el => {
+    const interactive = 'button, a[href], [role="button"], [data-passage]';
+    return {
+      interactive: !!(el.closest(interactive) || el.querySelector(interactive) ||
+        document.querySelector('[data-answer] button[aria-label*="签诗"]')),
+      lines: [...el.querySelectorAll("span[data-verse]")].map(verse => verse.innerText.trim()),
+    };
+  });
+  assert.deepEqual(result, { interactive: false, lines: lotByNumber(record.outcome.number).poem });
+  await activate(page, paper + " span[data-verse]", mobile);
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+  assert.ok(await page.evaluate(s => !!document.querySelector(s) && !document.querySelector("dialog[open]"), paper),
+    "The poem must stay on the answer page without opening a dialog");
+  assert.deepEqual(await visits(page), saved, "Reading the poem changed the history");
+}
+
+async function inspectCoins(page, record) {
+  const saved = await visits(page);
+  await page.click('[aria-label="查看六次投掷"]');
+  for (let i = 0; i < 6; i++) {
+    const key = 'dialog[open] [data-toss="' + (i + 1) + '"]';
+    await page.waitForSelector(key, { visible: true });
     await page.click(key);
-    await page.waitForSelector(key+'[aria-pressed=true]');
-    if (method === "coins") {
-      assert.ok((await page.$eval('dialog[open] article', el => el.innerText)).includes('= ' + record.outcome.lines[i]));
-      // Keep the selected line legible while the pointer is still over it.
-      await page.hover(key);
-      const contrast = await page.$eval(key, el => {
-        const luminance = css => {
-          const [r,g,b,a = 1] = css.match(/[\d.]+/g).map(Number);
-          if (a < 1) return 0;
-          const lin = x => x <= 10 ? x/3294.6 : ((x/255 + 0.055)/1.055) ** 2.4;
-          return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-        };
-        const { color, backgroundColor } = getComputedStyle(el);
-        return (luminance(backgroundColor) + 0.05) / (luminance(color) + 0.05);
-      });
-      assert.ok(contrast >= 4.5, "Low contrast on selected toss #" + (i+1));
-    }
+    await page.waitForSelector(key + '[aria-pressed=true]');
+    assert.ok((await page.$eval('dialog[open] article', el => el.innerText)).includes('= ' + record.outcome.lines[i]));
+    // Keep the selected line legible while the pointer is still over it.
+    await page.hover(key);
+    const contrast = await page.$eval(key, el => {
+      const luminance = css => {
+        const [r,g,b,a = 1] = css.match(/[\d.]+/g).map(Number);
+        if (a < 1) return 0;
+        const lin = x => x <= 10 ? x/3294.6 : ((x/255 + 0.055)/1.055) ** 2.4;
+        return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+      };
+      const { color, backgroundColor } = getComputedStyle(el);
+      return (luminance(backgroundColor) + 0.05) / (luminance(color) + 0.05);
+    });
+    assert.ok(contrast >= 4.5, "Low contrast on selected toss #" + (i+1));
   }
-  await checkLayout(page,"desktop-"+method+"-details");
+  await checkLayout(page, "desktop-coins-details");
   await page.keyboard.press("Escape");
-  await page.waitForSelector("dialog[open]",{hidden:true});
-  assert.deepEqual(await visits(page),saved);
-  console.log("OK",method,"opened and inspected every detail without another draw");
+  await page.waitForSelector("dialog[open]", { hidden: true });
+  assert.deepEqual(await visits(page), saved);
+  console.log("OK coins opened and inspected every detail without another draw");
 }
 
 async function cast(page) {
@@ -488,7 +503,7 @@ async function cast(page) {
   }
   const record = await answer(page, "coins", 2);
   assert.deepEqual(record.outcome.lines, lines);
-  await inspect(page,"coins",record);
+  await inspectCoins(page, record);
   await back(page);
 }
 
@@ -540,6 +555,7 @@ async function restore(page, question = questions[1], mobile = false, expectedTi
   const text = await page.$eval("[data-answer]", el => el.textContent);
   assert.ok(text.includes(question) && text.includes(saved.date));
   assert.ok(saved.content.split("\n\n").every(line => text.includes(line)));
+  if (saved.outcome.method === "lot") await checkPoem(page, saved, mobile);
   assert.deepEqual(await visits(page), before, "opening an archived visit changed the history");
   await activate(page, "[data-return]", mobile);
   await screen(page, "hall");
@@ -611,7 +627,7 @@ async function touchReading(page) {
   await enter(page, true);
   await checkLayout(page,"mobile-hall");
   await label(page, "月见 · 塔罗", "[data-pavilion] [data-phase=hall]", true);
-  await label(page, "问问月见", "[data-pavilion] [data-phase=hall]", true);
+  await page.tap('[data-seat="2"] [data-meet]');
   await screen(page, "ask");
   await directQuestion(page, "tarot", true);
   await page.tap('[data-counter="tarot"]');
@@ -657,7 +673,7 @@ async function selectLeapDay(page, screenshot) {
 async function silentReading(page) {
   await enter(page, true);
   await label(page, "上上 · 摇签", "[data-pavilion] [data-phase=hall]", true);
-  await label(page, "问问上上", "[data-pavilion] [data-phase=hall]", true);
+  await page.tap('[data-seat="0"] [data-meet]');
   await screen(page, "ask");
   const prompts = await choices(page);
   assert.match(prompts[0], /今天.*运势/);
@@ -683,7 +699,7 @@ async function silentReading(page) {
 
 async function meetXuanji(page) {
   await label(page, "玄机 · 六爻", "[data-pavilion] [data-phase=hall]", true);
-  await label(page, "问问玄机", "[data-pavilion] [data-phase=hall]", true);
+  await page.tap('[data-seat="1"] [data-meet]');
   await screen(page, "ask");
   return choices(page);
 }

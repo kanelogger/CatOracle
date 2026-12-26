@@ -1,8 +1,16 @@
 import type { Method } from "@/lib/game";
 
 export type Lid = [x: number, width: number, top: number[], bottom: number[]];
+export function lightCenter([left, right]: [Lid, Lid]) {
+  return { x: Math.round((left[0] + right[0] + right[1]) / 2), y: left[2][0] + 80 };
+}
 type Iris = [x: number, y: number, radius: number, headTilt: number];
-type Face = { pair: [Iris, Iris]; colors: [string, string, string]; pupil: number };
+type Face = {
+  pair: [Iris, Iris];
+  glints: [[number, number], [number, number]];
+  colors: [string, string, string];
+  pupil: number;
+};
 
 // Optical axes, measured on the original 1672 x 941 portraits. The tabby
 // tilts its head, so the vertical axis of each pupil is angled too.
@@ -12,6 +20,7 @@ const faces: Record<Method, Face> = {
       [471, 282, 21.5, 0.31],
       [584, 314, 21, 0.11],
     ],
+    glints: [[473, 278], [581, 310]],
     colors: ["#2d1206", "#975012", "#faba49"],
     pupil: 0.24,
   },
@@ -20,6 +29,7 @@ const faces: Record<Method, Face> = {
       [405.5, 272, 22, 0.05],
       [517, 271, 22, -0.06],
     ],
+    glints: [[406, 269], [514, 268]],
     colors: ["#211304", "#a26e22", "#f6c974"],
     pupil: 0.21,
   },
@@ -28,6 +38,7 @@ const faces: Record<Method, Face> = {
       [445, 314, 20, 0.04],
       [545, 312, 19.5, -0.07],
     ],
+    glints: [[443, 310], [542, 309]],
     colors: ["#281427", "#6b4f76", "#bfabd9"],
     pupil: 0.22,
   },
@@ -40,6 +51,7 @@ const hall: Record<Method, Face> = {
       [338, 348, 16, 0.11],
       [422.5, 356, 16, -0.04],
     ],
+    glints: [[338, 345], [421, 352]],
   },
   coins: {
     ...faces.coins,
@@ -47,6 +59,7 @@ const hall: Record<Method, Face> = {
       [805.5, 358.5, 16, 0.03],
       [883.5, 358.5, 16, -0.04],
     ],
+    glints: [[805, 355], [882, 355]],
   },
   tarot: {
     ...faces.tarot,
@@ -54,8 +67,27 @@ const hall: Record<Method, Face> = {
       [1315, 382, 15.5, 0.07],
       [1390.5, 381, 15.5, -0.02],
     ],
+    glints: [[1315, 378], [1388, 378]],
   },
 };
+
+// Frame the same face on both sides of the cut. Keep the horizon level:
+// the tabby's head tilts in the close-up, but its surroundings do not.
+export function portraitCamera(method: Method, crop: { left: number; top: number; scale: number }) {
+  const [a, b] = hall[method].pair;
+  const [c, d] = faces[method].pair;
+  const separation = (p: Iris, q: Iris) => Math.hypot(q[0] - p[0], q[1] - p[1]);
+  const scale = crop.scale * separation(c, d) / separation(a, b);
+  return {
+    left: crop.left + ((c[0] + d[0]) * crop.scale - (a[0] + b[0]) * scale) / 2,
+    top: crop.top + ((c[1] + d[1]) * crop.scale - (a[1] + b[1]) * scale) / 2,
+    scale,
+  };
+}
+
+export function eyeGlints(method: Method, inHall: boolean) {
+  return (inHall ? hall : faces)[method].glints;
+}
 
 export function gazeDirection(x: number, y: number) {
   // A common fixation point in front of both eyes. Limit the excursion even
@@ -126,6 +158,7 @@ export function irisProjection(nx: number, ny: number, tilt: number) {
   return [xx * cos + xy * sin, xy * cos + yy * sin, xy * cos - xx * sin, yy * cos - xy * sin] as const;
 }
 
+const hallIrises: Partial<Record<Method, ReturnType<typeof irisLayer>[]>> = {};
 export function watchGaze(canvas: HTMLCanvasElement, method: Method, lids: [Lid, Lid], seat?: number) {
   const face = (seat !== undefined ? hall : faces)[method],
     bounds = eyeBounds(method, seat !== undefined);
@@ -134,8 +167,9 @@ export function watchGaze(canvas: HTMLCanvasElement, method: Method, lids: [Lid,
   canvas.width = bounds.width * resolution;
   canvas.height = bounds.height * resolution;
   ctx.scale(resolution, resolution);
-  const layers = face.pair.map((iris, i) => irisLayer(iris, lids[i], face));
-  if (!layers.every(Boolean)) return;
+  const brushes = () => face.pair.map((iris, i) => irisLayer(iris, lids[i], face));
+  let layers = seat === undefined ? brushes() : hallIrises[method];
+  const glints = canvas.parentElement!.querySelectorAll<HTMLElement>("[data-glint]");
   let frame = 0,
     last = 0,
     timer = 0,
@@ -151,8 +185,20 @@ export function watchGaze(canvas: HTMLCanvasElement, method: Method, lids: [Lid,
     ctx.clearRect(0, 0, bounds.width, bounds.height);
     // At rest let the portrait supply the entire eye.
     const amount = Math.abs(dx) + Math.abs(dy) + Math.abs(dilation - 1);
-    if (amount < 0.002) return;
-    canvas.style.opacity = String(Math.min(1, amount / 0.115));
+    const opacity = amount < 0.002 ? 0 : Math.min(1, amount / 0.115);
+    const alpha = String(opacity);
+    if (canvas.style.opacity !== alpha) {
+      canvas.style.opacity = alpha;
+      glints.forEach(el => { el.style.opacity = String(1 - opacity); });
+    }
+    if (!opacity) return;
+    // Only listeners need an iris overlay, and only after the speaker
+    // has their attention. Keep their tiny brushes across hall visits.
+    if (!layers) {
+      layers = brushes();
+      if (layers.every(Boolean)) hallIrises[method] = layers;
+    }
+    if (!layers.every(Boolean)) return;
     for (let i = 0; i < 2; i++) {
       const [x, y, r, tilt] = face.pair[i];
       const { layer, half, edge } = layers[i]!;
@@ -179,8 +225,9 @@ export function watchGaze(canvas: HTMLCanvasElement, method: Method, lids: [Lid,
       ctx.lineWidth = 0.9;
       ctx.stroke();
       ctx.restore();
-      const u = r * (dx * 0.26 - 0.05),
-        v = r * (dy * 0.26 - 0.19);
+      const [gx, gy] = face.glints[i];
+      const u = gx - x + r * dx * 0.26,
+        v = gy - y + r * dy * 0.26;
       const glint = ctx.createRadialGradient(u, v, 0, u, v, r * 0.17);
       glint.addColorStop(0, "#ffffff");
       glint.addColorStop(0.48, "#f3f7ffec");

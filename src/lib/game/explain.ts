@@ -1,129 +1,51 @@
-import { changingText } from "../ritual/draw";
-import { fullName, readCoins, TRIGRAMS } from "../ritual/iching";
+import { coinEvidence, coinReading } from "./coin-reading";
+import { lotDetails, topics } from "./lot-details";
+import { baseMeaning, meaningKeywords } from "./tarot-meanings";
 import { lotByNumber } from "../ritual/lots";
 import { TAROT } from "../ritual/tarot";
 import { cardNote, type Pace } from "./card-notes";
-import { hexagramNotes } from "./hexagram-notes";
-import { lotNotes } from "./lot-notes";
-import { catBond, catScene, heartScene, interviewScene, jobScene, moonConversation, messageStep, tripScene } from "./associations";
+import { heartScene, moonConversation, messageStep } from "./associations";
 import type { Outcome } from "./visit";
 import { birthdayAdvice, contactAdvice, normalizePrompt, recruitmentAdvice } from "./situations";
 import { quickQuestion } from "./silent";
 import { silentCard } from "./silent-cards";
-import { silentCoins } from "./silent-coins";
-import { silentLot } from "./silent-lots";
 
 export function tarotMeaning(index: number, reversed: boolean): string {
   return cardNote(TAROT[index].name, reversed).text;
 }
 
-function describe(outcome: Outcome): { text: string; image: string; pace: Pace } {
-  if (outcome.method === "tarot") {
-    const card = TAROT[outcome.index];
-    const note = cardNote(card.name, outcome.reversed);
-    const label = `「${card.name}」${outcome.reversed ? "逆位" : "正位"}。`;
-    return { text: label + note.text, image: label + note.text.split("。")[0] + "。", pace: note.pace };
-  }
+type CardDraw = Extract<Outcome, { method: "tarot" }>;
+
+function describe(outcome: CardDraw) {
+  const card = TAROT[outcome.index];
+  const note = cardNote(card.name, outcome.reversed);
+  const label = `「${card.name}」${outcome.reversed ? "逆位" : "正位"}。`;
+  return { text: label + note.text, image: label + note.text.split("。")[0] + "。", pace: note.pace };
+}
+
+export function evidence(outcome: Outcome, question = ""): string {
   if (outcome.method === "lot") {
     const lot = lotByNumber(outcome.number)!;
-    const [pace, note] = lotNotes[lot.poem[0]];
-    const label = `第 ${lot.number} 签，${lot.level}签。`;
-    return {
-      text: label + `「${lot.poem[2]}，${lot.poem[3]}。」${note}`,
-      image: label + `「${lot.poem[0]}，${lot.poem[1]}。」`,
-      pace,
-    };
-  }
-  const cast = readCoins(outcome.lines);
-  const { primary, resulting } = cast;
-  const image =
-    primary.upper === primary.lower
-      ? `上下都是${TRIGRAMS[primary.upper].image}`
-      : `${TRIGRAMS[primary.upper].image}在上，${TRIGRAMS[primary.lower].image}在下`;
-  const [pace, note] = hexagramNotes[(resulting ?? primary).name];
-  const change = resulting ? `${changingText(cast)}动，变成「${fullName(resulting)}」。` : "六爻都静。";
-  return {
-    text: `${image}，本卦是「${fullName(primary)}」，卦意是「${primary.gist}」。${change}${note}`,
-    image: `${image}，本卦是「${fullName(primary)}」。${change}`,
-    pace,
-  };
-}
-
-/** Reconstruct all prompt evidence from the selected method. Never use client-supplied text as a clue. */
-export function evidence(outcome: Outcome, factsOnly = false): string {
-  if (outcome.method === "lot") {
-    const lot = lotByNumber(outcome.number)!;
-    return `第 ${lot.number} 签，${lot.level}签。签诗「${lot.poem.join("，")}」。`;
-  }
-  const description = describe(outcome);
-  const clue = factsOnly ? description.image : description.text;
-  if (outcome.method === "tarot") {
-    const card = TAROT[outcome.index];
-    const meaning = outcome.reversed ? card.reversedMeaning : card.uprightMeaning;
-    return `${card.numeral} ${clue} 关键词：${meaning}。`;
-  }
-  return `六次投钱，自下而上 ${outcome.lines.join("、")}。${clue}`;
-}
-
-function verse(number: number) {
-  const { level, poem } = lotByNumber(number)!;
-  return `第 ${number} 签，${level}签。「${poem[0]}，${poem[1]}。${poem[2]}，${poem[3]}。」`;
-}
-
-// Use the observation from the result, leaving out advice that presumes a
-// personal situation. Some openings need a timeless, literal image instead.
-const quietImages: Record<string, string> = {
-  星河垂玉露: "我最喜欢那只拨云的猫。它只动了一只爪子，后面的门就一扇扇开了。",
-  灯油剩半盏: "灯油还剩半盏，够我看完最想看的那一页。",
-  月有阴晴时: "月亮有圆有缺，猫扑空一回，尾巴一摆还能再来。",
-  庭前花半开: "花开了一半，留一半慢慢看。",
-  旧伤逢阴雨: "下雨的时候，我连最爱巡的屋檐都先放一放。",
-  乱云堆满天: "云厚的时候，望远镜也得歇会儿。",
-};
-
-function observation(outcome: Outcome) {
-  if (outcome.method === "lot") {
-    const opening = lotByNumber(outcome.number)!.poem[0];
-    return quietImages[opening] ?? lotNotes[opening][1].split("。")[0] + "。";
-  }
-  if (outcome.method === "coins") {
-    const { primary, resulting } = readCoins(outcome.lines);
-    const { name } = resulting ?? primary;
-    return `「${name}」讲的是这样一幅景象。${hexagramNotes[name][1].split("。")[0]}。`;
-  }
-  // The first paragraph already names the detail in this card's illustration.
-  return "";
-}
-
-function daily(method: Outcome["method"], pace: Pace, day: string): [string, string] {
-  if (method === "lot") {
-    if (pace === "act") return [
-      `要我给${day}挑个好彩头，就挑「趁热」！`,
-      "趁兴致还在，花五分钟给一件小事开个头。哪怕只在画本上添一对猫耳朵，也算开张。",
-    ];
-    if (pace === "look") return [
-      `${day}我想陪你找找藏在眼皮底下的小运气。`,
-      "走一段熟路，找个平时没留意的小细节。招牌上的一只猫，墙缝里的一朵花，都算你捡到的彩头。",
-    ];
+    const { plain, story, related, answers } = lotDetails[lot.number];
     return [
-      `${day}的好彩头，我选「慢半拍」。刚出笼的包子也得晾一晾，才不烫胡子呀。`,
-      "给两件事之间留出十分钟。泡杯喜欢的茶，慢慢喝完再动身。",
-    ];
+      `第 ${lot.number} 签${lot.grade ? "，" + lot.grade + "签" : ""}。`,
+      `签诗「${lot.poem.join("，")}」。`,
+      "逐句白话：" + plain.join(""),
+      `${related ? "借典" : "典故"}「${story[0]}」：${story[1]}`,
+      "总说：" + lot.reading,
+      "问事：" + topics.map((topic, i) => topic + "：" + answers[i]).join("\n"),
+    ].join("\n");
   }
-  if (method === "coins") {
-    if (pace === "act") return [
-      `在下给${day}讨个好彩头，先办成一件小事。`,
-      "从手边挑件两分钟就能办完的小事。办完第一件，给自己画个勾。",
-    ];
-    if (pace === "look") return [
-      `问${day}的运势，在下倒想数数，一天里有几件小事比预想的顺？`,
-      "赶上绿灯、正好有空座，都算。碰上一件，便在纸上添一笔。",
-    ];
-    return [
-      `在下愿把${day}的好运，换成一段不必赶路的空闲。铜钱也有安静躺着的时候。`,
-      "从日程里挪开一件可做可不做的事。空出来的那一格，留着晒太阳。",
-    ];
-  }
+  if (outcome.method === "coins") return coinEvidence(outcome.lines, question);
+  const card = TAROT[outcome.index];
+  return [
+    `${card.numeral} ${describe(outcome).image}`,
+    "关键词：" + meaningKeywords(card, outcome.reversed),
+    "基础牌义：" + baseMeaning(card, outcome.reversed),
+  ].join("\n");
+}
+
+function daily(pace: Pace, day: string): [string, string] {
   if (pace === "act") return [
     `给${day}许个小愿吧。要是能亲手给自己添一点欢喜，你会选什么？`,
     "挑一首一听就想跟着哼的歌。把它放给自己听，喜欢的那一段可以再来一次。",
@@ -139,11 +61,10 @@ function daily(method: Outcome["method"], pace: Pace, day: string): [string, str
 }
 
 /** Every question gets a concrete reflection and a next step in the pace of its result. */
-function apply(question: string, outcome: Outcome, pace: Pace): [string, string] | ReturnType<typeof moonConversation> {
+function apply(question: string, outcome: CardDraw, pace: Pace): [string, string] | ReturnType<typeof moonConversation> {
   const choose = (act: string, look: string, wait: string) => ({ act, look, wait })[pace];
-  const opening = outcome.method === "lot" ? lotByNumber(outcome.number)!.poem[0] : undefined;
-  const card = outcome.method === "tarot" ? TAROT[outcome.index].name : undefined;
-  const reversed = outcome.method === "tarot" && outcome.reversed;
+  const card = TAROT[outcome.index].name;
+  const reversed = outcome.reversed;
   const cat = /猫|喵|主子/u.test(question);
   const homePet = cat || /狗|犬|毛孩子|宠物/u.test(question);
 
@@ -152,18 +73,6 @@ function apply(question: string, outcome: Outcome, pace: Pace): [string, string]
     (/拆家/u.test(question) && !/狗|犬/u.test(question)) ||
     (cat && /推倒|打翻|捣乱|闯祸|搞破坏|挠|抓坏|乱抓|抓沙发|跑酷|咬坏|闹腾/u.test(question))
   ) {
-    const link = opening && catScene(opening);
-    if (link) {
-      if (/花瓶/u.test(question)) return [
-        link[0],
-        "先把花瓶挪到它够不到的地方，空出平时跳上跳下的位置。今晚看看，少了花瓶，它还会在哪儿停下？",
-      ];
-      if (/跑酷/u.test(question)) return [
-        link[0],
-        "留意它今晚跑酷前的第一个动作。要是刚睡醒就压低身子、扭扭屁股，先把跑道清出来，再陪它玩一会儿。",
-      ];
-      return link;
-    }
     return [
       choose(
         "猫咪也会找机会。窗台上刚挪过的花瓶，或是纸箱角落里的一点响动，都够它忙上半天。",
@@ -178,27 +87,6 @@ function apply(question: string, outcome: Outcome, pace: Pace): [string, string]
     ];
   }
   if (homePet && /喜欢我|亲近|亲我|爱我|不理我|怕我|躲着我|躲我|粘我|黏我/u.test(question)) {
-    const bond = cat && opening && catBond(opening);
-    if (bond) {
-      const hiding = /躲|怕我|不理我/u.test(question);
-      return hiding
-        ? [
-            bond[1],
-            choose(
-              "下次它躲开时，试着侧身坐远一点，给它留条随时能走的小路。看看它会不会先探出脑袋。",
-              "留意它从哪一步开始躲。你站起身、伸手，还是要抱它时？下次在那一步之前停住，让它选距离。",
-              "让它在藏身的地方安静待一会儿，别把它抱出来。等它愿意露面时，再轻声跟它打个招呼。",
-            ),
-          ]
-        : [
-            bond[0],
-            choose(
-              "试着轻声叫它一次，把手放在身旁，等它过来闻一闻。蹭一下就走，也算打过招呼了。",
-              "今晚给它留个靠近你的空位，看看它会不会自己朝你走来。猫愿意留下来的那几分钟，也值得算进去。",
-              "不急着把它抱到怀里。你做自己的事，看看它最后挑了哪里休息。只在你身边坐一会儿，也算数。",
-            ),
-          ];
-    }
     return [
       "换到它的角度看看，跟你待在一间屋里，找个舒服的地方慢慢睡过去，也可以是亲近。它什么时候会自己朝你走来？",
       "今晚试试坐到它附近，留出一点距离，让它决定要不要靠过来。记住它最放松时，你们各自在做什么。",
@@ -235,7 +123,6 @@ function apply(question: string, outcome: Outcome, pace: Pace): [string, string]
         "不用把所有经历都塞进去。挑一次走过弯路、后来想出办法的事，讲清你下次会怎么做。",
       ),
     ];
-    if (outcome.method === "coins") return interviewScene(outcome.lines);
     return [
       card === "月亮"
         ? "面试官低头记笔记时，你可能像看水里的月亮一样，越看越不确定。只凭一个表情，很难知道对方在想什么。"
@@ -248,12 +135,6 @@ function apply(question: string, outcome: Outcome, pace: Pace): [string, string]
     ];
   }
   if (changeJobs) {
-    const link = outcome.method === "coins" && jobScene(outcome.lines);
-    if (link && /转行|换行业/u.test(question)) return [
-      link[0],
-      "转行前，挑新行业里一件常做的小事试一周，再请行内人看看。做完还想继续，就值得再往前走一步。",
-    ];
-    if (link) return link;
     return [
       card === "正义"
         ? "把现在的工作和新机会放上天平。一个是你每天亲身经历的日子，另一个有多少还只是想象？"
@@ -402,14 +283,12 @@ function apply(question: string, outcome: Outcome, pace: Pace): [string, string]
         "给自己留个睡到自然醒的早晨。下午还想出门，就去附近公园坐一会儿。"),
     ];
     if (/独自|一个人/u.test(question)) {
-      const scene = opening && tripScene(opening);
       return [
-        scene || "一个人旅行，能自己决定走多快，也得自己照应最容易慌的那一段。你最担心找不到住处，还是赶不上车？",
+        "一个人旅行，能自己决定走多快，也得自己照应最容易慌的那一段。你最担心找不到住处，还是赶不上车？",
         "独自旅行，先把第一晚的住址和到达路线存在手机里，给换乘留些时间。第一站安顿好，后面就可以按自己的心情走了。",
       ];
     }
     return [
-      (opening && tripScene(opening)) ||
         "一路顺利，在你心里是什么样子？按时到达、看见最想看的风景，还是能和同行的人好好相处？选出最重要的一件。",
       choose(
         "先安排最期待的那一站，给路上的偶遇留一段空白。记得在出发前再确认一次开放时间。",
@@ -453,30 +332,23 @@ function apply(question: string, outcome: Outcome, pace: Pace): [string, string]
 }
 
 export function explain(question: string, outcome: Outcome): string {
+  if (outcome.method === "lot") return lotByNumber(outcome.number)!.reading;
+  if (outcome.method === "coins") return coinReading(outcome.lines, question).start;
   const quick = quickQuestion(question);
   if (quick === "silent") {
-    if (outcome.method === "coins") return silentCoins(outcome.lines);
-    if (outcome.method === "lot") return [verse(outcome.number), ...silentLot(outcome.number)].join("\n\n");
     return [describe(outcome).image, ...silentCard(outcome.index, outcome.reversed)].join("\n\n");
   }
   const { text, image, pace } = describe(outcome);
   if (quick) {
-    const scene = outcome.method === "lot" ? verse(outcome.number) : image;
-    const [reflection, action] = daily(outcome.method, pace, quick);
-    return [scene, observation(outcome) + reflection, action].join("\n\n");
+    return [image, ...daily(pace, quick)].join("\n\n");
   }
   const prompt = normalizePrompt(question);
   const boundary = contactAdvice(prompt, pace);
   // A positive reading must never override a stated personal boundary.
   if (boundary) return [image, ...boundary].join("\n\n");
-  const birthday = birthdayAdvice(prompt, outcome.method === "tarot" ? TAROT[outcome.index].name : undefined, pace);
+  const birthday = birthdayAdvice(prompt, TAROT[outcome.index].name, pace);
   if (birthday) return [image, ...birthday].join("\n\n");
   const reply = apply(question, outcome, pace);
   if (!Array.isArray(reply)) return [image, reply.scene, reply.action].join("\n\n");
-  // Read the complete picture on the slip instead of adding an unrelated general
-  // interpretation (e.g. “cash in your gains” when asking whether a cat likes you).
-  if (outcome.method === "lot" && /猫|喵|主子|拆家|独自旅行/u.test(question)) {
-    return [verse(outcome.number), ...reply].join("\n\n");
-  }
   return [text, ...reply].join("\n\n");
 }

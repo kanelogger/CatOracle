@@ -15,6 +15,8 @@ export interface Visit {
   date?: string;
   createdAt: string;
   outcome: Outcome;
+  /** Local replay only. Each row holds the three landed coins from left to right. */
+  tosses?: string[];
   content: string;
   modelName: string;
   isDemo: boolean;

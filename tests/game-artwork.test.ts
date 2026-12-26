@@ -48,7 +48,7 @@ describe("Moon's illustrated deck", () => {
         const caption = `「${name}」${reversed ? "逆位" : "正位"}。${image}`;
         expect(tarotMeaning(index, reversed).startsWith(image)).toBe(true);
         expect(explain(SILENT_QUESTION, outcome).split("\n\n")[0]).toBe(caption);
-        expect(evidence(outcome, true)).toContain(caption);
+        expect(evidence(outcome)).toContain(caption);
       }
     });
   }

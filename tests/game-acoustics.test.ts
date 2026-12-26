@@ -1,10 +1,35 @@
 import { expect, it } from "vitest";
-import { bambooResponse, coinAttackGain, directGain, spaceFor, spatialClip } from "@/components/game/acoustics";
+import { addImpact, bambooResponse, coinAttackGain, directGain, spaceFor, spatialClip } from "@/components/game/acoustics";
 import type { Cue } from "@/components/game/foley";
 import { coinEnvelope } from "@/components/game/music";
 import { coinTimbre, type Contact } from "@/components/game/physical-motion";
 
 const rate = 32000;
+
+it("reproduces the damped partials and contact noise, including clipped and overlapping impacts", () => {
+  const samples = new Float32Array(rate);
+  const reference = new Float32Array(rate);
+  const noise = (i: number) => (i % 23) / 11 - 1;
+  for (const [start, amplitude, decay, grit, modes] of [
+    [0, .83, .052, .65, [113, 178, 388, 599, 1476]],
+    [2100, .4, .052, .21, [1217, 2061, 3248, 5077, 8173]],
+    [29000, .11, .158, .38, [206, 586, 1113]],
+  ] as const) {
+    let index = 0, previous = 0;
+    addImpact(samples, rate, start, amplitude, [...modes], decay, grit, () => noise(index++));
+    const n = Math.min(rate - start, Math.ceil(rate * decay * 7));
+    expect(index).toBe(n);
+    for (let j = 0; j < n; j++) {
+      const t = j / rate;
+      const tone = modes.reduce<number>((sum, hz, i) =>
+        sum + Math.sin(2 * Math.PI * t * hz) * Math.exp(-t * (1 + i * .23) / decay) / (1 + i * .47), 0);
+      previous = previous * .31 + noise(j) * .69;
+      reference[start + j] += amplitude * (tone * (1 - grit * .47)
+        + previous * grit * 3.4 * Math.exp(-t / .004)) * (1 - Math.exp(-t * 4200));
+    }
+  }
+  expect(samples.every((v, i) => Math.abs(v - reference[i]) < 1e-6)).toBe(true);
+});
 
 // The helper writes directly to a Web Audio buffer. Only substitute the
 // allocator; all filtering and delays here are the production calculations.

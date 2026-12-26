@@ -3,12 +3,11 @@ import { DEFAULT_CONFIG } from "../src/lib/client";
 import {
   explain, readVisits, saveVisit, streamVisit, tarotMeaning, type Outcome, type Visit,
 } from "../src/lib/game";
+import { removeOldReadings } from "../src/lib/game/history";
 import { handleConsult } from "../src/lib/game/consult";
 import { DAILY_QUESTION, SILENT_QUESTION } from "../src/lib/game/silent";
-import { catBond, catScene, interviewScene, jobScene } from "../src/lib/game/associations";
 import { forChosenDay, hosts } from "../src/components/game/hosts";
-import { fullName, HEXAGRAMS, TRIGRAMS } from "../src/lib/ritual/iching";
-import { lotByNumber, LOT_COUNT } from "../src/lib/ritual/lots";
+import { lotByNumber } from "../src/lib/ritual/lots";
 import { TAROT } from "../src/lib/ritual/tarot";
 
 const question = "今晚，要不要给他发消息？";
@@ -47,8 +46,6 @@ afterEach(() => vi.unstubAllGlobals());
 describe("one-cat local answers", () => {
   it("leaves an unspoken question private and reflects on the actual draw", () => {
     const examples: [Outcome, RegExp, RegExp][] = [
-      [{ method: "lot", number: 1 }, /第 1 签.*星河垂玉露/, /爪子|爪/],
-      [rain, /火水未济.*变成「水火既济」/, /钱|在下/],
       [{ ...moon, reversed: true }, /「月亮」逆位.*月影/, /画里|自己/],
     ];
     for (const [outcome, result, voice] of examples) {
@@ -63,8 +60,7 @@ describe("one-cat local answers", () => {
   });
 
   it("keeps daily play tied to the selected day and distinct from a specific question", () => {
-    const lot: Outcome = { method: "lot", number: 1 };
-    for (const outcome of [lot, rain, moon]) {
+    for (const outcome of [moon]) {
       const today = explain(DAILY_QUESTION, outcome);
       const another = explain("我那天的运势怎么样？", outcome);
       expect(today.split("\n\n")).toHaveLength(3);
@@ -75,24 +71,8 @@ describe("one-cat local answers", () => {
       expect(explain("今日运势如何?", outcome)).toEqual(today);
       expect(today).not.toEqual(explain(SILENT_QUESTION, outcome));
     }
-    expect(explain(DAILY_QUESTION, lot).split("\n\n")[1]).toContain("拨云的猫");
-    expect(explain(DAILY_QUESTION, lot)).toContain("猫耳朵");
     expect(explain(DAILY_QUESTION + "她叫我不要联系她了，还能主动联系吗？", moon)).toContain("不要再联系");
     expect(explain("心中默念的那句话，该发消息告诉他吗？", moon)).not.toEqual(explain(SILENT_QUESTION, moon));
-  });
-
-  it("gives every slip a distinct observation and preserves the day across grades", () => {
-    const observations = new Set<string>();
-    for (let number = 1; number <= LOT_COUNT; number++) {
-      const draw = { method: "lot", number } as const;
-      const [verse, observation] = explain("我那天的运势怎么样？", draw).split("\n\n");
-      expect(verse).toContain(lotByNumber(number)!.poem[0]);
-      expect(observation).toContain("那天");
-      expect(observation).not.toMatch(/今天|今晚|今夜|明天|undefined/);
-      observations.add(observation);
-      expect(explain(SILENT_QUESTION, draw).match(/？/gu)).toHaveLength(1);
-    }
-    expect(observations.size).toBe(LOT_COUNT);
   });
 
   it("anchors every card to its artwork with different upright and reversed readings", () => {
@@ -115,10 +95,9 @@ describe("one-cat local answers", () => {
     expect(explain(question, moon)).toContain("想聊，就发。想试探，先等等。");
     expect(explain(question, { ...moon, reversed: true })).toContain("你最想说的下一句是什么");
     expect(explain("我明天的面试", moon)).toContain("面试");
-    expect(explain("这周我的桃花运", rain)).toContain("桃花");
-    expect(explain("我家猫今天会不会拆家", rain)).toContain("花瓶");
-    expect(explain("最近适合换工作吗？", rain)).toContain("工作");
-    expect(explain("这趟旅行会顺利吗？", rain)).toContain("一路顺利");
+    for (const prompt of ["我家猫今天会不会拆家", "这趟旅行会顺利吗？"]) {
+      expect(explain(prompt, rain)).toEqual(explain(SILENT_QUESTION, rain));
+    }
   });
 
   it("lets the player name their own mood under the reversed Sun", () => {
@@ -128,48 +107,8 @@ describe("one-cat local answers", () => {
     expect(message).not.toContain("开心事");
   });
 
-  it("relates the umbrella to both a cat's windowsill and a trip, without confusing the two", () => {
-    const umbrella = { method: "lot", number: 92 } as const;
-    const [verse, story, advice] = explain("我出门以后，家里的猫会不会拆家？", umbrella).split("\n\n");
-    expect(verse).toContain("出门多一备");
-    expect(story).toMatch(/伞.*花瓶.*窗台/);
-    expect(advice).toContain("看鸟");
-    const travel = explain("这趟旅行会顺利吗？", umbrella).split("\n\n")[1];
-    expect(travel).toMatch(/伞.*景点/);
-    expect(travel).not.toContain("花瓶");
-  });
-
-  it("answers both cat affection prompts using each of the 100 actual poems", () => {
-    const [affection, hiding] = hosts.lot.pets[0].examples;
-    for (let number = 1; number <= LOT_COUNT; number++) {
-      const { poem } = lotByNumber(number)!;
-      const pair = catBond(poem[0]);
-      expect(pair).toBeDefined();
-      const [verse, trust, action] = explain(affection, { method: "lot", number }).split("\n\n");
-      const [, distance, space] = explain(hiding, { method: "lot", number }).split("\n\n");
-      expect(verse).toContain(poem[0]);
-      expect(verse).toContain(poem[3]);
-      expect([trust, distance]).toEqual(pair);
-      expect(trust).not.toBe(distance);
-      expect(action).toMatch(/自己朝你走来|闻一闻|挑了哪里休息/);
-      expect(space).toMatch(/躲|留条|藏身/);
-    }
-    const catchOfTheDay = { method: "lot", number: 48 } as const;
-    expect(explain(affection, catchOfTheDay)).toMatch(/收了网.*吃完鱼.*挨着你坐/);
-    expect(explain(hiding, catchOfTheDay)).toMatch(/鱼一见网.*伸手就躲/);
-  });
-
-  it("asks about a change in the cat's habits without inventing where it slept", () => {
-    const [poem, observation] = explain("我家猫到底喜不喜欢我？", { method: "lot", number: 26 }).split("\n\n");
-    expect(poem).toContain("金桂飘香早");
-    expect(observation).toMatch(/慢慢长出来.*刚认识时.*更近.*吗？/);
-    expect(observation).not.toMatch(/睡在门边|把小窝/);
-  });
-
-  it("keeps the guidance for each of the 18 petting shortcuts on topic", () => {
+  it("keeps the guidance for the tarot petting shortcuts on topic", () => {
     const examples: [keyof typeof hosts, Outcome, RegExp[]][] = [
-      ["lot", { method: "lot", number: 48 }, [/挨着你坐/, /躲|藏身/, /跑酷/, /花瓶/, /周末/, /独自旅行/]],
-      ["coins", rain, [/工作/, /转行/, /卡壳/, /经历/, /加薪/, /同事/]],
       ["tarot", moon, [/冷场/, /道歉/, /独处/, /表白/, /活动|书店|聚会|聚餐|朋友/, /相亲/]],
     ];
     for (const [host, outcome, expected] of examples) {
@@ -182,9 +121,6 @@ describe("one-cat local answers", () => {
         expect(parts[1]).not.toContain("再读一遍「");
       });
     }
-    expect(explain("怎么开口跟老板谈加薪？", rain)).toContain("薪资调整");
-    expect(explain("跟同事意见不同怎么办？", rain)).toContain("同一个标准");
-    expect(explain("面试时跟同事意见不同的例子怎么讲？", rain)).not.toContain("同一个标准");
   });
 
   it("keeps the former contact and affection shortcuts available as free questions", () => {
@@ -197,147 +133,6 @@ describe("one-cat local answers", () => {
       expect(parts).toHaveLength(3);
       expect(parts.slice(1).join("")).toMatch(cue);
       expect(parts[1]).not.toContain("再读一遍「");
-    }
-  });
-
-  it("keeps an idle cat, a moving string and household company in different contexts", () => {
-    const quiet = { method: "lot", number: 52 } as const;
-    for (const prompt of ["我家猫今天会不会拆家？", "我出门后，小猫会不会在家跑酷？"]) {
-      const [verse, scene, advice] = explain(prompt, quiet).split("\n\n");
-      expect(verse).toContain("心闲身自健");
-      expect(scene).toMatch(/清闲.*睡饱.*跑道/);
-      expect(advice).toContain("睡醒");
-      expect(scene).not.toContain("光斑");
-    }
-    const string = Array.from({ length: LOT_COUNT }, (_, i) => lotByNumber(i + 1)!)
-      .find(lot => lot.poem[0] === "猫追线团跑")!;
-    const sections = explain("家里猫咪总是捣乱", { method: "lot", number: string.number }).split("\n\n");
-    expect(sections[1]).toContain("窗帘绳");
-    expect(sections[2]).toContain("绳子");
-    expect(explain("我家猫喜欢我吗？", quiet)).toContain("自己朝你走来");
-    expect(explain("我出门后，小狗会不会拆家？", quiet)).toContain("小窝");
-  });
-
-  it("uses the well's recurring supply for career questions, including when it is the changed hexagram", () => {
-    // Xun below, Kan above. The second cast starts at Gou and changes to Jing.
-    const steady = { method: "coins", lines: [8, 7, 7, 8, 7, 8] } satisfies Outcome;
-    const changing = { method: "coins", lines: [8, 7, 7, 9, 7, 9] } satisfies Outcome;
-    for (const cast of [steady, changing]) {
-      const [clue, story, action] = explain("最近适合换一份工作吗？", cast).split("\n\n");
-      expect(clue).toContain("水风井");
-      expect(story).toMatch(/井.*本领.*同事/);
-      expect(action).toMatch(/经历.*新岗位/);
-      expect(story).not.toContain("对岸");
-    }
-    expect(explain("明天的面试怎么样？", steady).split("\n\n")[1]).toMatch(/井.*面试.*工具/);
-    const sameUpper = { method: "coins", lines: [8, 7, 8, 8, 7, 8] } satisfies Outcome;
-    expect(explain("我要转职吗？", sameUpper).split("\n\n")[1]).not.toEqual(explain("我要转职吗？", steady).split("\n\n")[1]);
-  });
-
-  it("routes the default pet and career questions through complete, paired scenes", () => {
-    for (let n = 1; n <= LOT_COUNT; n++) {
-      const pair = catScene(lotByNumber(n)!.poem[0]);
-      expect(pair).toBeDefined();
-      expect(explain("我家猫今天会不会拆家？", { method: "lot", number: n }).split("\n\n").slice(1)).toEqual(pair);
-    }
-    for (const hex of HEXAGRAMS) {
-      const lines = [...TRIGRAMS[hex.lower].lines, ...TRIGRAMS[hex.upper].lines].map(n => n ? 7 : 8);
-      const pair = jobScene(lines);
-      expect(pair).toBeDefined();
-      expect(explain("最近适合换工作吗？", { method: "coins", lines }).split("\n\n").slice(1)).toEqual(pair);
-    }
-  });
-
-  it("reads 家人 as teamwork when the player asks about an interview", () => {
-    const family = HEXAGRAMS.find(hex => hex.name === "家人")!;
-    const lines = [...TRIGRAMS[family.lower].lines, ...TRIGRAMS[family.upper].lines].map(n => n ? 7 : 8);
-    const text = explain("明天面试要注意什么？", { method: "coins", lines });
-    expect(text).toMatch(/面试.*团队.*负责哪一步.*最后做成了什么/);
-    expect(text).not.toContain("家里的小事");
-  });
-
-  it("pairs each interview scene with a rehearsal for the same skill, including after a change", () => {
-    const cues: Record<string, [RegExp, RegExp]> = {
-      乾: [/主动做成/, /主动揽下.*变化/],
-      坤: [/放心/, /接手.*进度.*办妥/],
-      坎: [/卡住/, /没走通.*换了什么/],
-      离: [/漏洞/, /核对.*发现/],
-      震: [/听清题意/, /复述题意.*确认.*？.*再答/],
-      巽: [/追问/, /追问自己.*为什么.*细节/],
-      艮: [/不熟/, /能确定.*验证/],
-      兑: [/轮到你提问/, /反问.*「能讲讲团队.*？」/],
-      需: [/云.*经历/, /岗位要求.*各配.*经历/],
-      讼: [/争论/, /两种意见.*商量.*结果/],
-      谦: [/自己的贡献/, /我们做成.*我负责/],
-      井: [/工具或办法/, /前后对比.*同事.*省掉/],
-      家人: [/团队经历/, /交接.*分工.*成果/],
-    };
-    const prompt = hosts.coins.examples[1];
-    for (const hex of HEXAGRAMS) {
-      const bits = [...TRIGRAMS[hex.lower].lines, ...TRIGRAMS[hex.upper].lines];
-      const lines = bits.map(bit => bit ? 7 : 8);
-      const pair = interviewScene(lines);
-      const [scene, action] = cues[hex.name] ?? cues[hex.upper];
-      expect(pair[0]).toMatch(scene);
-      expect(pair[1]).toMatch(action);
-      expect(explain(prompt, { method: "coins", lines }).split("\n\n").slice(1)).toEqual(pair);
-
-      // Move only the top line, forcing a different original upper trigram.
-      // This includes all eight routes from 乾 above to 兑 above.
-      const changing = bits.map((bit, i) => i === 5 ? (bit ? 6 : 9) : (bit ? 7 : 8));
-      const [clue, ...practice] = explain(forChosenDay(prompt), { method: "coins", lines: changing }).split("\n\n");
-      expect(clue).toContain(`上爻动，变成「${fullName(hex)}」`);
-      expect(practice).toEqual(pair);
-    }
-  });
-
-  it("keeps the offer comparison separate from interview practice and the pet salary prompt", () => {
-    const prompt = hosts.coins.examples[2];
-    expect(prompt).toBe("两份录用通知，该选哪份？");
-    expect(hosts.coins.pets[2].examples).toContain("怎么开口跟老板谈加薪？");
-    for (const hex of HEXAGRAMS) {
-      const lines = [...TRIGRAMS[hex.lower].lines, ...TRIGRAMS[hex.upper].lines].map(bit => bit ? 7 : 8);
-      const [, comparison, action] = explain(prompt, { method: "coins", lines }).split("\n\n");
-      expect(comparison).toContain("两份录用条件");
-      expect(action).toMatch(/薪资.*每周.*通勤时间/);
-      expect(action).not.toMatch(/面试|起薪还有调整空间|薪资调整/);
-    }
-  });
-
-  it("connects the changing and static hexagrams to different work decisions", () => {
-    const change = { method: "coins", lines: [8, 6, 8, 6, 7, 7] } satisfies Outcome;
-    const [clue, story, advice] = explain("拿到 offer 了，适合换工作吗？", change).split("\n\n");
-    expect(clue).toMatch(/风地观.*天水讼/);
-    expect(story).toMatch(/从「观」到「讼」.*换工作.*意见不同/);
-    expect(advice).toContain("新团队");
-    const need = { method: "coins", lines: [7, 7, 7, 8, 7, 8] } satisfies Outcome;
-    expect(explain("我明天的面试会顺利吗？", need).split("\n\n")[1]).toMatch(/面试.*云.*经历|面试.*经历.*云/);
-    expect(explain("适合换工作吗？", need).split("\n\n")[1]).toMatch(/云.*换工作.*邀请/);
-    expect(explain("明天面试", change).split("\n\n")[1]).toMatch(/面试.*争论/);
-  });
-
-  it("treats disagreement as a possibility, not the player's reason for changing jobs", () => {
-    const prompt = "现在是跳槽的好时机吗？";
-    const [image, story, action] = explain(prompt, { method: "coins", lines: [6, 7, 8, 7, 8, 7] }).split("\n\n");
-    expect(image).toMatch(/火水未济.*初爻动.*火泽睽/);
-    expect(story).toMatch(/如果.*意见不合.*分歧/);
-    expect(action).toMatch(/新团队.*意见不一样.*怎么定/);
-    const dispute = explain(prompt, { method: "coins", lines: [8, 7, 8, 7, 7, 7] }).split("\n\n");
-    expect(dispute[0]).toContain("天水讼");
-    expect(dispute[1]).toEqual(story);
-    const [view, observation] = explain(prompt, { method: "coins", lines: [8, 6, 8, 6, 7, 7] }).split("\n\n");
-    expect(view).toMatch(/风地观.*天水讼/);
-    expect(observation).toContain("从「观」到「讼」");
-  });
-
-  it("does not invent recurring trouble, overtime or a scheduled start date in career advice", () => {
-    const prompt = "现在是跳槽的好时机吗？";
-    for (const hex of HEXAGRAMS) {
-      const lines = [...TRIGRAMS[hex.lower].lines, ...TRIGRAMS[hex.upper].lines].map(n => n ? 7 : 8);
-      const advice = explain(prompt, { method: "coins", lines }).split("\n\n").slice(1).join("");
-      expect(advice).not.toMatch(/让你想换工作的那处分歧|吃过好几次苦头|上周最后一次临时加班/);
-      if (hex.name === "革") expect(advice).toMatch(/如果.*换个做法/);
-      if (hex.name === "既济") expect(advice).toMatch(/如果.*入职日期.*交接/);
     }
   });
 
@@ -385,23 +180,6 @@ describe("one-cat local answers", () => {
     }
   });
 
-  it("interprets each slip and all 64 hexagrams, including changing lines", () => {
-    for (let number = 1; number <= LOT_COUNT; number++) {
-      const lot = lotByNumber(number)!;
-      const text = explain(question, { method: "lot", number });
-      expect(text).toContain(`第 ${number} 签，${lot.level}签`);
-      expect(text).toContain(lot.poem[3]);
-    }
-    for (const hexagram of HEXAGRAMS) {
-      const values = [...TRIGRAMS[hexagram.lower].lines, ...TRIGRAMS[hexagram.upper].lines];
-      const lines = values.map((line) => line === 1 ? 7 : 8);
-      const reading = explain(question, { method: "coins", lines });
-      expect(reading).toContain(fullName(hexagram));
-      expect(reading).toContain("六爻都静");
-      expect(reading).not.toContain("变成「");
-    }
-    expect(explain(question, rain)).toContain("变成「水火既济」");
-  });
 });
 
 describe("the facts of a question take priority over general reading templates", () => {
@@ -416,7 +194,7 @@ describe("the facts of a question take priority over general reading templates",
 
   it("gives a usable greeting without inventing romance or shared history", () => {
     const draws: Outcome[] = [
-      rain, { method: "lot", number: 48 }, ...TAROT.map(({ index }) => ({ ...moon, index })),
+      ...TAROT.map(({ index }) => ({ ...moon, index })),
     ];
     for (const draw of draws) {
       const answer = explain("同事的生日贺卡怎么写？", draw).split("\n\n");
@@ -440,7 +218,6 @@ describe("the facts of a question take priority over general reading templates",
 
   it("keeps the result but never encourages renewed contact after an explicit no", () => {
     const draws: Outcome[] = [
-      { method: "lot", number: 1 }, rain,
       ...TAROT.flatMap(({ index }) => [false, true].map(reversed => ({ method: "tarot" as const, index, reversed }))),
     ];
     for (const draw of draws) {
@@ -491,50 +268,6 @@ describe("the facts of a question take priority over general reading templates",
     expect(explain("我发了三条消息，他都回了。还想再发一条。", justice)).not.toContain("几条消息都没有回音");
   });
 
-  it("distinguishes preparing, following up, being turned down and declining an offer", () => {
-    const waiting = explain("面试结束一周了，一直没消息。我今天要主动问进度吗？", rain);
-    expect(waiting).toContain("招聘进度");
-    expect(waiting).not.toContain("确认面试时间");
-    expect(explain("明天第一轮面试，我要讲哪些事？", rain)).toContain("面试");
-    expect(explain("一周前投了简历，人事没有回复，怎么办？", rain)).toContain("申请进度");
-    expect(explain("面试被拒了，能问招聘方要反馈吗？", rain)).toContain("值得改进");
-    expect(explain("我婉拒了一份 offer，还能再谈吗？", rain)).toContain("岗位是否还开放");
-    expect(explain("面试官说请勿打扰，还可以问进度吗？", rain)).toContain("不要再联系");
-  });
-
-  it("does not route salary negotiation or a comparison back to interview preparation", () => {
-    const deciding = explain("我拿到了两份 offer，一份离家近，一份工资高，该怎么选？", rain);
-    expect(deciding).toMatch(/录用条件.*\n\n.*通勤/);
-    for (const input of [
-      "已经拿到 OFFER 了，起薪比预期低，还能和 HR 谈薪吗？",
-      "收到录用通知了，起薪低于预期，要不要争取一下？",
-    ]) {
-      const answer = explain(input, rain);
-      expect(answer).toContain("起薪还有调整空间吗");
-      expect(answer).not.toMatch(/准备一个|面试时|面试时间/);
-    }
-    expect(explain("收到录用通知了，要不要接受？", rain)).toContain("入职日期");
-    expect(explain("等了一周终于收到录用通知，起薪还能谈吗？", rain)).toContain("起薪还有调整空间吗");
-    expect(explain("还没拿到 offer，要不要问问进度？", rain)).toContain("等面试结果");
-  });
-
-  it("ties salary negotiation to accumulated experience, uncertain terms or direct action", () => {
-    const prompt = "收到录用通知了，起薪低于预期，要不要争取一下？";
-    const experience = explain(prompt, { method: "coins", lines: [7, 7, 7, 8, 8, 7] }).split("\n\n");
-    const terms = explain(prompt, { method: "coins", lines: [7, 8, 8, 8, 7, 8] }).split("\n\n");
-    const active = explain(prompt, { method: "coins", lines: [7, 7, 7, 7, 7, 7] }).split("\n\n");
-    expect(experience[0]).toContain("山天大畜");
-    expect(experience[1]).toMatch(/积累.*成果/);
-    expect(experience[2]).toContain("直接接手");
-    expect(terms[0]).toContain("水雷屯");
-    expect(terms[1]).toMatch(/固定工资.*考核/);
-    expect(terms[2]).toContain("固定的部分");
-    expect(active[1]).toContain("职责");
-    for (const answer of [experience, terms, active]) expect(answer[2]).toContain("起薪还有调整空间吗");
-    const changing = explain(prompt, { method: "coins", lines: [7, 9, 9, 8, 6, 9] }).split("\n\n");
-    expect(changing[0]).toMatch(/山天大畜.*水雷屯/);
-    expect(changing.slice(1)).toEqual(terms.slice(1));
-  });
 });
 
 describe("private visits", () => {
@@ -546,6 +279,19 @@ describe("private visits", () => {
     } });
     return values;
   }
+  it("removes only pre-update lots and coins, even after reopening", () => {
+    const values = storage();
+    const key = "catoracle.visits.v1";
+    values.set(key, JSON.stringify([visit, { ...visit, id: "old", outcome: rain },
+      { ...visit, id: "slip", outcome: { method: "lot", number: 1 } }]));
+    removeOldReadings();
+    expect(JSON.parse(values.get(key)!)).toEqual([visit]);
+    const fresh = { ...visit, id: "fresh", outcome: rain };
+    expect(saveVisit(fresh)).toBe(true);
+    removeOldReadings();
+    expect(readVisits()).toEqual([fresh, visit]);
+  });
+
   it("stores only the selected method, drops extras, de-duplicates and keeps the latest 20", () => {
     const values = storage();
     values.set("catoracle.history.v1", "legacy");
@@ -559,6 +305,25 @@ describe("private visits", () => {
     expect(new Set(visits.map((row) => row.id)).size).toBe(20);
     expect(values.get("catoracle.history.v1")).toBe("legacy");
     expect([...values.values()].join("")).not.toContain(config.apiKey);
+  });
+  it("preserves all six left-to-right coin rows only when every one matches its line", () => {
+    const values = storage();
+    const cast: Visit = { ...visit, outcome: { method: "coins", lines: [7, 8, 7, 9, 6, 8] } };
+    const tosses = ["背字背", "背字字", "背背字", "字字字", "背背背", "字背字"];
+    expect(saveVisit({ ...cast, tosses })).toBe(true);
+    expect(readVisits()).toEqual([{ ...cast, tosses }]);
+    for (const bad of [
+      undefined, null, tosses.join(""), tosses.slice(0, 5), [...tosses, "背字背"],
+      ...["字背", "字背背背", "背字X", "字背背\n", "背字字", 7].map(row => [row, ...tosses.slice(1)]),
+      [...tosses.slice(0, 5), "背背背"],
+    ]) {
+      values.set("catoracle.visits.v1", JSON.stringify([{ ...cast, edition: 2, tosses: bad }]));
+      expect(readVisits()).toEqual([cast]);
+    }
+    expect(saveVisit({ ...cast, tosses: new Array(6) })).toBe(true);
+    expect(readVisits()).toEqual([cast]);
+    expect(saveVisit({ ...visit, tosses })).toBe(true);
+    expect(readVisits()).toEqual([visit]);
   });
   it("archives local tarot without a reply alongside legacy examples and real model answers", () => {
     storage();
@@ -591,6 +356,15 @@ describe("private visits", () => {
 });
 
 describe("single-method model bridge", () => {
+  it("keeps the visual order of coins local even for a model-backed reading", async () => {
+    const site = bridge(vi.fn<typeof fetch>().mockResolvedValue(completion(["收到"])));
+    vi.stubGlobal("fetch", site);
+    const tosses = ["背背背", "字字字", "背背背", "字字字", "背背背", "字字字"];
+    await streamVisit({ ...visit, outcome: rain, tosses }, config, new AbortController().signal, () => {});
+    const sent = JSON.parse(site.mock.calls[0][1]?.body as string);
+    expect(sent.outcome).toEqual(rain);
+    expect(sent).not.toHaveProperty("tosses");
+  });
   it("keeps nine distinct questions per cat for today and for a chosen date", () => {
     for (const host of Object.values(hosts)) {
       const all = [...host.examples, ...host.pets.flatMap((pet) => pet.examples)];
@@ -609,7 +383,7 @@ describe("single-method model bridge", () => {
     expect(await response.text()).toContain("收到");
     const { messages } = JSON.parse(model.mock.calls[0][1]?.body as string);
     expect(JSON.stringify(messages)).not.toMatch(/心中默念|你已经能分清|联系问题里具体的细节/);
-    expect(messages[0].content).toMatch(/自己对照.*小行动.*猜测心事/);
+    expect(messages[0].content).toMatch(/自己对照.*不猜测心事/);
     expect(messages[0].content).toContain("「月亮」逆位");
     expect(JSON.parse(messages[1].content)).toEqual({ silent: true });
   });
@@ -621,7 +395,7 @@ describe("single-method model bridge", () => {
       const response = await handleConsult(request({ question: prompt, date, outcome: rain }), model);
       expect(await response.text()).toContain("收到");
       const { messages } = JSON.parse(model.mock.calls[0][1]?.body as string);
-      expect(messages[0].content).toMatch(/生活里的趣事.*小行动.*不要预言/);
+      expect(messages[0].content).toMatch(/简体中文.*简短/);
       expect(messages[0].content).toContain(date ? "那天的运势" : "今天的运势");
       if (date) {
         expect(messages[0].content).toContain(date);

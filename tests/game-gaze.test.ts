@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { eyeBounds, gazeDirection, irisProjection } from "../src/components/game/gaze";
+import { eyeBounds, eyeGlints, gazeDirection, irisProjection, portraitCamera } from "../src/components/game/gaze";
+import { lidBounds, portraits } from "../src/components/game/eyelids";
 import { lickPose, muzzle } from "../src/components/game/muzzle";
 import { pendulum, pins } from "../src/components/game/pendant";
 import { callAperture } from "../src/components/game/call";
@@ -28,6 +29,46 @@ describe("cat calls", () => {
       expect(Math.max(...samples)).toBeLessThanOrEqual(1);
       expect(Math.min(...samples)).toBe(0);
     }
+  });
+});
+
+describe("hall to portrait camera", () => {
+  // Measured at the centres of the original pupils, in source pixels.
+  const eyes = [
+    ["lot", [338, 348, 422.5, 356], [471, 282, 584, 314]],
+    ["coins", [805.5, 358.5, 883.5, 358.5], [405.5, 272, 517, 271]],
+    ["tarot", [1315, 382, 1390.5, 381], [445, 314, 545, 312]],
+  ] as const;
+  eyes.forEach(([method, hall, portrait], seat) => {
+    it(`matches the pupil midpoint and spacing for ${method} across crops`, () => {
+      const [ax, ay, bx, by] = hall;
+      const [cx, cy, dx, dy] = portrait;
+      for (const [w, h, y, x, v] of [
+        [1440, 900, 0, 0.29, 0.38], [2560, 1080, 0, 0.29, 0.38],
+        [390, 844 * 0.535, 0, method === "coins" ? 0.11 : 0.15, 0.2],
+        [320, 222, 15, method === "coins" ? 0.04 : 0.08, 0.2],
+      ]) {
+        const k = Math.max(w / 1672, h / 941);
+        const crop = { left: (w - 1672 * k) * x, top: y + (h - 941 * k) * v, scale: k };
+        const { left, top, scale } = portraitCamera(method, crop);
+        expect(left + (ax + bx) * scale / 2).toBeCloseTo(crop.left + (cx + dx) * k / 2, 6);
+        expect(top + (ay + by) * scale / 2).toBeCloseTo(crop.top + (cy + dy) * k / 2, 6);
+        expect(Math.hypot(ax - bx, ay - by) * scale).toBeCloseTo(Math.hypot(cx - dx, cy - dy) * k, 6);
+      }
+    });
+    it(`fits the reflected light under each ${method} eyelid`, () => {
+      for (const inHall of [true, false]) {
+        const pair = inHall ? portraits.hall[seat] : portraits[method][0];
+        const radius = inHall ? 5 : 6.5;
+        eyeGlints(method, inHall).forEach(([x, y], i) => {
+          const lid = lidBounds(pair[i]);
+          expect(x - radius).toBeGreaterThan(lid.x);
+          expect(y - radius).toBeGreaterThan(lid.y);
+          expect(x + radius).toBeLessThan(lid.x + lid.width);
+          expect(y + radius).toBeLessThan(lid.y + lid.height);
+        });
+      }
+    });
   });
 });
 

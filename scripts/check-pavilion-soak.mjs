@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import puppeteer from "puppeteer-core";
+import { lotByNumber } from "../src/lib/ritual/lots.ts";
 
 const base = new URL(process.env.BASE_URL ?? "http://localhost:3000");
 assert.ok(["localhost", "127.0.0.1", "[::1]"].includes(base.hostname), "Use a loopback BASE_URL");
@@ -23,7 +24,7 @@ const report = {
   samples: [], errors: [],
   notes: [
     "One document, fresh temporary browser profile, reduced motion, model requests blocked.",
-    "All GC checkpoints are in the hall, after closing the detail and unmounting the answer.",
+    "All GC checkpoints are in the hall, after closing any detail and unmounting the answer.",
     `Rounds 5–${rounds} sample the same preceding route after warming all three branches. Round ${rounds+1} checks archive eviction.`,
     "JS heap excludes GPU memory. WebGL context requests must stay at zero. Detached sky canvases use weak references only.",
     "Sustained growth is a signal for heap snapshot review, not proof of a leak. Flat samples do not rule one out.",
@@ -106,7 +107,7 @@ async function collect(page, cdp, round) {
 }
 
 const seats = ["lot", "coins", "tarot"];
-const details = { lot: "逐联读签诗", coins: "查看六次投掷", tarot: "查看牌义" };
+const details = { coins: "查看六次投掷", tarot: "查看牌义" };
 const historyIds = [];
 const historyQuestions = [];
 
@@ -167,7 +168,7 @@ async function roundTrip(page, method, round) {
   const current = await page.evaluate(() => {
     const records = JSON.parse(localStorage.getItem("catoracle.visits.v1") ?? "[]");
     const { isDemo, question, outcome } = records[0];
-    return { isDemo, question, method: outcome.method, ids: records.map(r => r.id) };
+    return { isDemo, question, method: outcome.method, number: outcome.number, ids: records.map(r => r.id) };
   });
   assert.ok(current.isDemo && current.method === method && current.question === query);
   const id = current.ids[0];
@@ -176,30 +177,46 @@ async function roundTrip(page, method, round) {
   historyQuestions.unshift(query);
   assert.deepEqual(current.ids, historyIds.slice(0, 20), "Archive duplicates or incorrect eviction");
 
-  await click(page, '[data-answer] button[aria-label^="' + details[method] + '"]');
-  if (method === "tarot") {
-    const turn = 'dialog[open] [role=group] button[aria-pressed=false]';
-    await wait(page, s => !!document.querySelector(s), turn);
-    const before = await page.evaluate(s => document.querySelector(s).textContent, turn);
-    await page.click(turn);
-    await wait(page, (s, label) => document.querySelector(s)?.textContent !== label, turn, before);
+  if (method === "lot") {
+    const paper = "[data-answer] [data-omen]";
+    const poem = await page.evaluate(s => {
+      const el = document.querySelector(s);
+      const interactive = 'button, a[href], [role="button"], [data-passage]';
+      return {
+        interactive: !!(el.closest(interactive) || el.querySelector(interactive) ||
+          document.querySelector('[data-answer] button[aria-label*="签诗"]')),
+        lines: [...el.querySelectorAll("span[data-verse]")].map(verse => verse.innerText.trim()),
+      };
+    }, paper);
+    assert.deepEqual(poem, { interactive: false, lines: lotByNumber(current.number).poem });
+    await click(page, paper + " span[data-verse]");
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    assert.ok(await page.evaluate(s => !!document.querySelector(s) && !document.querySelector("dialog[open]"), paper),
+      "The poem must stay on the answer page without opening a dialog");
   } else {
-    const control = method === "lot" ? "[data-couplet]" : "[data-toss]";
-    const inactive = 'dialog[open] ' + control + '[aria-pressed="false"]';
-    await wait(page, s => !!document.querySelector(s), inactive);
-    const attr = method === "lot" ? "data-couplet" : "data-toss";
-    const value = await page.evaluate((s, a) => document.querySelector(s).getAttribute(a), inactive, attr);
-    await page.click(inactive);
-    await wait(page, (a, v) => document.querySelector('dialog[open] [aria-pressed=true]')?.getAttribute(a) === v, attr, value);
+    await click(page, '[data-answer] button[aria-label^="' + details[method] + '"]');
+    if (method === "tarot") {
+      const turn = 'dialog[open] [role=group] button[aria-pressed=false]';
+      await wait(page, s => !!document.querySelector(s), turn);
+      const before = await page.evaluate(s => document.querySelector(s).textContent, turn);
+      await page.click(turn);
+      await wait(page, (s, label) => document.querySelector(s)?.textContent !== label, turn, before);
+    } else {
+      const inactive = 'dialog[open] [data-toss][aria-pressed="false"]';
+      await wait(page, s => !!document.querySelector(s), inactive);
+      const value = await page.evaluate(s => document.querySelector(s).dataset.toss, inactive);
+      await page.click(inactive);
+      await wait(page, v => document.querySelector('dialog[open] [data-toss][aria-pressed=true]')?.dataset.toss === v, value);
+    }
+    await click(page, 'dialog[open] button[aria-label="关闭"]');
+    await wait(page, () => !document.querySelector("dialog[open]"));
   }
-  await click(page, 'dialog[open] button[aria-label="关闭"]');
-  await wait(page, () => !document.querySelector("dialog[open]"));
   await click(page, "[data-return]");
   await hall(page);
   assert.equal(await page.evaluate(() => document.querySelectorAll("[data-pavilion] canvas").length), 0,
     "A canvas remained after closing the reading");
   report.rounds[method]++;
-  console.log("OK", round, method, "answer → detail → hall");
+  console.log("OK", round, method, method === "lot" ? "poem → hall" : "answer → detail → hall");
 }
 
 function trends(samples, start = 5, end = 20) {

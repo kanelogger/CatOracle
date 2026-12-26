@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Music2 } from "lucide-react";
 import type { Phase } from "./hosts";
 import { listenForCoin } from "./foley";
+import { listenForVoice } from "./cat-voice";
 import styles from "./pavilion.module.css";
 
 /** Relative gain, independent of the current scene's fade. The first few
@@ -48,15 +49,16 @@ export function Music({ phase, paused }: { phase: Phase; paused: boolean }) {
   useEffect(() => {
     const track = player.current;
     if (!on || !track) return;
-    const initial = track.volume;
-    const target = paused ? 0.18 : phase === "ritual" ? 0.27 : phase === "gate" ? 0.52 : 0.39;
-    const started = performance.now();
+    let initial = track.volume;
+    let target = paused ? 0.18 : phase === "ritual" ? 0.27 : phase === "gate" ? 0.52 : 0.39;
+    let started = performance.now(), duration = 560;
     let dip = coinEnvelope();
     let frame = 0;
     // A single writer avoids racing the scene transition against a strike.
     const mix = () => {
       const now = performance.now();
-      const progress = Math.min(1, (now - started) / 560);
+      const t = Math.min(1, (now - started) / duration);
+      const progress = t * t * (3 - 2 * t);
       const gain = dip.gain(now);
       track.volume = (initial + (target - initial) * progress) * gain;
       if (progress < 1 || gain < 1) frame = requestAnimationFrame(mix);
@@ -69,6 +71,18 @@ export function Music({ phase, paused }: { phase: Phase; paused: boolean }) {
           mix();
         })
       : undefined;
+    // Leave about 5 dB of space under a call. Rebase the fade on the
+    // current volume so an interrupted meow doesn't bounce the score.
+    const stopVoice = phase === "ask" && !paused
+      ? listenForVoice((playing) => {
+          cancelAnimationFrame(frame);
+          initial = track.volume;
+          target = playing ? 0.22 : 0.39;
+          started = performance.now();
+          duration = playing ? 115 : 340;
+          if (!document.hidden) mix();
+        })
+      : undefined;
     const visibility = () => {
       cancelAnimationFrame(frame);
       if (document.hidden) {
@@ -76,15 +90,16 @@ export function Music({ phase, paused }: { phase: Phase; paused: boolean }) {
         track.pause();
       } else {
         mix();
-        void track.play().catch(() => {
-          if (player.current === track) setOn(false);
+        void track.play().catch((error) => {
+          if (error.name !== "AbortError" && player.current === track) setOn(false);
         });
       }
     };
-    if (!document.hidden) mix();
+    if (!document.hidden && !frame) mix();
     document.addEventListener("visibilitychange", visibility);
     return () => {
       stop?.();
+      stopVoice?.();
       cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", visibility);
     };

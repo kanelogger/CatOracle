@@ -9,7 +9,7 @@ export type PortraitLayers = {
   material: Method | "local";
 };
 type Frame =
-  | { image: ImageBitmap; attachments: number[] }
+  | { image: ImageBitmap; attachments: number[]; renderer: string }
   | { ready: true }
   | { layers: PortraitLayers }
   | { failed: "photo" | "sheet" };
@@ -85,6 +85,7 @@ export function portraitMotion(holder: HTMLElement, image: HTMLImageElement, met
   let startPose = neutral,
     displayed = neutral;
   let pending: Pose = neutral;
+  let pendingAction: Gesture = "greet";
   let aperture = 0;
   let reach = 1, nextReach = 1;
   function reset() {
@@ -111,6 +112,7 @@ export function portraitMotion(holder: HTMLElement, image: HTMLImageElement, met
     }
     lastTick = time;
     waiting = true;
+    pendingAction = action;
     pending = posture(method, action, t, direction, startPose, reach);
     pending.aperture = aperture;
     worker.postMessage({ pose: pending });
@@ -188,13 +190,18 @@ export function portraitMotion(holder: HTMLElement, image: HTMLImageElement, met
     }
     if ("ready" in data) {
       ready = true;
-      started = performance.now();
-      schedule();
+      const now = performance.now();
+      // A stroke can arrive while the photo and rig are being prepared.
+      // Keep its side and pressure, and send the first moving pose now.
+      started = action === "pet" ? Math.max(started, now - 50) : now;
+      if (action === "pet" && now - started >= 15.5) update(now);
+      else schedule();
       return;
     }
     try {
       target.clearRect(0, 0, w, h);
       target.drawImage(data.image, 0, 0);
+      if (panel.dataset.renderer !== data.renderer) panel.dataset.renderer = data.renderer;
       // Settle into the unlit, neutral plate as velocity approaches zero.
       const rotation =
         Math.abs(pending.yaw) + Math.abs(pending.pitch) + Math.abs(pending.roll) + Math.abs(pending.crescent);
@@ -210,7 +217,7 @@ export function portraitMotion(holder: HTMLElement, image: HTMLImageElement, met
       }
       displayed = pending;
       waiting = false;
-      if (panel.dataset.body !== action) panel.dataset.body = action;
+      if (panel.dataset.body !== pendingAction) panel.dataset.body = pendingAction;
       schedule();
     } finally {
       data.image.close();

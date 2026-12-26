@@ -165,7 +165,7 @@ function layer(w: number, h: number) {
   a.height = h;
   return a;
 }
-let moonTex: HTMLCanvasElement | undefined;
+let moonTex: HTMLCanvasElement[] | undefined;
 function* prepareMoon() {
   if (moonTex) return;
   const a = layer(420, 420),
@@ -233,7 +233,15 @@ function* prepareMoon() {
     c.stroke();
   }
   disc(c, 191, 328, 5, "#fff9dc");
-  moonTex = a;
+  // Prefilter the alpha at the limb together with the high-frequency crater
+  // detail. On a phone the full 420 px texture can cover fewer than 60 px.
+  const levels = [a];
+  for (const size of [210, 105, 53, 27]) {
+    const next = layer(size, size);
+    next.getContext("2d")!.drawImage(levels[levels.length - 1], 0, 0, size, size);
+    levels.push(next);
+  }
+  moonTex = levels;
 }
 function peak(c: Ctx, row: number, points: number[][], ink: string, base: string, rough: number, pines: number) {
   const rnd = seed(24 + row);
@@ -637,7 +645,11 @@ function source(c: Ctx, scene: Scene, x: number, y: number, R: number, ratio: nu
     emblem(c, scene.emblemId, R);
   } else if (scene.light === "moon") {
     glow(c, 0, 0, R * 1.32, R * 1.32, "#fffbc2d4");
-    c.drawImage(moonTex!, -R, -R, R * 2, R * 2);
+    const diameter = R * 2 * c.canvas.height / H;
+    const levels = moonTex!;
+    let level = 0;
+    while (level + 1 < levels.length && levels[level].width > 1.65 * diameter) level++;
+    c.drawImage(levels[level], -R, -R, R * 2, R * 2);
   } else if (scene.light === "sun") {
     sunset(c, R);
   } else if (scene.light === "star") {
@@ -901,12 +913,21 @@ function air(c: Ctx, scene: Scene, t: number, ratio: number) {
       }
       c.scale(ratio * (0.47 + n), 0.48 + n);
       c.rotate(phase + t * (air === "wind" ? 3 : 1.4));
-      c.scale(1, 0.78 + 0.24 * sway);
-      c.fillStyle = air === "wind" ? (celestial ? "#e8e6ff" : "#bddc9a") : i % 2 ? "#ffe3c6" : "#ffb4a4";
+      const tilt = sin(phase + t * (1.8 + n * 2.2));
+      c.scale(1, .16 + .82 * Math.abs(tilt));
+      const leaf = air === "wind";
+      c.fillStyle = leaf ? (celestial ? "#e8e6ff" : "#bddc9a") : i % 2 ? "#ffe3c6" : "#ffb4a4";
       c.beginPath();
       c.moveTo(-10, 0);
-      c.quadraticCurveTo(-2, -8, 9, -2);
-      c.quadraticCurveTo(-1, 9, -10, 0);
+      c.bezierCurveTo(-6, -5, 2, -7, 10, -2);
+      c.quadraticCurveTo(-3, 8, -10, 0);
+      c.fill();
+      c.globalAlpha *= .26 + .4 * tilt * tilt;
+      c.fillStyle = tilt < 0 ? "#fff8cb" : leaf ? "#617957" : "#cf7660";
+      c.beginPath();
+      c.moveTo(-10, 0);
+      c.quadraticCurveTo(-2, 2, 10, -2);
+      c.quadraticCurveTo(-3, 8, -10, 0);
       c.fill();
       c.restore();
     } else if (air === "snow") {
@@ -1158,6 +1179,7 @@ function* prepare(
   width: number,
   height: number,
   plate?: HTMLImageElement,
+  paper?: HTMLImageElement,
 ): Generator<void, Attach> {
   const density = Math.min(devicePixelRatio, 1.65, 1920 / width, 1440 / height);
   const pixelW = Math.max(1, Math.round(width * density));
@@ -1168,7 +1190,7 @@ function* prepare(
   // dial's outermost ticks (199/120 of the orb radius) as well as its glow.
   const isDial = scene.realm === "changes";
   const portraitCard = scene.realm === "tarot" && width / height <= 1.05;
-  const targetX = W * (portraitCard ? 0.717 : mobile ? (isDial ? 0.844 : 0.81) : isDial ? 0.393 : 0.397);
+  const targetX = W * (portraitCard ? 0.717 : mobile ? (isDial ? 0.844 : 0.81) : isDial ? 0.399 : 0.397);
   const targetY = portraitCard
     ? H * (68 + Math.min(width * 0.12, height * 0.063)) / height
     : mobile ? H * 0.206 : scene.light === "sun" ? 368 : 284;
@@ -1221,7 +1243,7 @@ function* prepare(
     if (scene.realm === "festival") sky(bank, scene);
     yield* landscape(bank, scene, ratio);
   }
-  const lamps = scene.lotLevel ? yield* festivalLights(scene.lotLevel, scene.id, W / ratio, H, mobile, crop) : null;
+  const lamps = scene.lotLevel ? yield* festivalLights(scene.lotLevel, scene.id, W / ratio, H, mobile, crop, paper) : null;
   const reflection = isDial ? yield* lakeLight(coast, scene, waterScale, targetX, radius * ratio, mobile) : null;
   if (scene.light === "moon" && scene.emblemId === null) yield* prepareMoon();
   yield;
@@ -1242,13 +1264,6 @@ function* prepare(
     canvas.width = pixelW;
     canvas.height = pixelH;
     c.setTransform(pixelW / W, 0, 0, pixelH / H, 0, 0);
-    const shade = mobile ? c.createLinearGradient(0, 300, 0, H) : c.createLinearGradient(810, 0, 1700, 0);
-    shade.addColorStop(0, "#03122400");
-    shade.addColorStop(0.32, "#02102882");
-    shade.addColorStop(1, "#030d20d8");
-    const edge = c.createRadialGradient(880, 415, 455, 890, 470, 1100);
-    edge.addColorStop(0, "#00061100");
-    edge.addColorStop(1, "#010510aa");
     return (elapsed: number) => {
       const t = readingTime(elapsed);
       const k = 1 - (1 - clip(t / 1.55)) ** 3;
@@ -1258,7 +1273,6 @@ function* prepare(
         y = (1 - k) * (scene.light === "sun" ? 538 : 410) + targetY * k;
       const R = radius * (0.32 + 0.68 * k);
       if (skyPlate) {
-        c.drawImage(skyPlate, 0, 0, W, level);
         if (plate) {
           c.drawImage(coast, 0, 0, W, H);
           c.globalAlpha = 0.27;
@@ -1266,7 +1280,7 @@ function* prepare(
           c.drawImage(skyPlate, 0, 0, W, level);
           c.globalAlpha = 1;
           c.globalCompositeOperation = "source-over";
-        }
+        } else c.drawImage(skyPlate, 0, 0, W, level);
         source(c, scene, x, y, R, ratio);
         if (!plate) c.drawImage(coast, 0, 0, W, H);
         if (mistSize) {
@@ -1317,16 +1331,12 @@ function* prepare(
       } else reflection?.(c, t, x, R * ratio);
       c.restore();
       air(c, scene, t, ratio);
-      c.fillStyle = shade;
-      c.fillRect(0, 0, W, H);
       if (!plate && scene.realm !== "festival") {
         branch(c, -45, 49, 1.05, 0.07, t);
         branch(c, -33, 185, 0.63, 0.08, t);
         branch(c, 1974, 5, -0.98, -0.23, t);
         branch(c, 1917, 81, -0.67, -0.5, t);
       }
-      c.fillStyle = edge;
-      c.fillRect(0, 0, W, H);
     };
   };
 }
@@ -1336,22 +1346,26 @@ function* prepare(
 function prepareJob(scene: Scene, width: number, height: number) {
   let iterator: ReturnType<typeof prepare> | undefined;
   const imageName = environment(scene);
-  let plate: HTMLImageElement | undefined;
+  let plate: HTMLImageElement | undefined, paper: HTMLImageElement | undefined;
   const deadline = performance.now() + 180;
-  let decoding = !!imageName;
-  if (imageName) {
+  let decoding = 0;
+  function load(name: string, assign: (image: HTMLImageElement) => void) {
+    decoding++;
     const img = new Image();
-    img.src = "/art/pavilion/" + imageName + ".webp";
+    img.src = "/art/pavilion/" + name + ".webp";
     void img
       .decode()
       .then(() => {
-        if (!iterator && !done) plate = img;
+        if (!iterator && !done) assign(img);
       })
       .catch(() => {})
       .finally(() => {
-        decoding = false;
+        decoding--;
       });
   }
+  if (imageName) load(imageName, image => { plate = image; });
+  if (scene.realm === "festival" && scene.air !== "rain" && scene.air !== "snow")
+    load("lantern", image => { paper = image; });
   let frame = 0,
     done = false;
   let finish!: (attach: Attach | undefined) => void;
@@ -1365,7 +1379,7 @@ function prepareJob(scene: Scene, width: number, height: number) {
       resume();
       return;
     }
-    iterator ??= prepare(scene, width, height, plate);
+    iterator ??= prepare(scene, width, height, plate, paper);
     const end = performance.now() + 3.5;
     do {
       const next = iterator.next();
@@ -1388,6 +1402,7 @@ function prepareJob(scene: Scene, width: number, height: number) {
     pause();
     done = true;
     plate = undefined;
+    paper = undefined;
     iterator = undefined;
     finish(undefined);
   }
@@ -1404,19 +1419,39 @@ function discard() {
   window.clearTimeout(expiry);
 }
 
-/** Nonblocking. Never await this before revealing an answer. */
-export function warmSky(outcome: Outcome): Promise<void> {
-  if (typeof window === "undefined" || document.hidden) return Promise.resolve();
+function reserve(outcome: Outcome) {
+  if (typeof window === "undefined" || document.hidden) return;
   const scene = sceneFor(outcome);
   const w = window.innerWidth,
     h = window.innerHeight;
   if (!warm?.matches(scene, w, h)) {
     discard();
     warm = prepareJob(scene, w, h);
-    expiry = window.setTimeout(discard, 5000);
   }
+  window.clearTimeout(expiry);
   warm.resume();
-  return warm.ready.then(() => {});
+  return warm;
+}
+
+/** Nonblocking. Never await this before revealing an answer. */
+export function warmSky(outcome: Outcome): Promise<void> {
+  const job = reserve(outcome);
+  if (!job) return Promise.resolve();
+  expiry = window.setTimeout(discard, 5000);
+  return job.ready.then(() => {});
+}
+
+// Keep one procedural sky for as long as this card is in hand. A flip can
+// hand it directly to Sky, even after a long pause. Returning the card or
+// exiting the table must also cancel work that is already in progress.
+export function warmCardSky(card: Extract<Outcome, { method: "tarot" }>) {
+  const job = reserve(card);
+  if (!job) return;
+  return (revealed: boolean) => {
+    if (warm !== job) return; // Already taken by Sky, or superseded.
+    if (revealed) expiry = window.setTimeout(discard, 5000);
+    else discard();
+  };
 }
 
 function takeJob(scene: Scene, width: number, height: number) {
@@ -1501,8 +1536,7 @@ export function Sky({ outcome, paused = false }: { outcome: Outcome; paused?: bo
       prev = performance.now();
       schedule();
     };
-    // Attach the prepared image during layout so the browser can capture the
-    // first landscape frame for the transition along with the paper or card.
+    // Attach a prewarmed landscape before the first draw of the reading.
     let currentWidth = canvas.clientWidth,
       currentHeight = canvas.clientHeight;
     const observer = new ResizeObserver(() => {
@@ -1530,9 +1564,8 @@ export function Sky({ outcome, paused = false }: { outcome: Outcome; paused?: bo
   return (
     <>
       <canvas ref={ref} aria-hidden="true" />
-      {outcome.method === "tarot" && (
-        <div aria-hidden="true" className={styles.starShade} data-reversed={outcome.reversed} />
-      )}
+      <div aria-hidden="true" className={styles.starShade}
+        data-reversed={outcome.method === "tarot" && outcome.reversed} />
     </>
   );
 }

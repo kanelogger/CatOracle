@@ -79,6 +79,12 @@
   font-size: 22px;
   letter-spacing: 0.17em;
 }
+.head .back {
+  min-width: 46px;
+}
+.head .back svg {
+  width: 36px;
+}
 .head nav {
   gap: clamp(19px, 2.2vw, 35px);
 }
@@ -130,6 +136,8 @@
   font: 600 clamp(32px, 3.2vw, 54px)/1.35 var(--p-serif);
   letter-spacing: 0.09em;
   margin: 5px 0 10px;
+  word-break: keep-all;
+  text-wrap: balance;
 }
 .who,
 .keywords {
@@ -233,7 +241,17 @@
 .starShade[data-reversed="true"] {
   background: linear-gradient(#24133429, #24133429), var(--veil);
 }
+.game:not([data-host="tarot"]) .starShade {
+  --veil: linear-gradient(90deg, transparent 42%, #02102882 57%, #030d20d8 89%);
+  background: radial-gradient(ellipse 57% 102% at 46% 42%, transparent 41%, #010510aa), var(--veil);
+}
 @media (max-aspect-ratio: 1.05), (max-width: 790px) {
+  .game:not([data-host="tarot"]) .starShade {
+    --veil: linear-gradient(transparent 28%, #02102882 51%, #030d20d8);
+  }
+  .game[data-screen="ask"] .head {
+    background: linear-gradient(#060817cf, #06081777 39%, transparent 94%);
+  }
   .starShade {
     --veil: linear-gradient(#03061844, #03061800 25%, #0209191a 41%, #02091996 55%, #030e20ed 78%);
   }
@@ -245,7 +263,7 @@
 .story {
   position: relative;
   display: grid;
-  grid-template-columns: 44% 1fr;
+  grid-template-columns: 44% minmax(0, 1fr);
   align-items: center;
   gap: 4%;
   min-height: 100%;
@@ -268,7 +286,6 @@
 }
 .answer .readCard {
   width: min(100%, clamp(190px, 36dvh, 380px));
-  filter: drop-shadow(0 18px 30px #0006);
 }
 .readCard span:last-child:not([class]) {
   margin-top: 14px;
@@ -285,11 +302,51 @@
   margin: 0 auto;
   max-width: 740px;
 }
+/* The star-field veil already protects the type. Blurring a separate
+   shadow beneath every glyph stalls the first frame of a long reading. */
+.game[data-host="tarot"] .story article {
+  text-shadow: none;
+}
+.game[data-host="lot"] .story article { width: 100%; }
 @media (prefers-reduced-motion: no-preference) {
+  .answer[data-landing] .story article,
+  .answer[data-landing] .inspect > span {
+    animation: rise 340ms 225ms ease-out both;
+  }
+  .answer[data-landing="coins"] .cast {
+    background: none;
+    box-shadow: none;
+    isolation: isolate;
+  }
+  .answer[data-landing="coins"] .cast::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    z-index: -1;
+    background: var(--jade);
+    box-shadow: var(--elevation);
+    animation: fade 460ms both;
+  }
+  .answer[data-landing="coins"] .cast :is(strong, small, span) {
+    animation: fade 320ms 220ms both;
+  }
   .answer[data-flipping] {
     --oracle-flight: 440ms;
   }
-  .answer[data-flipping] .story article,
+  /* Paint the heading, first meaning and second meaning on separate frames
+     during the flip. The article itself stays transparent until landing. */
+  .answer[data-flipping] .story article {
+    animation:
+      rise 260ms var(--oracle-flight) ease-out backwards,
+      hideUntilLanding 110ms;
+  }
+  .answer[data-flipping] .baseMeaning {
+    animation: hideUntilLanding calc(var(--oracle-flight) / 2);
+  }
+  .answer[data-flipping] .actions {
+    animation: hideUntilLanding calc(var(--oracle-flight) + 45ms);
+  }
   .answer[data-flipping] .readCard > span {
     animation: rise 260ms var(--oracle-flight) ease-out both, hideUntilLanding var(--oracle-flight);
   }
@@ -298,17 +355,20 @@
     from, to { visibility: hidden; }
   }
 }
-.game[data-host="tarot"][data-screen="answer"] .head {
-  background: linear-gradient(#06101ff7 0%, #06101feb 56%, transparent);
+.game[data-screen="answer"] .head {
+  background: linear-gradient(#06101ff7, #06101fc2 46%, transparent);
 }
 @media (width > 790px) and (aspect-ratio > 1.05) {
   .game[data-host="tarot"] .story {
     padding-block: max(78px, 8dvh) 24px;
   }
-  .game[data-host="tarot"] .storyArt {
+  .storyArt {
     position: sticky;
     align-self: start;
     top: max(76px, calc(50dvh - min(27dvh, 285px)));
+  }
+  .game:not([data-host="tarot"]) .storyArt {
+    top: max(82px, calc(50dvh - var(--prop-height) / 2));
   }
   .game[data-host="tarot"] .baseMeaning { line-height: 1.7; }
   .game[data-host="tarot"] .query { margin: 16px 0 10px; padding-block: 10px; }
@@ -346,6 +406,7 @@
   overflow-wrap: anywhere;
   margin: 20px 0 12px;
   color: #ffe2ae;
+  text-wrap: pretty;
 }
 .query small {
   font: 15px var(--font-ui);
@@ -361,7 +422,7 @@
   margin: 10px 0;
   text-wrap: balance;
 }
-.body p:nth-child(3) {
+.body:not([data-ai-reading]) p:nth-child(3) {
   color: var(--accent);
   font-weight: 600;
 }
@@ -370,6 +431,38 @@
   color: #ded7c8aa;
   font-size: 13px;
 }
+.body[data-ai-reading] { margin: 16px 0 22px; }
+.body[data-ai-reading] h2,
+.reference summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--accent);
+  font: 600 17px/1.6 var(--p-serif);
+  letter-spacing: .1em;
+}
+.body[data-ai-reading] h2 small {
+  color: #ded7c8;
+  font: 13px var(--font-ui);
+  letter-spacing: .04em;
+}
+.body[data-ai-reading] p { text-wrap: pretty; }
+.reference {
+  border-block: 1px solid var(--rim);
+  font: 400 clamp(16px, 1.14vw, 19px)/1.8 var(--p-serif);
+  color: #f0e3ce;
+}
+.reference summary {
+  justify-content: space-between;
+  padding: 10px 0;
+  cursor: pointer;
+  list-style: none;
+}
+.reference summary::-webkit-details-marker { display: none; }
+.reference summary:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+.reference summary svg { width: 18px; height: 18px; }
+.reference[open] svg { transform: rotate(180deg); }
+.reference p { margin-bottom: 16px; }
 .typing {
   animation: pulse 1.8s infinite alternate;
 }
@@ -390,77 +483,108 @@
   min-height: 46px;
   margin: 0;
 }
+.storyArt {
+  --prop-height: clamp(282px, min(48dvh, 32vw), 520px);
+}
+.slip,
+.cast {
+  --elevation: 0 2px 2px #180f0e70, 0 12px 24px #0b040454, 0 30px 65px #03081554;
+  position: relative;
+  height: var(--prop-height);
+  box-shadow: var(--elevation);
+}
 .slip {
-  background: radial-gradient(ellipse at center, #fff7e2, #e9d6ad);
-  color: #362113;
-  box-shadow:
-    0 18px 50px #0005,
-    inset 0 0 0 9px #efdfbc,
-    inset 0 0 0 10px #926338,
-    inset 0 0 0 13px #efdfbc,
-    inset 0 0 0 14px #926338;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 12% 14%;
-  gap: 25px;
+  aspect-ratio: 2 / 3;
+  background:
+    linear-gradient(96deg, #b65a1126, transparent 30%, #fff7cf2e 64%, #ffb53922),
+    #efdcb6 url("/art/pavilion/slip.webp") center / 100% 100%;
+  color: #3c1e0e;
+  border-radius: 2px;
+  text-shadow: none;
 }
 .slip small {
-  font-size: 18px;
-  letter-spacing: 0.17em;
+  position: absolute;
+  inset: 11.8% 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .58em;
+  font: 600 clamp(14px, calc(var(--prop-height) * .05), 26px)/1.3 var(--font-slip);
+  letter-spacing: .1em;
 }
-.slip b {
-  padding: 8px 14px;
-  color: #a23422;
-  transform: rotate(-6deg);
-  border: 3px double;
-  border-radius: 6px;
-  font-size: 28px;
+.slip small::before,
+.slip small::after {
+  content: "";
+  width: 1.15em;
+  height: .24em;
+  background: #9f592c;
+  clip-path: polygon(0 44%, 80% 44%, 90% 0, 100% 50%, 90% 100%, 80% 56%, 0 56%);
 }
+.slip small::after { transform: scaleX(-1); }
 .slip > div {
+  position: absolute;
+  inset: 23% 12% auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  justify-content: space-between;
   writing-mode: vertical-rl;
-  font: 600 clamp(19px, 2vw, 35px)/1.2 var(--p-serif);
-  letter-spacing: 0.2em;
+  font: 600 calc(var(--prop-height) * .061)/1.1 var(--font-slip);
+  letter-spacing: .12em;
+  color: #27170d;
   white-space: nowrap;
 }
 .cast {
+  --jade: #0d221e url("/art/pavilion/jade.webp") center / 100% 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 3% / 2.25%;
+  background: var(--jade);
   text-align: center;
   display: grid;
-  gap: 28px;
+  grid-template-rows: auto auto auto;
+  align-content: center;
+  gap: calc(var(--prop-height) * .045);
   justify-items: center;
+  line-height: 1.3;
   text-shadow: 0 1px 9px black;
+  font-size: clamp(14px, calc(var(--prop-height) * .042), 20px);
 }
 .cast strong {
-  font-size: 34px;
-  letter-spacing: 0.18em;
+  font-size: calc(var(--prop-height) * .077);
+  letter-spacing: 0.13em;
+  color: #ffdfa3;
 }
 .hex {
   display: flex;
   flex-direction: column-reverse;
-  gap: 18px;
+  width: 85%;
 }
 .hex > div {
   display: grid;
-  grid-template-columns: 44px minmax(100px, 12vw) 44px;
+  grid-template-columns: 2.4em 1fr 2.4em;
   align-items: center;
-  gap: 15px;
+  gap: .48em;
+  height: calc(var(--prop-height) * .09);
 }
 .hex i {
-  background: linear-gradient(90deg, currentColor 45%, transparent 45% 55%, currentColor 55%);
-  height: 14px;
-  box-shadow: 0 2px 10px #09132e33;
+  background: linear-gradient(108deg, #5a371832 5%, #fff9da71 29%, transparent 54%, #62341136 81%, #ffeabb5e),
+    currentColor;
+  height: calc(var(--prop-height) * .032);
+  box-shadow: inset 0 1px 0 #fffce9bb, inset 0 -2px 1px #7137118a;
 }
-.hex [data-yang="true"] i {
-  background: currentColor;
+.hex [data-yang="false"] i {
+  mask-image: linear-gradient(90deg, black 44%, transparent 44% 56%, black 56%);
 }
 .hex [data-active="true"] {
-  color: #ffb86f;
+  color: #ffab53;
+  text-shadow: 0 0 8px #f38938ad;
 }
 .hex small {
-  font-size: 16px;
+  font-size: inherit;
+}
+@media (hover: hover) {
+  .hex > div:hover {
+    background: linear-gradient(90deg, transparent, #edb35738, transparent);
+  }
 }
 .configToastRegion {
   position: absolute;
@@ -623,7 +747,7 @@
   }
 }
 @media (max-aspect-ratio: 1.05), (max-width: 790px) {
-  .game[data-host="tarot"][data-screen="answer"] .head {
+  .game[data-screen="answer"] .head {
     background: linear-gradient(#06101ff7 0%, #06101feb 78%, transparent);
   }
   .baseMeaning { line-height: 1.7; padding-top: 12px; }
@@ -694,29 +818,23 @@
     display: none;
   }
   .storyArt {
+    --prop-height: clamp(246px, min(34dvh, 72vw), 360px);
     width: 100%;
-    margin-bottom: 30px;
+    margin-bottom: 20px;
     padding-right: 25%;
   }
   .answer .readCard {
     width: min(50vw, 31dvh, 275px);
   }
-  .slip {
-    padding: 24px 30px;
-    gap: 14px;
-  }
-  .slip small {
-    font-size: 16px;
-  }
-  .slip b {
-    font-size: 20px;
-  }
-  .slip > div {
-    gap: 10px;
-    font-size: 21px;
-  }
   .story article {
     width: 100%;
+  }
+  .identity h1 {
+    font-size: clamp(24px, 8vw, 34px);
+    letter-spacing: .045em;
+  }
+  .game[data-host="coins"] .identity h1 {
+    font-size: clamp(22px, 7.1vw, 34px);
   }
   .actions button,
   .actions button:first-child {
@@ -795,6 +913,9 @@
     line-height: 1.7;
   }
   .game[data-host="tarot"] .body p { text-wrap: pretty; }
+  .game[data-host="tarot"] [data-card-meaning] {
+    text-wrap: wrap;
+  }
 }
 /* On short phones keep the card and title compact above the full reading. */
 @media (max-height: 720px) and (max-aspect-ratio: 1.05) {
@@ -850,6 +971,24 @@
     inset: 17% 3% 3%;
   }
 }
+/* Landscape phones need the inspection link in the same view as its object.
+   A long reading can then scroll beside it without taking the link away. */
+@media (width > 790px) and (max-height: 540px) {
+  .game .story,
+  .game[data-host="tarot"] .story {
+    padding-block: 60px 24px;
+  }
+  .game[data-host] .story .storyArt {
+    --prop-height: clamp(234px, 100dvh - 120px, 298px);
+    top: max(60px, calc(50dvh - var(--prop-height) / 2));
+  }
+  .answer .inspect { gap: 10px; }
+  .answer .readCard { width: min(100%, var(--prop-height) * 2 / 3); }
+  .readCard span:last-child:not([class]) { margin-top: 8px; }
+  .identity h1 { font-size: 26px; }
+  .query { margin: 10px 0; padding: 9px 0; font-size: 17px; }
+  .mode, .actions { margin-top: 12px; }
+}
 
 .ripples {
   position: fixed;
@@ -866,11 +1005,20 @@
   width: 112px;
   height: 30px;
   border-radius: 50%;
-  border: 1px solid #ffeda9a6;
+  border: 1px solid #ffeda96b;
+  border-block-color: #fff1bac7;
   box-shadow:
+    0 2px 2px #04132a7a,
     0 -2px 6px #9cd7e830,
     0 0 6px #ffe9b852 inset;
   margin: -15px -56px;
+}
+.spark {
+  width: 13px;
+  height: 13px;
+  margin: -6.5px;
+  background: #fff6d8;
+  clip-path: polygon(50% 0, 61% 40%, 100% 50%, 60% 61%, 50% 100%, 40% 61%, 0 50%, 40% 40%);
 }
 .speck {
   color: var(--accent);
@@ -887,10 +1035,6 @@
   justify-items: center;
   text-shadow: 0 2px 7px #080708;
 }
-.inspect .slip {
-  padding: 36px 34px;
-  text-shadow: none;
-}
 .inspect > span,
 .readCard span:last-child:not([class]) {
   display: flex;
@@ -900,14 +1044,9 @@
   font-size: 17px;
   letter-spacing: 0.05em;
   color: #fff1d2;
-  filter: drop-shadow(0 1px 7px #080712);
+  text-shadow: 0 1px 3px #080712;
 }
 
-@media (max-width: 600px) {
-  .inspect .slip {
-    padding: 22px 25px;
-  }
-}
 .music {
   position: relative;
   min-width: 31px;

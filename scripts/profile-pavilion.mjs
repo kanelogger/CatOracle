@@ -316,7 +316,7 @@ async function profile(browser, mobile) {
     await delay(760);
     if (mobile) {
       await pressText("[data-seat]", host);
-      await pressText("[data-seat]", "问问" + host);
+      await tap('[data-seat="' + (coins ? 1 : 0) + '"] [data-meet]');
     } else {
       await tap('[data-wall] button[aria-label^="' + host + '"]');
     }
@@ -367,7 +367,7 @@ async function profile(browser, mobile) {
     await measure(prefix + ".choose", async () => {
       if (mobile) {
         await pressText("[data-seat]", "月见");
-        await pressText("[data-seat]", "问问月见");
+        await tap('[data-seat="2"] [data-meet]');
       } else await tap('[data-wall] button[aria-label="月见 · 塔罗"]');
       await page.waitForSelector(suggestion, { visible: true });
     }, reduced ? 175 : 710);

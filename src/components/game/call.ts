@@ -1,6 +1,6 @@
 import type { Method } from "@/lib/game";
 import { jawArc, mouths } from "./rig-motion";
-import { listenForCall } from "./foley";
+import { listenForCall } from "./cat-voice";
 
 // Measured 50 ms RMS windows of the four local calls, normalized per clip.
 // No microphone input. The quiet tail of the black cat's call is a purr.

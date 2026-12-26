@@ -191,6 +191,35 @@
   background-size: calc(167200% / 400) calc(94100% / 857);
   transform: rotateY(-89deg);
 }
+/* The tip of the plum branch crosses the hinge at (1240, 145). Keep
+   its two buds on the jamb. On the opening door use the same sliver
+   of the vertical moulding from just below the branch. */
+.twig {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .room[data-phase="hall"] .twig {
+    display: block;
+    position: absolute;
+    left: calc(121500% / 1672);
+    top: calc(13800% / 941);
+    width: calc(2500% / 1672);
+    height: calc(1600% / 941);
+    background: var(--wood) calc(121500% / 1647) calc(13800% / 925) / calc(167200% / 25) calc(94100% / 16) no-repeat;
+    clip-path: polygon(
+      4% 38%, 19% 25%, 40% 38%, 35% 19%, 44% 12%, 65% 38%, 85% 38%,
+      90% 31%, 100% 38%, 100% 66%, 73% 94%, 63% 94%, 77% 56%, 6% 50%
+    );
+  }
+  .room[data-phase="hall"] .right .twig {
+    left: auto;
+    right: 0;
+    top: calc(11200% / 857);
+    width: calc(2500% / 400);
+    height: calc(1600% / 857);
+    background-position-y: calc(15700% / 925);
+  }
+}
 .left::before,
 .right::before {
   /* A raised wooden lip on the free edge catches the lantern light. */
@@ -390,23 +419,28 @@
 }
 .catName {
   position: absolute;
-  /* The optical centre lies 56.35% up the hit area. Cap the label's
-     distance from it so a wide crop leaves the dialogue clear. */
-  bottom: max(7%, calc(56.35% - 30dvh));
+  /* The camera centres 43.65% down the hit area. Keep the name on
+     the neckline when the front edge of the desk is out of frame. */
+  top: min(59%, calc(43.65% + 16dvh));
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   display: flex;
   align-items: baseline;
   justify-content: center;
-  gap: 0.7em;
-  letter-spacing: 0.14em;
+  gap: 0.56em;
+  letter-spacing: 0.1em;
   white-space: nowrap;
   filter: drop-shadow(0 2px 5px black);
   background: linear-gradient(to right, transparent, #110e0ae0 26%, #110e0ae0 73%, transparent);
-  padding: 11px 46px;
+  padding: 2px 28px;
   color: #fff1cb;
-  transition: transform 0.24s;
+  transition: top 0.24s, transform 0.24s;
   animation: nameIn 0.32s 0.78s backwards;
+}
+.wall[data-shelf] .catName {
+  top: 107.3%;
+  transform: translateX(-50%);
+  background: linear-gradient(to right, transparent, #110e0aad 24% 76%, transparent);
 }
 @keyframes nameIn {
   from {
@@ -417,15 +451,14 @@
   animation: none;
 }
 .catName b {
-  font: 600 clamp(20px, 2.2vw, 39px) var(--p-serif);
+  font: 600 clamp(18px, 1.7vw, 26px)/1.2 var(--p-serif);
 }
 .catName small {
   color: #f4d39c;
-  font: 400 clamp(14px, 1.25vw, 21px) var(--p-serif);
+  font: 400 clamp(14px, 1.13vw, 18px)/1.2 var(--p-serif);
 }
 .hotspot[data-on="true"] .catName,
 .hotspot:focus-visible .catName {
-  transform: translate(-50%, -7px);
   color: #fff4d1;
   text-shadow: 0 0 16px #ffd479;
 }
@@ -472,11 +505,18 @@
   text-shadow: 0 2px 6px #000;
   text-wrap: balance;
 }
-.words > div {
-  animation: arrive 0.23s;
+.words .meet {
   min-width: 0;
+  min-height: 44px;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: inherit;
 }
-.words button {
+.meet span {
+  display: block;
+  animation: arrive 0.23s;
+}
+.words .turn {
   display: grid;
   place-content: center;
   padding: 8px;
@@ -484,19 +524,22 @@
   min-height: 44px;
   color: #dec396;
 }
-.dialogue .meet {
-  color: #fed69b;
-  font: 500 clamp(17px, 1.35vw, 22px) var(--p-serif);
-  letter-spacing: 0.21em;
-  padding: 10px 26px;
-  min-height: 46px;
-  border-bottom: 1px solid #bd9659a6;
-}
 .dialogue button:hover {
   color: white;
 }
+.meet:is(:hover, :focus-visible) {
+  text-shadow: 0 0 12px #ffbd5e99, 0 2px 6px #000;
+}
 .picks {
   display: none;
+}
+@media (min-width: 790px) and (min-height: 621px) and (aspect-ratio > 1.05) {
+  .dialogue {
+    bottom: 4.5%;
+  }
+  .room[data-phase="hall"] .dialogue .words {
+    padding-block: 0;
+  }
 }
 .table {
   opacity: 0;
@@ -533,10 +576,8 @@
     font-size: clamp(16px, 2.8vw, 20px);
     gap: 0;
   }
-  .words > div {
+  .words .meet {
     min-height: 3.15em;
-    display: grid;
-    align-items: center;
   }
   .picks {
     display: flex;
@@ -594,11 +635,6 @@
   .words {
     font-size: 16px;
   }
-  .meet {
-    font-size: 16px !important;
-    min-height: 36px !important;
-    padding: 3px 16px !important;
-  }
   .sign {
     gap: 1dvh;
     top: 26%;
@@ -610,43 +646,42 @@
     font-size: 14px;
   }
   .catName {
-    bottom: max(10%, calc(56.35% - 27dvh));
-    padding: 4px 22px;
+    padding: 2px 21px;
   }
   .catName b {
     font-size: 18px;
   }
 }
-.room[data-phase="ask"] .terrace {
-  filter: blur(9px);
-  transition: filter 0.14s ease-in;
-}
 .room[data-phase="ask"][data-lit="true"] .terrace {
   opacity: 0;
-  transition:
-    filter 0.14s ease-in,
-    opacity 0.03s 0.4s;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .room[data-phase="ask"][data-method="tarot"] .terrace {
+  .room[data-phase="ask"] {
+    --focus-time: 180ms;
+  }
+  .room[data-phase="ask"][data-method="tarot"] {
+    --focus-time: 230ms;
+  }
+  .room[data-phase="ask"] .passage {
+    transition-duration: var(--focus-time);
+  }
+  .room[data-phase="ask"] .terrace {
     background: var(--mist);
-    transition: filter 0.235s ease-in;
+    filter: blur(9px);
+    transition: filter var(--focus-time) ease-in;
   }
-  .room[data-phase="ask"][data-method="tarot"][data-lit="true"] .terrace {
+  .room[data-phase="ask"][data-lit="true"] .terrace {
     transition:
-      filter 0.235s ease-in,
-      opacity 0.03s 0.5s;
+      filter var(--focus-time) ease-in,
+      opacity 30ms calc(var(--focus-time) + 250ms);
   }
-  .room[data-phase="ask"][data-method="tarot"] .wall {
+  .room[data-phase="ask"] .wall {
     transform: var(--portrait-view, var(--hall-view));
-    transition: transform 0.233s cubic-bezier(0.4, 0.05, 0.32, 1);
+    transition: transform var(--focus-time) cubic-bezier(0.4, 0.05, 0.32, 1);
     mask-image:
       linear-gradient(transparent, #000 9%, #000 86%, transparent),
-      linear-gradient(90deg, #000 87%, transparent 99.8%);
+      linear-gradient(90deg, transparent, #000 12%, #000 87%, transparent);
     mask-composite: intersect;
-  }
-  .room[data-phase="ask"][data-method="tarot"] .parlor {
-    animation-delay: 0.26s;
   }
 }
 .room[data-phase="ritual"] .terrace {
@@ -663,7 +698,7 @@
   background-size: cover;
   background-repeat: no-repeat;
   background-position: 29% 38%;
-  animation: roomIn 0.215s 0.14s ease-out backwards;
+  animation: roomIn 215ms calc(var(--focus-time, 0ms) + 30ms) ease-out backwards;
   pointer-events: none;
 }
 @keyframes roomIn {
@@ -714,7 +749,7 @@
   .catName,
   .dialogue,
   .parlor,
-  .words > div {
+  .meet span {
     animation: none;
   }
   .gate,
@@ -734,6 +769,14 @@
     linear-gradient(to bottom, #12060069, transparent 42%, #13070096), url(/art/pavilion/wood.webp);
   filter: none;
 }
+/* At the tube's low viewing angle, keep the plum branch in the foreground
+   and crop out the overhead view of the steamer on the far right. */
+@media (min-aspect-ratio: 1.32) {
+  .room[data-method="lot"] .table {
+    background-size: cover, max(118vw, 178dvh) auto;
+    background-position: center, 9% bottom;
+  }
+}
 .room[data-method="coins"] .table {
   background-image:
     linear-gradient(to bottom, #020d1969, transparent 42%, #020b1696), url(/art/pavilion/stone.webp);
@@ -751,10 +794,11 @@
 .hotspot[data-on="true"] .catName:before {
   content: "";
   position: absolute;
-  width: 9px;
-  height: 9px;
+  width: 6px;
+  height: 6px;
   background: #ffdf8b;
-  top: -8px;
+  top: calc(50% - 3px);
+  left: 10px;
   rotate: 45deg;
   box-shadow: 0 0 13px #e6b35c;
 }

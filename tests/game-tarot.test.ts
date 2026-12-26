@@ -1,11 +1,53 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { RevealedCard } from "../src/components/game/tarot";
+import { warmCardSky, warmSky } from "../src/components/game/sky";
 import { fanLayout, shuffledDeck, sweptSlot, turnOnRelease } from "../src/components/game/tarot-deck";
 import { TAROT } from "../src/lib/ritual/tarot";
 
 describe("Moon's tarot table", () => {
+  it("warms one procedural sky and only hands it to a matching card, orientation and viewport", async () => {
+    const photos = vi.fn();
+    let frame = 0;
+    const pending = new Set<number>();
+    const screen = { innerWidth: 390, innerHeight: 844, setTimeout: vi.fn(), clearTimeout: vi.fn() };
+    vi.stubGlobal("window", screen);
+    vi.stubGlobal("document", { hidden: false });
+    vi.stubGlobal("Image", photos);
+    vi.stubGlobal("requestAnimationFrame", () => { pending.add(++frame); return frame; });
+    vi.stubGlobal("cancelAnimationFrame", (id: number) => pending.delete(id));
+    const card = { method: "tarot", index: 17, reversed: false } as const;
+    try {
+      const first = warmCardSky(card)!;
+      expect(pending).toEqual(new Set([1]));
+      const turned = warmCardSky({ ...card, reversed: true })!;
+      first(false);
+      expect(pending).toEqual(new Set([2]));
+      const changed = warmCardSky({ ...card, reversed: true, index: 18 })!;
+      turned(false);
+      expect(pending).toEqual(new Set([3]));
+      changed(false);
+      expect(pending.size).toBe(0);
+
+      const small = warmCardSky(card)!;
+      screen.innerWidth = 1440;
+      const large = warmCardSky(card)!;
+      small(false);
+      expect(pending).toEqual(new Set([5]));
+      expect(screen.setTimeout).not.toHaveBeenCalled();
+      large(true);
+      const handoff = warmSky(card);
+      expect(frame).toBe(5);
+      expect(photos).not.toHaveBeenCalled();
+      screen.setTimeout.mock.calls.at(-1)![0]();
+      await handoff;
+      expect(pending.size).toBe(0);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it.each([false, true])("renders a readable result before the illustration loads (reversed: %s)", reversed => {
     const card = TAROT[18];
     const html = renderToStaticMarkup(createElement(RevealedCard, { index: card.index, reversed }));
@@ -100,6 +142,16 @@ describe("Moon's tarot table", () => {
       expect(sweptSlot(layout, sixth, x)).toBe(last - 1);
       expect(sweptSlot(layout, sixth, x, last)).toBe(last);
       expect(sweptSlot(layout, last, slots[sixth].hitX, (sixth + count) % 22)).toBe(sixth);
+    }
+  });
+
+  it("keeps a moving selection on the starting row through reversals and a final off-row release", () => {
+    const layout = fanLayout(374, 543);
+    const { slots } = layout;
+    let current = 21;
+    for (const [hit, expected] of [[16, 16], [2, 13], [19, 19], [9, 20], [5, 16]]) {
+      current = sweptSlot(layout, current, slots[hit].hitX, hit);
+      expect(current).toBe(expected);
     }
   });
 });

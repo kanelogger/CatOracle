@@ -86,6 +86,39 @@ export function coinAttackGain(power: number, rebound: boolean) {
   return rebound ? base : base * (1.055 + 0.16 * (1 - power));
 }
 
+/** A damped sinusoid obeys a second-order recurrence. Compute each mode's
+ * coefficients once instead of evaluating sin and exp on the click thread
+ * for every sample of every mode (the gate has 19 overlapping impacts). */
+export function addImpact(
+  samples: Float32Array, rate: number, start: number, amplitude: number,
+  frequencies: number[], decay: number, grit: number, noise: () => number,
+) {
+  const end = Math.min(samples.length, start + Math.ceil(rate * decay * 7));
+  const attackStep = Math.exp(-4200 / rate);
+  const noiseStep = Math.exp(-1 / (rate * 0.004));
+  let attack = 1, release = amplitude * grit * 3.4, previous = 0;
+  for (let j = start; j < end; j++) {
+    previous = previous * 0.31 + noise() * 0.69;
+    samples[j] += previous * release * (1 - attack);
+    attack *= attackStep;
+    release *= noiseStep;
+  }
+  for (let i = 0; i < frequencies.length; i++) {
+    const angle = (2 * Math.PI * frequencies[i]) / rate;
+    const radius = Math.exp(-(1 + i * 0.23) / (rate * decay));
+    const a = 2 * radius * Math.cos(angle), b = radius * radius;
+    let last = 0, value = radius * Math.sin(angle) * amplitude * (1 - grit * 0.47) / (1 + i * 0.47);
+    attack = attackStep;
+    for (let j = start + 1; j < end; j++) {
+      samples[j] += value * (1 - attack);
+      const next = a * value - b * last;
+      last = value;
+      value = next;
+      attack *= attackStep;
+    }
+  }
+}
+
 /** A short train of filtered internal reflections in the bamboo tube.
  * A loose stick on the table has no cavity, just a rounded attack. */
 export function bambooResponse(samples: Float32Array, rate: number, inTube: boolean) {
