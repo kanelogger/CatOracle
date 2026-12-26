@@ -1,25 +1,25 @@
 # 模型接入说明
 
-CatOracle 使用 OpenAI 兼容的 Chat Completions。访客在「请神」页填写自己的 API Key；浏览器请求本站，由服务端转发到白名单内的模型服务。
+「上玄月」使用 OpenAI 兼容的 Chat Completions。访客在「请神」页填写自己的 API Key。浏览器向本站发出请求，由服务端转发到白名单内的模型服务。
 
-共享预设在 [`src/lib/providers.ts`](../src/lib/providers.ts)；服务端主机名白名单由预设主机 + 环境变量 `EXTRA_MODEL_HOSTS` 生成（见 [`src/lib/server/providers.ts`](../src/lib/server/providers.ts)）。请求选项（是否 `json_object`、额外 body）按 **Base URL 的主机名** 匹配预设，不信任客户端传来的「服务商」标签。
+共享预设在 [`src/lib/providers.ts`](../src/lib/providers.ts)；服务端主机名白名单由预设主机 + 环境变量 `EXTRA_MODEL_HOSTS` 生成（见 [`src/lib/server/providers.ts`](../src/lib/server/providers.ts)）。服务商的附加请求选项按 **Base URL 的主机名** 匹配预设，不信任客户端传来的「服务商」标签。
 
 ## 内置预设
 
-| 预设 | Base URL | JSON 模式 | 备注 |
-| --- | --- | --- | --- |
-| DeepSeek | `https://api.deepseek.com` | 是 | 默认；`extraBody` 关闭 thinking；建议 `deepseek-flash` |
-| OpenAI | `https://api.openai.com/v1` | 是 | |
-| OpenRouter | `https://openrouter.ai/api/v1` | 否 | |
-| 硅基流动 | `https://api.siliconflow.cn/v1` | 否 | |
-| 阿里云百炼 | `https://dashscope.aliyuncs.com/compatible-mode/v1` | 否 | |
-| Moonshot Kimi | `https://api.moonshot.cn/v1` | 否 | |
-| 智谱 BigModel | `https://open.bigmodel.cn/api/paas/v4` | 否 | |
-| 火山方舟 | `https://ark.cn-beijing.volces.com/api/v3` | 否 | 填方舟模型 ID / 推理接入点 |
-| Google Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` | 否 | |
-| 自定义 | 访客自填 | 否* | 主机名须已在白名单 |
+| 预设 | Base URL | 备注 |
+| --- | --- | --- |
+| DeepSeek | `https://api.deepseek.com` | 默认；`extraBody` 关闭 thinking；建议 `deepseek-flash` |
+| OpenAI | `https://api.openai.com/v1` | |
+| OpenRouter | `https://openrouter.ai/api/v1` | |
+| 硅基流动 | `https://api.siliconflow.cn/v1` | |
+| 阿里云百炼 | `https://dashscope.aliyuncs.com/compatible-mode/v1` | |
+| Moonshot Kimi | `https://api.moonshot.cn/v1` | |
+| 智谱 BigModel | `https://open.bigmodel.cn/api/paas/v4` | |
+| 火山方舟 | `https://ark.cn-beijing.volces.com/api/v3` | 填方舟模型 ID / 推理接入点 |
+| Google Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` | |
+| 自定义 | 访客自填 | 主机名须已在白名单 |
 
-\* 自定义地址若主机名碰巧等于某预设，仍会套用该预设的请求选项。
+自定义地址若主机名碰巧等于某预设，仍会套用该预设的请求选项。
 
 DeepSeek 计费与模型名以官方为准：[模型与价格](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)。
 
@@ -32,12 +32,12 @@ Base URL 可含服务商要求的路径前缀（如 `/v1`），不要写到 `/ch
 | 问卦 | `POST /chat/completions` | `stream: true` 的 SSE，正文在 `choices[0].delta.content` |
 | 获取模型列表 | `GET /models` | `data` 数组；用于设置页点选，缺模型 ID 时不强制失败 |
 
-鉴权均为 `Authorization: Bearer …`。占卜请求会带上作法结果 `draw`；支持 JSON 模式的预设会加 `response_format: { type: "json_object" }`。
+鉴权均为 `Authorization: Bearer …`。浏览器向 `POST /api/consult` 提交一种结果（`outcome`）。服务端从本地表中还原对应的签诗、卦象或牌义，请模型用普通文字解读。浏览器逐行接收 JSON，每行包含一段正文、结束标记或错误信息。
 
 ## 扩展白名单与新预设
 
 1. **临时放行域名**：部署环境设置 `EXTRA_MODEL_HOSTS=api.example.com,other.example.com`（精确主机名，小写，逗号分隔）。
-2. **做成正式预设**：在 `PROVIDER_PRESETS` 增加一项（`baseUrl`、`jsonMode`、`extraBody`、文档链接等），重新构建。主机名会自动进入白名单。
+2. **做成正式预设**：在 `PROVIDER_PRESETS` 增加一项（`baseUrl`、`extraBody`、文档链接等），重新构建。主机名会自动进入白名单。
 
 服务地址必须是 HTTPS、443 端口，不能带账号密码、query 或 hash。服务端不跟随上游重定向，也不做任意 URL 代理。不要改成「信任访客任意域名」或后缀/通配匹配。
 
@@ -53,4 +53,4 @@ Base URL 可含服务商要求的路径前缀（如 `/v1`），不要写到 `/ch
 
 ## 费用与验收
 
-调用费用按各服务商规则从访客账户扣除；聊天订阅不等于 API 额度。本仓库不预置真实 Key；自动化测试使用模拟响应。上线后请用自己的 Key 验收：连接、流式生成、中断、错误提示、JSON 签文解析。
+调用费用按各服务商规则从访客账户扣除；聊天订阅不等于 API 额度。本仓库不预置真实 Key；自动化测试使用模拟响应。上线后请用自己的 Key 验收：连接、流式生成、中断、错误提示、签匣回看。

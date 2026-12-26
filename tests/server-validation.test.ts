@@ -1,8 +1,7 @@
-import { describe, expect, it } from "vitest";
-import { DEMO_DRAW as SAMPLE_DRAW } from "../src/lib/demo";
+import { describe, expect, it, vi } from "vitest";
+import { handleConsult } from "../src/lib/game/consult";
 import {
   ApiError,
-  parseOracleInput,
   parseTestInput,
   readLimitedBody,
   readRequestJson,
@@ -16,36 +15,52 @@ const config = {
   apiKey: "test-key-for-unit-test",
 };
 
+function consultation(question: string, date?: string) {
+  return new Request("https://cats.example/api/consult", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question, date, config, outcome: { method: "lot", number: 24 } }),
+  });
+}
+
 describe("request validation", () => {
-  it("trims valid input and preserves an optional real calendar date", () => {
-    expect(
-      parseOracleInput({
-        draw: SAMPLE_DRAW,
-        question: " 明天适合去看猫吗？ ",
-        date: "2028-02-29",
-        config,
-      }),
-    ).toEqual({
+  it("trims valid input and preserves an optional real calendar date", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(
+      'data: {"choices":[{"delta":{"content":"好"}}]}\n\ndata: [DONE]\n\n',
+      { headers: { "Content-Type": "text/event-stream" } },
+    ));
+    const response = await handleConsult(consultation(" 明天适合去看猫吗？ ", "2028-02-29"), fetcher);
+    expect(response.status).toBe(200);
+    await response.text();
+    const [url, init] = fetcher.mock.calls[0];
+    expect(String(url)).toBe(config.baseUrl + "/chat/completions");
+    expect(new Headers(init?.headers).get("authorization")).toBe("Bearer " + config.apiKey);
+    const sent = JSON.parse(init?.body as string);
+    expect(sent.model).toBe(config.model);
+    expect(sent.messages[0].content).toContain("第 24 签");
+    expect(JSON.parse(sent.messages[1].content)).toEqual({
       question: "明天适合去看猫吗？",
       date: "2028-02-29",
-      draw: SAMPLE_DRAW,
-      config,
     });
   });
 
   it.each(["2026-02-29", "2026-13-01", "明天"])(
     "rejects invalid date %s",
-    (date) => {
-      expect(() =>
-        parseOracleInput({ draw: SAMPLE_DRAW, question: "猫咪今天开心吗？", date, config }),
-      ).toThrow(ApiError);
+    async (date) => {
+      const fetcher = vi.fn<typeof fetch>();
+      const response = await handleConsult(consultation("猫咪今天开心吗？", date), fetcher);
+      expect(response.status).toBe(400);
+      expect(fetcher).not.toHaveBeenCalled();
     },
   );
 
   it.each(["", " ", "猫".repeat(1201)])(
     "rejects empty or oversized questions",
-    (question) => {
-      expect(() => parseOracleInput({ draw: SAMPLE_DRAW, question, config })).toThrow(ApiError);
+    async (question) => {
+      const fetcher = vi.fn<typeof fetch>();
+      const response = await handleConsult(consultation(question), fetcher);
+      expect(response.status).toBe(400);
+      expect(fetcher).not.toHaveBeenCalled();
     },
   );
 
@@ -63,7 +78,7 @@ describe("request validation", () => {
 
   it("allows same-origin JSON but blocks cross-site requests and non-JSON content", () => {
     const request = (headers: Record<string, string>) =>
-      new Request("https://cats.example/api/oracle", {
+      new Request("https://cats.example/api/consult", {
         method: "POST",
         headers,
       });
@@ -97,7 +112,7 @@ describe("request validation", () => {
   });
 
   it("enforces body limits even when Content-Length is missing", async () => {
-    const request = new Request("https://cats.example/api/oracle", {
+    const request = new Request("https://cats.example/api/consult", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question: "x".repeat(25_000) }),

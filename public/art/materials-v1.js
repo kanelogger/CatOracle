@@ -1,5 +1,5 @@
 (() => {
-  const data = window.CAT_ORACLE_MATERIALS;
+  const data = window.SHANGXUANYUE_MATERIALS;
   const deck = document.getElementById("deck");
   for (const card of data.cards) {
     const figure = document.createElement("figure");

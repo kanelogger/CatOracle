@@ -1,0 +1,407 @@
+.bounds,
+.target {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: clip;
+  container-type: size;
+}
+.plane {
+  position: absolute;
+  inset: 0;
+}
+.plane i,
+.plume,
+.plume svg {
+  display: block;
+  position: absolute;
+}
+
+/* The entry and hall artwork stretch over their own moving frames. The
+   three close-ups instead follow the cover crop of room.module.css. */
+:is([data-light="lot"], [data-light="coins"], [data-light="tarot"]) .plane {
+  --x: 29%;
+  --y: 38%;
+  inset: var(--y) auto auto var(--x);
+  width: max(100cqw, calc(100cqh * 1672 / 941));
+  height: max(100cqh, calc(100cqw * 941 / 1672));
+  transform: translate(calc(-1 * var(--x)), calc(-1 * var(--y)));
+}
+.target {
+  position: fixed;
+}
+.target button {
+  position: absolute;
+  pointer-events: auto;
+  cursor: grab;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+.target button:active {
+  cursor: grabbing;
+}
+.target button span {
+  display: block;
+  position: absolute;
+  top: 98%;
+  width: max-content;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #ffe7be;
+  font: 16px/2 var(--p-serif);
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 3px #120c09;
+  padding: 2px 32px;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, #0b0808cc 18% 82%, transparent);
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.target button span b { font-weight: inherit; }
+.target button span svg { display: none; }
+@media (hover: hover) {
+  .target button:hover span {
+    opacity: 1;
+  }
+}
+.target button:focus-visible span {
+  opacity: 1;
+}
+.target .object {
+  border-radius: 12%;
+  cursor: pointer;
+}
+.target .object span {
+  top: auto;
+  bottom: 108%;
+}
+.object::before,
+.object::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+}
+.object::before {
+  inset: -24%;
+  background: radial-gradient(ellipse closest-side, #ffe0954a, transparent);
+  transition: opacity 0.18s;
+}
+.object:is(:hover, :focus-visible)::before {
+  opacity: 1;
+}
+.object::after {
+  inset: 27% auto auto 46%;
+  width: 27px;
+  height: 27px;
+  margin: -13px;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, #fff6dd, transparent 50%),
+    radial-gradient(ellipse 50% 6%, #fff7cf, transparent), radial-gradient(ellipse 6% 50%, #fff7cf, transparent);
+  filter: drop-shadow(0 0 4px #ffc180);
+}
+.object[data-counter="lot"]::after {
+  top: 53%;
+  left: 66%;
+}
+.object[data-ready="true"]::after {
+  animation: invite 1.45s 0.12s both;
+}
+@keyframes invite {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  32% {
+    opacity: 0.98;
+    transform: scale(1.12);
+  }
+}
+/* Hide the prop target wherever the camera crops the counter. */
+@media (max-aspect-ratio: 1.05), (max-width: 790px), (min-aspect-ratio: 2.02) {
+  .target .object {
+    display: none;
+  }
+}
+@media (hover: none) {
+  .target button span[data-hint="true"] {
+    opacity: 1;
+    font-size: 14px;
+    top: 90%;
+  }
+}
+@media (hover: none) and (max-aspect-ratio: 1.05) {
+  /* A single button covers the forehead and its visible prompt. Keep the
+     ornament on the quiet side of the portrait, away from the cat's collar. */
+  .target button span[data-hint="true"] {
+    top: max(48%, 54px);
+    left: calc(50% + min(34cqw, 206px));
+    transform: translate(-50%, -40%);
+    width: 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 18px 0;
+    gap: 6px;
+    text-shadow: 0 1px 3px #040200;
+    background: linear-gradient(transparent, #100b118a 20% 80%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 17% 83%, transparent);
+    pointer-events: auto;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .target button span[data-hint="true"] b {
+    writing-mode: vertical-rl;
+    letter-spacing: .15em;
+    line-height: 1.25;
+  }
+  .target button span[data-hint="true"] svg {
+    position: static;
+    display: block;
+    filter: drop-shadow(0 1px 3px #0a0607ba);
+  }
+  .target [data-pet] span[data-hint="false"] { display: none; }
+}
+@media (max-aspect-ratio: 1.05), (max-width: 790px) {
+  .target {
+    top: var(--portrait-top, 0px);
+    bottom: var(--counter-cut, 40%);
+  }
+  :is([data-light="lot"], [data-light="coins"], [data-light="tarot"]) .plane {
+    --x: var(--portrait-x, 15%);
+    --y: 20%;
+  }
+  [data-light="coins"] .plane {
+    --x: var(--coins-x, 11%);
+  }
+}
+@media (max-aspect-ratio: .78) and (min-height: 810px),
+       (max-aspect-ratio: .68) and (min-height: 560px) {
+  .target .object {
+    display: block;
+    min-height: 44px;
+  }
+}
+
+.glow {
+  background: radial-gradient(ellipse closest-side, currentColor, transparent);
+  animation: breathe ease-in-out infinite;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.16;
+  }
+  28% {
+    opacity: 0.57;
+  }
+  38% {
+    opacity: 0.37;
+  }
+  46% {
+    opacity: 0.52;
+  }
+  70% {
+    opacity: 0.19;
+  }
+  85% {
+    opacity: 0.41;
+  }
+}
+
+.plume {
+  mask-image: linear-gradient(transparent, #000 40%, #000 92%, transparent);
+}
+.plume svg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  animation: rise 5.8s ease-in-out infinite;
+  filter: blur(1.6px);
+}
+.plume svg:nth-child(2) {
+  animation-delay: -3.1s;
+  animation-duration: 7.1s;
+  scale: -1 1;
+}
+@keyframes rise {
+  0% {
+    transform: scale(0.26, 0.32) skewX(0);
+    opacity: 0;
+  }
+  29% {
+    transform: scale(0.55, 0.67) skewX(6deg);
+    opacity: 0.72;
+  }
+  64% {
+    transform: translateY(-8%) scale(0.96, 0.89) skewX(-4deg);
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(-39%) scale(1.4, 1.15) skewX(4deg);
+    opacity: 0;
+  }
+}
+.fog {
+  background: radial-gradient(ellipse closest-side, #d3eeff47, transparent);
+  animation: mist 13s ease-in-out infinite;
+}
+@keyframes mist {
+  0% {
+    transform: translate(-20%, 15%);
+    opacity: 0;
+  }
+  44% {
+    transform: translate(8%, 0);
+    opacity: 0.62;
+  }
+  100% {
+    transform: translate(58%, -40%);
+    opacity: 0;
+  }
+}
+.star {
+  animation: sparkle 6.8s ease-in-out infinite;
+  background: radial-gradient(closest-side, #fffffe, #fce5cd42 34%, transparent 97%);
+}
+.star::before,
+.star::after {
+  content: "";
+  position: absolute;
+  inset: 0 48%;
+  background: linear-gradient(transparent, #fff2cf, transparent);
+}
+.star::after {
+  transform: rotate(90deg) scaleY(0.79);
+}
+@keyframes sparkle {
+  0%,
+  43%,
+  77%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  55% {
+    opacity: 0.89;
+    transform: scale(1.25);
+  }
+  63% {
+    opacity: 0.24;
+    transform: scale(0.68);
+  }
+  68% {
+    opacity: 0.38;
+    transform: scale(0.84);
+  }
+}
+
+.eyes i {
+  background: radial-gradient(closest-side, #fff9df 0%, #fffbe299 23%, #fff5d92e 45%, transparent);
+  animation: reflect 5.6s ease-in-out infinite;
+}
+.eyes[data-cat] {
+  opacity: 0;
+  transition: opacity 0.38s;
+}
+.bounds[data-seat-light="0"] [data-cat="0"],
+.bounds[data-seat-light="1"] [data-cat="1"],
+.bounds[data-seat-light="2"] [data-cat="2"],
+[data-wall]:has(button:nth-of-type(1)[data-on="true"]) .bounds:not([data-seat-light]) [data-cat="0"],
+[data-wall]:has(button:nth-of-type(2)[data-on="true"]) .bounds:not([data-seat-light]) [data-cat="1"],
+[data-wall]:has(button:nth-of-type(3)[data-on="true"]) .bounds:not([data-seat-light]) [data-cat="2"] {
+  opacity: 1;
+}
+@keyframes reflect {
+  0%,
+  100% {
+    opacity: 0.68;
+    transform: scale(0.84);
+  }
+  40% {
+    opacity: 0.93;
+    transform: scale(1.07);
+  }
+  82% {
+    opacity: 0.54;
+    transform: scale(0.75);
+  }
+}
+
+.lids {
+  position: absolute;
+  inset: 0;
+}
+.lids i {
+  overflow: hidden;
+}
+.lids canvas {
+  display: block;
+  height: 100%;
+  max-width: none;
+}
+.lids [data-gaze] {
+  filter: blur(0.36px);
+}
+.muzzle {
+  position: absolute;
+  filter: blur(0.55px) drop-shadow(0 1px 1px #3b120ae0) drop-shadow(2px 3px 3px #310c078a);
+}
+.reflection {
+  position: absolute;
+  transition: opacity 0.38s;
+}
+.reflection canvas {
+  width: 100%;
+  animation: breathe ease-in-out infinite;
+}
+.bounds[data-light="hall"] .reflection {
+  opacity: 0.5;
+}
+.bounds[data-light="hall"][data-seat-light="0"] [data-eyes="0"] .reflection,
+.bounds[data-light="hall"][data-seat-light="1"] [data-eyes="1"] .reflection,
+.bounds[data-light="hall"][data-seat-light="2"] [data-eyes="2"] .reflection {
+  opacity: 1;
+}
+.charm {
+  opacity: 0;
+  background: radial-gradient(closest-side, #fffde8 3%, #ffe8bba3 12%, #ffdfa344 36%, transparent);
+}
+
+.cards {
+  position: absolute;
+  pointer-events: none;
+  filter: brightness(0.8) saturate(0.85) blur(0.35px);
+}
+.cards[data-table-cards="hall"] {
+  filter: brightness(0.56) saturate(0.73) blur(0.25px);
+}
+.face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 144px;
+  height: 216px;
+  transform-origin: 0 0;
+  background-position: center;
+  background-size: 108% 105%;
+  border-radius: 5px;
+  box-shadow: inset 0 0 5px #140916ab;
+}
+.face::after {
+  position: absolute;
+  content: "";
+  inset: 0;
+  background: linear-gradient(130deg, #f2b98419, #110c2166 65%, #b6779742);
+}
+.cards[data-table-cards="tarot"] .face:last-child {
+  box-shadow:
+    0 0 0 3px #bd8751,
+    0 0 0 5px #fcce8c,
+    2px 7px 1px 5px #13090d,
+    3px 14px 12px 8px #0c0615d9;
+}

@@ -1,0 +1,805 @@
+.room,
+.terrace,
+.gate,
+.table,
+.motes,
+.shade {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.room {
+  /* The table is wider than the viewport before its entrance. A focused
+     hotspot must not scroll this layer sideways as the room changes. */
+  overflow: clip;
+  background: #080d11;
+  user-select: none;
+}
+.room button {
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: 0;
+  font-family: inherit;
+}
+.gate,
+.terrace {
+  touch-action: none;
+}
+.terrace {
+  overflow: clip;
+  background: linear-gradient(0deg, #0a0c0e 3%, #2b1a10 46%, #09121a 80%);
+  cursor: grab;
+}
+.terrace:active {
+  cursor: grabbing;
+}
+.passage {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 45%;
+  transition: transform 1.16s cubic-bezier(0.45, 0.04, 0.32, 1);
+}
+.room[data-phase="gate"] .passage {
+  transform: scale(0.77);
+  transition: none;
+}
+.wall {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  transform: var(--hall-view, none);
+  transform-origin: top left;
+  background: url("/art/pavilion/hall.webp") 50% 50% / 100% 100% no-repeat;
+  will-change: transform;
+  mask-image: linear-gradient(transparent, #000 9%, #000 86%, transparent);
+}
+.shade {
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #020608a8, transparent 22%, transparent 58%, #0b0807d9 82%, #080707 102%),
+    radial-gradient(ellipse at 51% 45%, transparent 47%, #06040487);
+}
+.gate {
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s 1.2s;
+}
+/* Catch a second tap as the button disappears. The keyboard can still
+   reach the hall immediately, and reduced motion skips the guard. */
+@media (prefers-reduced-motion: no-preference) {
+  .gate::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: auto;
+    visibility: hidden;
+    transition: visibility 0s 0.26s;
+  }
+  .room[data-phase="gate"] .gate::after {
+    visibility: visible;
+    transition: none;
+  }
+}
+.frame,
+.handlePlane {
+  width: max(100%, 100dvh * 1672 / 941);
+  aspect-ratio: 1672 / 941;
+  left: 50%;
+  top: 50%;
+}
+.frame {
+  /* Source 1672 × 941. Keep the lintel, lanterns and step on one plane.
+     The hinges are at x = 437 / 1240 and the brass seam is at x = 840. */
+  --jamb-l: calc(43700% / 1672);
+  --jamb-r: calc(124000% / 1672);
+  --lintel: calc(2600% / 941);
+  --sill: calc(88300% / 941);
+  --wood: url("/art/pavilion/gate.webp");
+  position: relative;
+  --approach: 3;
+  transform: translate(-50%, -50%) scale(var(--approach));
+  transition: transform 0.8s 0.38s cubic-bezier(0.51, 0.02, 0.62, 1);
+}
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--wood) center / 100% 100% no-repeat;
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 0,
+    var(--jamb-l) var(--lintel),
+    var(--jamb-l) var(--sill),
+    var(--jamb-r) var(--sill),
+    var(--jamb-r) var(--lintel),
+    var(--jamb-l) var(--lintel)
+  );
+}
+.frame::after {
+  /* Light passing between the panels spreads across the sill and stone. */
+  content: "";
+  position: absolute;
+  inset: var(--sill) 22% 0 22%;
+  background:
+    radial-gradient(ellipse 42% 120% at 50% 0%, #ffbe7185, #f5a04b44 48%, transparent),
+    linear-gradient(#ffd59d70, transparent 21%);
+  mix-blend-mode: screen;
+  transform-origin: 50% 0;
+  clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
+  transform: scaleX(1);
+  transition: transform 0.82s cubic-bezier(0.44, 0, 0.27, 1);
+}
+.room[data-phase="gate"] .frame::after {
+  transform: scaleX(0.012);
+  transition: none;
+}
+.opening {
+  position: absolute;
+  inset: var(--lintel) calc(100% - var(--jamb-r)) calc(100% - var(--sill)) var(--jamb-l);
+  overflow: hidden;
+  perspective: max(95vw, 169dvh);
+  perspective-origin: 50% 47%;
+}
+.opening::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 17% 5% at 50% 101%, #f5af71b8, #8c3d1985 38%, transparent),
+    radial-gradient(ellipse 64% 10% at 50% 100%, #5c3928, #160d0b 65%, transparent),
+    linear-gradient(#090506, #1b0e0794 25%, #170f0a91 61%, #060406);
+  box-shadow:
+    inset 0 0 max(5vw, 9dvh) max(1.5vw, 2.7dvh) #070306,
+    inset 0 0 max(1.3vw, 2.3dvh) #020203;
+  opacity: 0;
+  transition: opacity 0.91s 0.11s ease-in-out;
+}
+.opening::after {
+  /* Restore the glint at the joint where two fractional pixels meet. */
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 calc(40300% / 803);
+  width: max(1px, 0.24%);
+  transform: translateX(-50%);
+  background: #ffe3a3;
+  box-shadow: 0 0 5px 1px #ff962e;
+  opacity: 0;
+  transition: opacity 0.08s;
+}
+.left,
+.right {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(40300% / 803);
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  /* CSS background position uses the difference between patch and image sizes. */
+  background: var(--wood) calc(43700% / 1269) calc(2600% / 84) / calc(167200% / 403) calc(94100% / 857) no-repeat;
+  transition: transform 1.06s cubic-bezier(0.32, 0.04, 0.31, 1);
+  transform: rotateY(89deg);
+}
+.right {
+  inset: 0 0 0 auto;
+  width: calc(40000% / 803);
+  transform-origin: right center;
+  background-position: calc(84000% / 1272) calc(2600% / 84);
+  background-size: calc(167200% / 400) calc(94100% / 857);
+  transform: rotateY(-89deg);
+}
+.left::before,
+.right::before {
+  /* A raised wooden lip on the free edge catches the lantern light. */
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 100%;
+  width: max(0.9vw, 1.6dvh);
+  transform-origin: left center;
+  transform: rotateY(-90deg);
+  background:
+    linear-gradient(#110704, transparent 16% 82%, #100605),
+    linear-gradient(to right, #180906, #5f2d15 16%, #311209 26%, #401b0d 70%, #140806 81%, #804424 93%, #140806);
+  transition: opacity 0.34s 0.14s;
+}
+.right::before {
+  inset: 0 100% 0 auto;
+  transform-origin: right center;
+  transform: rotateY(90deg);
+}
+.left::after,
+.right::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, #070406de, transparent 18% 83%, #090404ec),
+    linear-gradient(to right, #0b0402bc, #1c090378 26%, #160805a6 73%, #0b0504fa);
+  transition: opacity 0.76s ease-in-out;
+}
+.right::after {
+  transform: scaleX(-1);
+}
+.gateLight {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.72s 0.14s;
+  background:
+    linear-gradient(0deg, #03080c9c, transparent 32%, transparent 76%, #03070c87),
+    radial-gradient(ellipse at 50% 32%, #200a0059, transparent 41%);
+  pointer-events: none;
+}
+.room[data-phase="gate"] .gate {
+  visibility: visible;
+  transition: none;
+}
+.room[data-phase="gate"] .frame {
+  --approach: 1;
+  transition: none;
+}
+.room[data-phase="gate"] .opening::before,
+.room[data-phase="gate"] .opening::after,
+.room[data-phase="gate"] .gateLight {
+  opacity: 1;
+  transition: none;
+}
+.room[data-phase="gate"] :is(.left, .right) {
+  transform: rotateY(0);
+  transition: none;
+}
+.room[data-phase="gate"] :is(.left, .right)::before,
+.room[data-phase="gate"] :is(.left, .right)::after {
+  opacity: 0;
+  transition: none;
+}
+.room[data-phase="gate"] .terrace {
+  pointer-events: none;
+}
+.handlePlane {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.handles {
+  /* One focusable hit area for both brass knockers, in the gate's source
+     coordinates. It stays over the exposed handles on the mobile crop. */
+  position: absolute;
+  left: calc(63000% / 1672);
+  top: calc(43500% / 941);
+  width: calc(41600% / 1672);
+  height: calc(24500% / 941);
+  pointer-events: auto;
+  touch-action: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.handleGlow {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(16600% / 416);
+  pointer-events: none;
+  /* Re-light the painted metal itself, preserving the brass detail. */
+  background: url("/art/pavilion/gate.webp") calc(63000% / 1506) calc(43500% / 696) / calc(167200% / 166) calc(94100% / 245) no-repeat;
+  mask-image: radial-gradient(ellipse 50% 50%, #000 65%, transparent 100%);
+  filter: brightness(1.7) saturate(1.12);
+  opacity: 0.8;
+}
+.handleGlow + .handleGlow {
+  inset: 0 0 0 auto;
+  background-position-x: calc(88000% / 1506);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .handleGlow {
+    animation: handlePulse 4s ease-in-out infinite;
+  }
+  .handles[data-paused="true"] .handleGlow {
+    animation-play-state: paused;
+  }
+}
+.handles:hover .handleGlow,
+.handles:focus-visible .handleGlow {
+  animation: none;
+  opacity: 1;
+}
+@keyframes handlePulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+.sign {
+  position: absolute;
+  inset: auto 0;
+  top: 28%;
+  pointer-events: none;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.8dvh;
+  filter: drop-shadow(0 2px 8px #280e04) drop-shadow(0 1px 2px #1c0801);
+}
+.sign svg {
+  width: clamp(125px, 16vw, 290px);
+  color: #ffda95;
+}
+.title {
+  font: 700 clamp(64px, min(10.1vw, 15.7dvh), 190px)/1.12 var(--p-serif);
+  letter-spacing: 0.16em;
+  padding-left: 0.16em;
+  color: #ffe2a2;
+  text-shadow:
+    0 -1px 0 #fff2ca,
+    0 2px 0 #955020,
+    0 4px 4px #320e04;
+}
+.subtitle {
+  letter-spacing: 0.4em;
+  padding-left: 0.4em;
+  font: 500 clamp(15px, 1.52vw, 25px) var(--p-serif);
+  color: #ffe8c3;
+}
+.motes {
+  pointer-events: none;
+}
+.motes {
+  mix-blend-mode: screen;
+}
+.motes i {
+  position: absolute;
+  background: #ffdf96;
+  box-shadow: 0 0 6px 2px #ffb14897;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  animation: ember 8s ease-in-out infinite;
+}
+.motes i:nth-child(odd) {
+  height: 1px;
+  width: 1px;
+}
+@keyframes ember {
+  0% {
+    opacity: 0;
+    transform: translate(20px, 77px);
+  }
+  33% {
+    opacity: 0.81;
+    transform: translate(-3px, 32px);
+  }
+  80% {
+    opacity: 0.18;
+  }
+  100% {
+    transform: translate(37px, -64px);
+    opacity: 0;
+  }
+}
+.hotspot {
+  position: absolute;
+  transform: translateX(-50%);
+  top: 17%;
+  width: 27%;
+  height: 63%;
+  -webkit-tap-highlight-color: transparent;
+}
+.hotspot:focus-visible {
+  outline: none;
+}
+.catName {
+  position: absolute;
+  /* The optical centre lies 56.35% up the hit area. Cap the label's
+     distance from it so a wide crop leaves the dialogue clear. */
+  bottom: max(7%, calc(56.35% - 30dvh));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.7em;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  filter: drop-shadow(0 2px 5px black);
+  background: linear-gradient(to right, transparent, #110e0ae0 26%, #110e0ae0 73%, transparent);
+  padding: 11px 46px;
+  color: #fff1cb;
+  transition: transform 0.24s;
+  animation: nameIn 0.32s 0.78s backwards;
+}
+@keyframes nameIn {
+  from {
+    opacity: 0;
+  }
+}
+.hotspot:focus-visible .catName {
+  animation: none;
+}
+.catName b {
+  font: 600 clamp(20px, 2.2vw, 39px) var(--p-serif);
+}
+.catName small {
+  color: #f4d39c;
+  font: 400 clamp(14px, 1.25vw, 21px) var(--p-serif);
+}
+.hotspot[data-on="true"] .catName,
+.hotspot:focus-visible .catName {
+  transform: translate(-50%, -7px);
+  color: #fff4d1;
+  text-shadow: 0 0 16px #ffd479;
+}
+.catName:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  background: linear-gradient(to right, transparent, #f9d087, transparent);
+  height: 1px;
+  width: 0;
+  transition: width 0.3s;
+}
+.hotspot[data-on="true"] .catName:after,
+.hotspot:focus-visible .catName:after {
+  width: 94%;
+}
+.dialogue {
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92%, 880px);
+  text-align: center;
+  animation: arrive 0.45s 0.76s both;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.words,
+.picks {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.words {
+  font: 500 clamp(17px, 1.55vw, 24px)/1.52 var(--p-serif);
+  text-shadow: 0 2px 6px #000;
+  text-wrap: balance;
+}
+.words > div {
+  animation: arrive 0.23s;
+  min-width: 0;
+}
+.words button {
+  display: grid;
+  place-content: center;
+  padding: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  color: #dec396;
+}
+.dialogue .meet {
+  color: #fed69b;
+  font: 500 clamp(17px, 1.35vw, 22px) var(--p-serif);
+  letter-spacing: 0.21em;
+  padding: 10px 26px;
+  min-height: 46px;
+  border-bottom: 1px solid #bd9659a6;
+}
+.dialogue button:hover {
+  color: white;
+}
+.picks {
+  display: none;
+}
+.table {
+  opacity: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, #060a12ad, transparent 40%, transparent 77%, #070a11a6),
+    url("/art/pavilion/table.webp") center/cover;
+  transition: transform 0.42s;
+  transform-origin: center bottom;
+  transform: perspective(1000px) rotateX(19deg) scale(1.44);
+  visibility: hidden;
+}
+.room[data-phase="ritual"] .table {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+}
+.room[data-phase="answer"] {
+  visibility: hidden;
+}
+@media (max-aspect-ratio: 1.22) {
+  .frame {
+    --approach: 2.12;
+  }
+  .title {
+    font-size: clamp(62px, 13vw, 102px);
+  }
+  .sign svg {
+    width: 26vw;
+  }
+}
+@media (max-aspect-ratio: 1.05) {
+  .words {
+    font-size: clamp(16px, 2.8vw, 20px);
+    gap: 0;
+  }
+  .words > div {
+    min-height: 3.15em;
+    display: grid;
+    align-items: center;
+  }
+  .picks {
+    display: flex;
+    gap: 6px;
+    justify-content: space-evenly;
+    margin-bottom: 6px;
+  }
+  .picks button {
+    padding: 6px;
+    min-height: 42px;
+    font-size: clamp(14px, 3.7vw, 18px);
+    color: #d9c3a6;
+    border-bottom: 1px solid transparent;
+  }
+  .picks button[aria-pressed="true"] {
+    color: #ffdfa3;
+    border-color: #eac38b;
+  }
+  .dialogue {
+    width: 100%;
+    bottom: max(3%, env(safe-area-inset-bottom));
+    padding: 0 8px;
+  }
+  .catName {
+    display: none;
+  }
+  .table {
+    background-size: auto 100%;
+  }
+}
+@media (max-aspect-ratio: 3/4) {
+  .title {
+    font-size: clamp(64px, 18vw, 91px);
+  }
+  .sign svg {
+    width: 40vw;
+  }
+  .sign {
+    top: 31%;
+  }
+  .subtitle {
+    font-size: 15px;
+  }
+  .frame {
+    --approach: 1.63;
+  }
+  .gateLight {
+    background: linear-gradient(0deg, #060405bb, transparent 36%, transparent 78%, #070a10aa);
+  }
+}
+@media (max-height: 620px) and (min-aspect-ratio: 1.05) {
+  .dialogue {
+    bottom: 1%;
+  }
+  .words {
+    font-size: 16px;
+  }
+  .meet {
+    font-size: 16px !important;
+    min-height: 36px !important;
+    padding: 3px 16px !important;
+  }
+  .sign {
+    gap: 1dvh;
+    top: 26%;
+  }
+  .title {
+    font-size: 14dvh;
+  }
+  .subtitle {
+    font-size: 14px;
+  }
+  .catName {
+    bottom: max(10%, calc(56.35% - 27dvh));
+    padding: 4px 22px;
+  }
+  .catName b {
+    font-size: 18px;
+  }
+}
+.room[data-phase="ask"] .terrace {
+  filter: blur(9px);
+  transition: filter 0.14s ease-in;
+}
+.room[data-phase="ask"][data-lit="true"] .terrace {
+  opacity: 0;
+  transition:
+    filter 0.14s ease-in,
+    opacity 0.03s 0.4s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .room[data-phase="ask"][data-method="tarot"] .terrace {
+    background: var(--mist);
+    transition: filter 0.235s ease-in;
+  }
+  .room[data-phase="ask"][data-method="tarot"][data-lit="true"] .terrace {
+    transition:
+      filter 0.235s ease-in,
+      opacity 0.03s 0.5s;
+  }
+  .room[data-phase="ask"][data-method="tarot"] .wall {
+    transform: var(--portrait-view, var(--hall-view));
+    transition: transform 0.233s cubic-bezier(0.4, 0.05, 0.32, 1);
+    mask-image:
+      linear-gradient(transparent, #000 9%, #000 86%, transparent),
+      linear-gradient(90deg, #000 87%, transparent 99.8%);
+    mask-composite: intersect;
+  }
+  .room[data-phase="ask"][data-method="tarot"] .parlor {
+    animation-delay: 0.26s;
+  }
+}
+.room[data-phase="ritual"] .terrace {
+  opacity: 0;
+}
+.room[data-phase="ask"][data-lit="false"] .parlor {
+  visibility: hidden;
+  animation: none;
+}
+.parlor {
+  position: absolute;
+  inset: 0;
+  background-color: var(--mist);
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: 29% 38%;
+  animation: roomIn 0.215s 0.14s ease-out backwards;
+  pointer-events: none;
+}
+@keyframes roomIn {
+  /* Change shots while the lens is out of focus. The cat in the hall and the
+     portrait have different framing, so they must never share a dissolve. */
+  from {
+    visibility: hidden;
+    filter: blur(9px);
+  }
+  to {
+    visibility: visible;
+    filter: none;
+  }
+}
+.room[data-phase="ask"][data-method="coins"] .motes {
+  filter: hue-rotate(127deg);
+}
+.room[data-phase="ask"][data-method="tarot"] .motes {
+  filter: hue-rotate(180deg);
+}
+.room[data-phase="ask"][data-method="lot"] .motes i:nth-child(3n) {
+  width: 7px;
+  height: 4px;
+  transform: rotate(45deg);
+  border-radius: 80% 10%;
+  background: #ff7b75;
+}
+@media (max-aspect-ratio: 1.05), (max-width: 790px) {
+  .parlor {
+    top: var(--portrait-top, 0px);
+    bottom: var(--counter-cut, 40%);
+    background-position: var(--portrait-x, 15%) 20%;
+    mask-image: linear-gradient(black 78%, transparent);
+  }
+  .room[data-method="coins"] .parlor {
+    background-position: var(--coins-x, 11%) 20%;
+  }
+}
+@media (min-height: 560px) and (max-height: 809px) and (max-aspect-ratio: .68) {
+  .parlor { mask-image: linear-gradient(transparent, black 8% 91%, transparent); }
+}
+@media (max-aspect-ratio: 3/4) {
+  .subtitle {
+    letter-spacing: 0.25em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .catName,
+  .dialogue,
+  .parlor,
+  .words > div {
+    animation: none;
+  }
+  .gate,
+  .gateLight,
+  .passage,
+  .frame,
+  .opening::before,
+  .opening::after,
+  :is(.left, .right),
+  :is(.left, .right)::before,
+  :is(.left, .right)::after {
+    transition: none;
+  }
+}
+.room[data-method="lot"] .table {
+  background-image:
+    linear-gradient(to bottom, #12060069, transparent 42%, #13070096), url(/art/pavilion/wood.webp);
+  filter: none;
+}
+.room[data-method="coins"] .table {
+  background-image:
+    linear-gradient(to bottom, #020d1969, transparent 42%, #020b1696), url(/art/pavilion/stone.webp);
+  filter: none;
+}
+@media (max-aspect-ratio: 1.05) {
+  .room[data-method="lot"] .table,
+  .room[data-method="coins"] .table {
+    background-size: cover;
+  }
+}
+.room[data-phase="hall"] .shade {
+  background: linear-gradient(0deg, #060605 0%, #080709dd 15%, transparent 31%);
+}
+.hotspot[data-on="true"] .catName:before {
+  content: "";
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: #ffdf8b;
+  top: -8px;
+  rotate: 45deg;
+  box-shadow: 0 0 13px #e6b35c;
+}
+.hotspot[data-on="true"] .catName {
+  color: #fff7e5;
+  filter: drop-shadow(0 3px 6px #000);
+}
+@media (max-aspect-ratio: 1.05), (max-width: 790px) {
+  .room[data-phase="hall"] .wall {
+    mask-image: linear-gradient(transparent, #000 8%, #000 79%, transparent 94%);
+  }
+  .room[data-phase="hall"] .shade {
+    background: linear-gradient(0deg, #080908 2%, #0b0a0bba 16%, transparent 40%);
+  }
+  .room[data-phase="hall"] .dialogue {
+    background: linear-gradient(transparent, #0a0a0ad9 37%);
+  }
+}
+.room[data-phase="ritual"] .motes {
+  opacity: 0.62;
+}
+.room[data-phase="hall"] .words {
+  padding: 3px 10px;
+  background: radial-gradient(ellipse farthest-side, #080502d9, transparent);
+}
+@media (min-aspect-ratio: 2) {
+  .terrace::after {
+    content: "";
+    position: absolute;
+    inset: 70% 0 0;
+    background: linear-gradient(transparent, #0a060595);
+    pointer-events: none;
+  }
+  .sign {
+    top: 25%;
+  }
+  .subtitle {
+    font-size: 3dvh;
+  }
+  .title {
+    font-size: 15dvh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room .motes {
+    display: none;
+  }
+}

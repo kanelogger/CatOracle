@@ -1,3 +1,7 @@
+# 浏览器使用要求
+
+本项目的浏览器开发调试、浏览器测试和页面预览统一使用 **ego-lite 浏览器**。如 ego-lite 暂时不可用，请说明原因，未经用户同意不要切换到其他浏览器。
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know

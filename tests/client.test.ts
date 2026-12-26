@@ -1,32 +1,34 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DEMO_DRAW as SAMPLE_DRAW, DEMO_RESULT } from "../src/lib/demo";
-import {
-  clearHistory,
-  DEFAULT_CONFIG,
-  loadHistory,
-  loadModelConfigs,
-  saveHistory,
-  saveModelConfigs,
-  streamOracle,
-  testConnection,
-} from "../src/lib/client";
-import type { ModelConfig, Reading } from "../src/lib/types";
+import { DEFAULT_CONFIG, loadModelConfigs, saveModelConfigs, testConnection } from "../src/lib/client";
+import { readVisits, saveVisit, streamVisit, type Visit } from "../src/lib/game";
+import type { ModelConfig } from "../src/lib/types";
 
 const config: ModelConfig = {
   ...DEFAULT_CONFIG,
   apiKey: "test-secret-never-persist",
 };
 
-function streamResponse(chunks: string[], status = 200) {
+const visitsKey = "catoracle.visits.v1";
+const visit: Visit = {
+  id: "visit-1",
+  question: "开始一个新计划？",
+  outcome: { method: "tarot", index: 0, reversed: true },
+  content: "可以先迈一小步。",
+  createdAt: "2026-11-10T10:00:00.000Z",
+  modelName: "DeepSeek Flash",
+  isDemo: false,
+};
+
+function streamResponse(chunks: (string | Uint8Array)[]) {
   const encoder = new TextEncoder();
   return new Response(
     new ReadableStream<Uint8Array>({
       start(controller) {
-        chunks.forEach((chunk) => controller.enqueue(encoder.encode(chunk)));
+        for (const chunk of chunks) controller.enqueue(typeof chunk === "string" ? encoder.encode(chunk) : chunk);
         controller.close();
       },
     }),
-    { status, headers: { "Content-Type": "text/event-stream" } },
+    { headers: { "Content-Type": "application/x-ndjson; charset=utf-8" } },
   );
 }
 
@@ -44,143 +46,97 @@ function fakeStorage() {
   };
 }
 
-const reading: Reading = {
-  id: "reading-1",
-  question: "开始一个新计划？",
-  content: "可以先迈一小步。",
-  createdAt: "2026-11-10T10:00:00.000Z",
-  modelName: "DeepSeek Flash",
-};
-
 afterEach(() => vi.unstubAllGlobals());
 
-describe("streamOracle", () => {
-  it("joins fragmented CRLF and multiline events, emitting only visible text", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(
-        streamResponse([
-          ": keepalive\r",
-          '\nevent: delta\r\ndata: {"content":"小猫"}\r',
-          "\n\r\n",
-          'event: delta\ndata: {\ndata: "content":"说喵"}\n\n',
-          'event: done\ndata: {"finishReason":"stop"}\n\n',
-        ]),
-      );
+describe("streamVisit", () => {
+  it("joins fragmented CRLF records and reports cumulative visible text", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(streamResponse([
+      '{"con',
+      'tent":"小猫"}\r',
+      '\n{"content":"说喵\\n',
+      '\\n下一段。"}\n{"done":true}\n',
+    ]));
     vi.stubGlobal("fetch", fetchMock);
-    const onDelta = vi.fn();
-    await expect(
-      streamOracle({ draw: SAMPLE_DRAW, question: "你好？", config, onDelta }),
-    ).resolves.toEqual({ finishReason: "stop" });
-    expect(onDelta.mock.calls.map((call) => call[0]).join("")).toBe("小猫说喵");
-    const outgoing = JSON.parse(fetchMock.mock.calls[0][1].body);
-    expect(outgoing.draw).toEqual(SAMPLE_DRAW);
-    expect(outgoing.config).toEqual({
-      baseUrl: config.baseUrl,
-      model: config.model,
-      apiKey: config.apiKey,
+    const onText = vi.fn();
+    const controller = new AbortController();
+    await expect(streamVisit(visit, config, controller.signal, onText)).resolves.toBe("小猫说喵\n\n下一段。");
+    expect(onText.mock.calls).toEqual([["小猫"], ["小猫说喵\n\n下一段。"]]);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/consult");
+    expect(init?.signal).toBe(controller.signal);
+    expect(JSON.parse(init?.body as string)).toEqual({
+      outcome: visit.outcome,
+      question: visit.question,
+      config: { baseUrl: config.baseUrl, model: config.model, apiKey: config.apiKey },
     });
-    expect(outgoing.config).not.toHaveProperty("id");
   });
 
-  it("correctly decodes Chinese characters split across UTF-8 chunks", async () => {
-    const bytes = new TextEncoder().encode(
-      'event: delta\ndata: {"content":"喵"}\n\nevent: done\ndata: {"finishReason":"length"}\n\n',
-    );
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(
-        new Response(
-          new ReadableStream({
-            start(controller) {
-              for (const byte of bytes)
-                controller.enqueue(new Uint8Array([byte]));
-              controller.close();
-            },
-          }),
-          { headers: { "Content-Type": "text/event-stream; charset=utf-8" } },
-        ),
-      ),
-    );
-    const onDelta = vi.fn();
-    await expect(
-      streamOracle({ draw: SAMPLE_DRAW, question: "你好？", config, onDelta }),
-    ).resolves.toEqual({ finishReason: "length" });
-    expect(onDelta).toHaveBeenCalledWith("喵");
+  it("decodes Chinese characters split across single-byte transport chunks", async () => {
+    const bytes = new TextEncoder().encode('{"content":"喵🐾"}\n{"done":true}\n');
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(streamResponse(Array.from(bytes, byte => Uint8Array.of(byte)))));
+    const onText = vi.fn();
+    await expect(streamVisit(visit, config, new AbortController().signal, onText)).resolves.toBe("喵🐾");
+    expect(onText.mock.calls).toEqual([["喵🐾"]]);
   });
 
   it("rejects an early EOF instead of reporting partial text as complete", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi
-        .fn()
-        .mockResolvedValue(
-          streamResponse(['event: delta\ndata: {"content":"还没说完"}\n\n']),
-        ),
-    );
-    const onDelta = vi.fn();
-    await expect(
-      streamOracle({ draw: SAMPLE_DRAW, question: "你好？", config, onDelta }),
-    ).rejects.toThrow("连接提前结束");
-    expect(onDelta).toHaveBeenCalledWith("还没说完");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(streamResponse(['{"content":"还没说完"}\n'])));
+    const onText = vi.fn();
+    await expect(streamVisit(visit, config, new AbortController().signal, onText)).rejects.toThrow("解读提前结束");
+    expect(onText).toHaveBeenCalledWith("还没说完");
   });
 
-  it("reports stream errors and redacts the API key from returned messages", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi
-        .fn()
-        .mockResolvedValue(
-          streamResponse([
-            `event: error\ndata: ${JSON.stringify({ message: `invalid ${config.apiKey}` })}\n\n`,
-          ]),
-        ),
-    );
-    const error = await streamOracle({ draw: SAMPLE_DRAW,
-      question: "你好？",
-      config,
-      onDelta: vi.fn(),
-    }).catch((value: Error) => value);
-    expect(error).toBeInstanceOf(Error);
-    expect((error as Error).message).toContain("已隐藏密钥");
-    expect((error as Error).message).not.toContain(config.apiKey);
+  it.each(["stream", "http"])("hides the API key in %s errors", async kind => {
+    const problem = { error: "invalid " + config.apiKey };
+    const response = kind === "stream"
+      ? streamResponse([JSON.stringify(problem) + "\n"])
+      : Response.json(problem, { status: 401 });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response));
+    const onText = vi.fn();
+    await expect(streamVisit(visit, config, new AbortController().signal, onText))
+      .rejects.toThrow("猫咪没有收到解读，请稍后再试。");
+    expect(onText).not.toHaveBeenCalled();
   });
 
-  it("handles a JSON HTTP error without reading it as SSE", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi
-        .fn()
-        .mockResolvedValue(
-          Response.json({ error: "余额不足，请充值后重试。" }, { status: 402 }),
-        ),
-    );
-    await expect(
-      streamOracle({ draw: SAMPLE_DRAW, question: "你好？", config, onDelta: vi.fn() }),
-    ).rejects.toThrow("余额不足");
+  it("rejects a credential echoed across separate text records", async () => {
+    const chunks = [config.apiKey.slice(0, 6), config.apiKey.slice(6)]
+      .map(content => JSON.stringify({ content }) + "\n");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(streamResponse([...chunks, '{"done":true}\n'])));
+    const onText = vi.fn();
+    await expect(streamVisit(visit, config, new AbortController().signal, onText)).rejects.toThrow();
+    expect(JSON.stringify(onText.mock.calls)).not.toContain(config.apiKey);
   });
 
-  it("rejects malformed data, empty answers and a non-SSE success response", async () => {
+  it("handles a JSON HTTP error before reading the stream", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
+      Response.json({ error: "余额不足，请充值后重试。" }, { status: 402 }),
+    ));
+    await expect(streamVisit(visit, config, new AbortController().signal, vi.fn())).rejects.toThrow("余额不足");
+  });
+
+  it("rejects malformed data, empty answers and unexpected response bodies", async () => {
     for (const response of [
-      streamResponse(["event: delta\ndata: not-json\n\n"]),
-      streamResponse(['event: done\ndata: {"finishReason":"stop"}\n\n']),
+      streamResponse(["not-json\n"]),
+      streamResponse(['{"done":true}\n']),
+      streamResponse(['{"content":"   "}\n{"done":true}\n']),
+      streamResponse(['{"content":123}\n']),
       Response.json({ hello: "wrong endpoint" }),
     ]) {
       vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response));
-      await expect(
-        streamOracle({ draw: SAMPLE_DRAW, question: "你好？", config, onDelta: vi.fn() }),
-      ).rejects.toBeInstanceOf(Error);
+      await expect(streamVisit(visit, config, new AbortController().signal, vi.fn())).rejects.toBeInstanceOf(Error);
     }
   });
 
   it("passes abort through so the UI can distinguish an intentional stop", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockRejectedValue(new DOMException("aborted", "AbortError")),
-    );
-    await expect(
-      streamOracle({ draw: SAMPLE_DRAW, question: "你好？", config, onDelta: vi.fn() }),
-    ).rejects.toHaveProperty("name", "AbortError");
+    const controller = new AbortController();
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (_, init) => {
+      controller.abort();
+      init?.signal?.throwIfAborted();
+      throw new Error("missing abort signal");
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(streamVisit(visit, config, controller.signal, vi.fn())).rejects.toHaveProperty("name", "AbortError");
+    expect(fetchMock.mock.calls[0][1]?.signal).toBe(controller.signal);
   });
 });
 
@@ -224,13 +180,9 @@ describe("local persistence", () => {
       JSON.stringify([{ ...config, stolen: true }]),
     );
     expect(loadModelConfigs()).toEqual([{ ...config, apiKey: "" }]);
-    expect(
-      saveHistory([{ ...reading, apiKey: config.apiKey } as Reading]),
-    ).toBe(true);
-    expect(localStorage.values.get("catoracle.history.v1")).not.toContain(
-      config.apiKey,
-    );
-    expect(loadHistory()).toEqual([reading]);
+    expect(saveVisit({ ...visit, apiKey: config.apiKey } as Visit)).toBe(true);
+    expect(localStorage.values.get(visitsKey)).not.toContain(config.apiKey);
+    expect(readVisits()).toEqual([visit]);
   });
 
   it("remembers a key only for configs that opt in, and forgets it when turned off", () => {
@@ -248,12 +200,12 @@ describe("local persistence", () => {
     expect(localStorage.values.has("catoracle.keys.v1")).toBe(false);
   });
 
-  it("keeps the draw and parsed 签文 with history, and upgrades legacy providers", () => {
+  it("keeps the chosen result with the visit and upgrades legacy providers", () => {
     const localStorage = fakeStorage();
     vi.stubGlobal("window", { localStorage });
-    const full = { ...reading, draw: SAMPLE_DRAW, result: DEMO_RESULT };
-    saveHistory([full]);
-    expect(loadHistory()).toEqual([full]);
+    const full: Visit = { ...visit, outcome: { method: "coins", lines: [6, 7, 8, 9, 7, 7] } };
+    expect(saveVisit(full)).toBe(true);
+    expect(readVisits()).toEqual([full]);
     localStorage.values.set(
       "catoracle.models.v1",
       JSON.stringify([{ ...config, provider: "compatible" }]),
@@ -265,49 +217,44 @@ describe("local persistence", () => {
     const localStorage = fakeStorage();
     vi.stubGlobal("window", { localStorage });
     localStorage.values.set("catoracle.models.v1", "{malformed");
-    localStorage.values.set(
-      "catoracle.history.v1",
-      JSON.stringify([null, {}, { ...reading, createdAt: "bad date" }]),
-    );
+    localStorage.values.set(visitsKey, "{malformed");
     expect(loadModelConfigs()).toEqual([DEFAULT_CONFIG]);
-    expect(loadHistory()).toEqual([]);
+    expect(readVisits()).toEqual([]);
+    localStorage.values.set(visitsKey, JSON.stringify([
+      null, {}, { ...visit, createdAt: "bad date" }, { ...visit, outcome: { method: "lot", number: 999 } },
+    ]));
+    expect(readVisits()).toEqual([]);
     localStorage.values.set(
       "catoracle.models.v1",
-      JSON.stringify([
-        { ...config, baseUrl: "https://user:password@example.com" },
-      ]),
+      JSON.stringify([{ ...config, baseUrl: "https://user:password@example.com" }]),
     );
     expect(loadModelConfigs()).toEqual([DEFAULT_CONFIG]);
   });
 
-  it("retains only 20 distinct recent records and can clear them", () => {
+  it("retains the 20 latest distinct visits and replaces a repeated id", () => {
     const localStorage = fakeStorage();
     vi.stubGlobal("window", { localStorage });
-    saveHistory([
-      reading,
-      reading,
-      ...Array.from({ length: 30 }, (_, index) => ({
-        ...reading,
-        id: `item-${index}`,
-      })),
-    ]);
-    expect(loadHistory()).toHaveLength(20);
-    expect(loadHistory()[0].id).toBe(reading.id);
-    expect(clearHistory()).toBe(true);
-    expect(loadHistory()).toEqual([]);
+    for (let i = 0; i < 30; i++) expect(saveVisit({ ...visit, id: "item-" + i })).toBe(true);
+    const changed = { ...visit, id: "item-15", content: "补全的解读。" };
+    expect(saveVisit(changed)).toBe(true);
+    const entries = readVisits();
+    expect(entries).toHaveLength(20);
+    expect(entries[0]).toEqual(changed);
+    expect(new Set(entries.map(v => v.id)).size).toBe(20);
+    expect(entries.at(-1)?.id).toBe("item-10");
+    localStorage.removeItem(visitsKey);
+    expect(readVisits()).toEqual([]);
   });
 
-  it("keeps a short written date and refuses a slip that cannot be stored", () => {
+  it.each(["2028-02-29", "明天"])("keeps the stored date %s and rejects invalid updates", date => {
     const localStorage = fakeStorage();
     vi.stubGlobal("window", { localStorage });
-    const dated = { ...reading, date: "明天", draw: SAMPLE_DRAW, result: DEMO_RESULT };
-    expect(saveHistory([dated])).toBe(true);
-    expect(loadHistory()[0]?.date).toBe("明天");
-    expect(loadHistory()[0]?.result?.poem).toEqual(DEMO_RESULT.poem);
-    localStorage.values.set("catoracle.history.v1", JSON.stringify([reading]));
-    expect(saveHistory([{ ...reading, id: "broken", question: "" }, dated])).toBe(false);
-    expect(loadHistory().map((item) => item.id)).toEqual([reading.id]);
-    expect(saveHistory([{ ...dated, date: "明天\u0000" }])).toBe(false);
+    const dated = { ...visit, date };
+    expect(saveVisit(dated)).toBe(true);
+    expect(readVisits()).toEqual([dated]);
+    expect(saveVisit({ ...dated, id: "broken", question: "" })).toBe(false);
+    expect(saveVisit({ ...dated, date: "明天\u0000" })).toBe(false);
+    expect(readVisits()).toEqual([dated]);
   });
 
   it("handles denied storage and quota failures", () => {
@@ -317,13 +264,14 @@ describe("local persistence", () => {
       },
     });
     expect(loadModelConfigs()).toEqual([DEFAULT_CONFIG]);
-    expect(loadHistory()).toEqual([]);
-    expect(saveHistory([reading])).toBe(false);
+    expect(readVisits()).toEqual([]);
+    expect(saveVisit(visit)).toBe(false);
     const localStorage = fakeStorage();
     localStorage.setItem.mockImplementation(() => {
       throw new DOMException("full", "QuotaExceededError");
     });
     vi.stubGlobal("window", { localStorage });
     expect(saveModelConfigs([config])).toBe(false);
+    expect(saveVisit(visit)).toBe(false);
   });
 });

@@ -1,16 +1,7 @@
-import { isDrawResult, normalizeDraw, type DrawResult } from "../ritual/draw";
-
 export type ModelConfig = {
   baseUrl: string;
   model: string;
   apiKey: string;
-};
-
-export type OracleInput = {
-  question: string;
-  date?: string;
-  draw: DrawResult;
-  config: ModelConfig;
 };
 
 export class ApiError extends Error {
@@ -54,37 +45,6 @@ export function parseConfig(value: unknown): ModelConfig {
     baseUrl: text(config.baseUrl, "服务地址", 500),
     model: text(config.model, "模型名称", 160),
     apiKey,
-  };
-}
-
-export function parseOracleInput(value: unknown): OracleInput {
-  const body = object(value);
-  const question = text(body.question, "想问猫道士的事", 1200);
-  if (!isDrawResult(body.draw)) {
-    throw new ApiError(400, "作法结果有误，请重新摇签。");
-  }
-  let date: string | undefined;
-  if (body.date !== undefined && body.date !== "") {
-    if (
-      typeof body.date !== "string" ||
-      !/^\d{4}-\d{2}-\d{2}$/u.test(body.date)
-    ) {
-      throw new ApiError(400, "日期格式应为 YYYY-MM-DD。");
-    }
-    const parsed = new Date(`${body.date}T00:00:00Z`);
-    if (
-      !Number.isFinite(parsed.getTime()) ||
-      parsed.toISOString().slice(0, 10) !== body.date
-    ) {
-      throw new ApiError(400, "请选择有效日期。");
-    }
-    date = body.date;
-  }
-  return {
-    question,
-    date,
-    draw: normalizeDraw(body.draw),
-    config: parseConfig(body.config),
   };
 }
 

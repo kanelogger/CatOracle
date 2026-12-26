@@ -1,19 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { nextQuestionLengthMode, questionCodePoints } from "../src/components/question-field";
+import { normalizeQuestion, QUESTION_LIMIT } from "../src/lib/local-session";
 
-describe("question length mode", () => {
-  it("counts code points and stays short through 24", () => {
-    expect(questionCodePoints("明日面试")).toBe(4);
-    expect(questionCodePoints("问".repeat(24))).toBe(24);
-    expect(nextQuestionLengthMode("short", "问".repeat(23))).toBe("short");
-    expect(nextQuestionLengthMode("short", "问".repeat(24))).toBe("short");
-    expect(nextQuestionLengthMode("short", "问".repeat(25))).toBe("long");
+describe("free question in a cat invitation", () => {
+  it("trims outside whitespace and preserves the player's wording", () => {
+    expect(normalizeQuestion("  明天  去哪里？🐾  ")).toEqual({ ok: true, question: "明天  去哪里？🐾" });
   });
 
-  it("stays long until the text is short again", () => {
-    expect(nextQuestionLengthMode("long", "问".repeat(400))).toBe("long");
-    expect(nextQuestionLengthMode("long", "问".repeat(13))).toBe("long");
-    expect(nextQuestionLengthMode("long", "问".repeat(12))).toBe("short");
-    expect(nextQuestionLengthMode("long", "明日面试")).toBe("short");
+  it("counts whole characters at the question limit", () => {
+    const question = "猫".repeat(QUESTION_LIMIT - 1) + "🐾";
+    expect(normalizeQuestion(question)).toEqual({ ok: true, question });
+    expect(normalizeQuestion(question + "？").ok).toBe(false);
   });
 });

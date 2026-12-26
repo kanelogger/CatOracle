@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { DEMO_DRAW as SAMPLE_DRAW } from "../src/lib/demo";
-import { handleModelTest, handleOracle } from "../src/lib/server/handlers";
+import { handleConsult } from "../src/lib/game/consult";
+import { handleModelTest } from "../src/lib/server/handlers";
 import { requestLifetime } from "../src/lib/server/upstream";
 
 const config = {
@@ -9,7 +9,9 @@ const config = {
   apiKey: "unit-test-secret",
 };
 
-function request(body: unknown, path = "oracle") {
+const outcome = { method: "lot", number: 24 };
+
+function request(body: unknown, path = "consult") {
   return new Request(`https://cats.example/api/${path}`, {
     method: "POST",
     headers: {
@@ -31,22 +33,23 @@ function completion(content: string, finishReason = "stop", done = true) {
   );
 }
 
-describe("oracle proxy", () => {
-  it("sends only required configuration, disables DeepSeek thinking, and emits safe SSE", async () => {
+describe("consultation proxy", () => {
+  it("sends only required configuration, disables DeepSeek thinking, and emits safe NDJSON", async () => {
     const fetcher = vi
       .fn<typeof fetch>()
-      .mockResolvedValue(completion("星星让猫咪先睡一觉。", "length"));
-    const response = await handleOracle(
-      request({ draw: SAMPLE_DRAW, question: "明天会怎样？", config }),
+      .mockResolvedValue(completion("星星让猫咪先睡一觉。"));
+    const response = await handleConsult(
+      request({ outcome, question: "明天会怎样？", config }),
       fetcher,
     );
     const output = await response.text();
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toContain("no-store");
-    expect(output).toContain(
-      'event: delta\ndata: {"content":"星星让猫咪先睡一觉。"}',
-    );
-    expect(output).toContain('event: done\ndata: {"finishReason":"length"}');
+    expect(response.headers.get("content-type")).toContain("application/x-ndjson");
+    expect(output.trim().split("\n").map(row => JSON.parse(row))).toEqual([
+      { content: "星星让猫咪先睡一觉。" },
+      { done: true },
+    ]);
     expect(output).not.toContain("do not leak");
     expect(output).not.toContain(config.apiKey);
     const [url, options] = fetcher.mock.calls[0];
@@ -62,16 +65,17 @@ describe("oracle proxy", () => {
       model: "deepseek-flash",
       stream: true,
       thinking: { type: "disabled" },
-      response_format: { type: "json_object" },
     });
     expect(body).not.toHaveProperty("tools");
-    expect(body.messages[1].content).toContain("本次作法所得");
+    expect(body).not.toHaveProperty("response_format");
+    expect(body.messages[0].content).toContain("第 24 签");
+    expect(JSON.parse(body.messages[1].content)).toEqual({ question: "明天会怎样？" });
   });
 
-  it("rejects a tampered draw before contacting the model", async () => {
+  it("rejects an invalid lot before contacting the model", async () => {
     const fetcher = vi.fn<typeof fetch>();
-    const response = await handleOracle(
-      request({ draw: { ...SAMPLE_DRAW, lot: 999 }, question: "好运？", config }),
+    const response = await handleConsult(
+      request({ outcome: { ...outcome, number: 999 }, question: "好运？", config }),
       fetcher,
     );
     expect(response.status).toBe(400);
@@ -80,9 +84,9 @@ describe("oracle proxy", () => {
 
   it("omits DeepSeek-only options for another compatible provider", async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(completion("喵。"));
-    const response = await handleOracle(
+    const response = await handleConsult(
       request({
-        draw: SAMPLE_DRAW,
+        outcome,
         question: "好运？",
         config: {
           ...config,
@@ -105,8 +109,8 @@ describe("oracle proxy", () => {
         .mockResolvedValue(
           new Response(`private vendor message: ${config.apiKey}`, { status }),
         );
-      const response = await handleOracle(
-        request({ draw: SAMPLE_DRAW, question: "好运？", config }),
+      const response = await handleConsult(
+        request({ outcome, question: "好运？", config }),
         fetcher,
       );
       expect(response.status).toBe(status === 500 ? 502 : status);
@@ -119,9 +123,9 @@ describe("oracle proxy", () => {
 
   it("rejects an unapproved destination before sending the key", async () => {
     const fetcher = vi.fn<typeof fetch>();
-    const response = await handleOracle(
+    const response = await handleConsult(
       request({
-        draw: SAMPLE_DRAW,
+        outcome,
         question: "好运？",
         config: { ...config, baseUrl: "https://169.254.169.254" },
       }),
@@ -138,8 +142,8 @@ describe("oracle proxy", () => {
         headers: { Location: "https://untrusted.example/steal" },
       }),
     );
-    const response = await handleOracle(
-      request({ draw: SAMPLE_DRAW, question: "好运？", config }),
+    const response = await handleConsult(
+      request({ outcome, question: "好运？", config }),
       fetcher,
     );
     expect(response.status).toBe(502);
@@ -150,25 +154,26 @@ describe("oracle proxy", () => {
     expect(fetcher.mock.calls[0][1]?.redirect).toBe("manual");
   });
 
-  it("does not report an abruptly truncated stream as completed", async () => {
-    const response = await handleOracle(
-      request({ draw: SAMPLE_DRAW, question: "好运？", config }),
-      vi
-        .fn<typeof fetch>()
-        .mockResolvedValue(completion("只收到半句", "", false)),
+  it.each([
+    ["abrupt EOF", "", false, "提前结束"],
+    ["token limit", "length", true, "提前停笔"],
+  ] as const)("keeps partial text without reporting success on %s", async (_, reason, done, error) => {
+    const response = await handleConsult(
+      request({ outcome, question: "好运？", config }),
+      vi.fn<typeof fetch>().mockResolvedValue(completion("只收到半句", reason, done)),
     );
-    const output = await response.text();
-    expect(output).toContain("只收到半句");
-    expect(output).toContain("event: error");
-    expect(output).not.toContain("event: done");
+    expect((await response.text()).trim().split("\n").map(row => JSON.parse(row))).toEqual([
+      { content: "只收到半句" },
+      { error: expect.stringContaining(error) },
+    ]);
   });
 
   it("reports empty responses as errors", async () => {
-    const response = await handleOracle(
-      request({ draw: SAMPLE_DRAW, question: "好运？", config }),
+    const response = await handleConsult(
+      request({ outcome, question: "好运？", config }),
       vi.fn<typeof fetch>().mockResolvedValue(completion("")),
     );
-    expect(await response.text()).toContain("event: error");
+    expect(await response.json()).toEqual({ error: expect.stringContaining("没有收到可显示的解读") });
   });
 });
 
@@ -193,7 +198,7 @@ describe("connection testing", () => {
 
   it("does not claim an unavailable model is ready", async () => {
     const response = await handleModelTest(
-      request({ config }),
+      request({ config }, "models/test"),
       vi
         .fn<typeof fetch>()
         .mockResolvedValue(Response.json({ data: [{ id: "another-model" }] })),
@@ -208,7 +213,7 @@ describe("connection testing", () => {
 
   it("lists models before a model is chosen", async () => {
     const response = await handleModelTest(
-      request({ config: { ...config, model: "" } }),
+      request({ config: { ...config, model: "" } }, "models/test"),
       vi
         .fn<typeof fetch>()
         .mockResolvedValue(Response.json({ data: [{ id: "a" }, { id: "b" }] })),

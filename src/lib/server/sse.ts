@@ -98,11 +98,3 @@ export function readCompletionEvent(event: ServerEvent): CompletionDelta {
         : undefined,
   };
 }
-
-const encoder = new TextEncoder();
-export function encodeEvent(
-  event: "delta" | "done" | "error",
-  data: object,
-): Uint8Array {
-  return encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
-}

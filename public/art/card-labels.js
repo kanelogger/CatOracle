@@ -1,6 +1,6 @@
 /* Center the visible letterforms as well as their line boxes. */
 (async () => {
-  await document.fonts.load('500 100px "CatOracle Song"');
+  await document.fonts.load('500 100px "Tarot Card Song"');
   const context = document.createElement("canvas").getContext("2d");
   if (!context) return;
 

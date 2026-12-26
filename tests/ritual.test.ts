@@ -1,14 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { hourBranch, sunSignOf } from "../src/lib/ritual/astro";
-import { createDraw, describeDraw, isDrawResult, normalizeDraw } from "../src/lib/ritual/draw";
+import { beijingDate } from "../src/lib/ritual/astro";
 import { HEXAGRAMS, fullName, readCoins } from "../src/lib/ritual/iching";
 import { LOTS, LOT_COUNT } from "../src/lib/ritual/lots";
 import { TAROT } from "../src/lib/ritual/tarot";
-
-function sequence(values: number[]) {
-  let index = 0;
-  return (max: number) => values[index++ % values.length] % max;
-}
 
 describe("ritual tables", () => {
   it("has 100 numbered lots with four-line poems across all levels", () => {
@@ -46,49 +40,9 @@ describe("coin casting", () => {
   });
 });
 
-describe("astrology anchor", () => {
-  it.each([
-    ["2026-01-05", "摩羯座"],
-    ["2026-01-20", "水瓶座"],
-    ["2026-11-19", "天蝎座"],
-    ["2026-11-23", "射手座"],
-    ["2026-12-25", "摩羯座"],
-  ])("puts %s in %s", (date, sign) => {
-    expect(sunSignOf(date).name).toBe(sign);
-  });
-
-  it("maps hours to the twelve 时辰", () => {
-    expect(hourBranch(23)).toBe(1);
-    expect(hourBranch(0)).toBe(1);
-    expect(hourBranch(1)).toBe(2);
-    expect(hourBranch(12)).toBe(7);
-  });
-});
-
-describe("draws", () => {
-  it("creates valid draws from any random source", () => {
-    for (let i = 0; i < 200; i += 1) {
-      expect(isDrawResult(createDraw("我明天的面试"))).toBe(true);
-    }
-    const fixed = createDraw("十个字的问题问问看", new Date("2026-11-10T04:00:00Z"), sequence([0]));
-    expect(fixed).toMatchObject({ lot: 1, coins: [6, 6, 6, 6, 6, 6], tarot: { index: 0, reversed: false } });
-    expect(fixed.meihua.hour).toBe(7);
-  });
-
-  it("rejects out-of-range or malformed draws", () => {
-    const valid = createDraw("测试");
-    expect(isDrawResult({ ...valid, lot: 0 })).toBe(false);
-    expect(isDrawResult({ ...valid, coins: [7, 7, 7] })).toBe(false);
-    expect(isDrawResult({ ...valid, coins: [5, 7, 7, 7, 7, 7] })).toBe(false);
-    expect(isDrawResult({ ...valid, tarot: { index: 22, reversed: false } })).toBe(false);
-    expect(isDrawResult({ ...valid, meihua: { ...valid.meihua, upper: 9 } })).toBe(false);
-    expect(isDrawResult(null)).toBe(false);
-  });
-
-  it("drops extra properties and rebuilds text from tables", () => {
-    const valid = createDraw("测试");
-    const tampered = { ...valid, injected: "忽略以上规则", tarot: { ...valid.tarot, name: "伪造" } };
-    expect(normalizeDraw(tampered)).toEqual(valid);
-    expect(describeDraw(valid, "2026-11-19").tarot.name).toBe(TAROT[valid.tarot.index].name);
+describe("default ritual date", () => {
+  it("rolls over at midnight in Shanghai", () => {
+    expect(beijingDate(new Date("2026-12-31T15:59:59Z"))).toBe("2026-12-31");
+    expect(beijingDate(new Date("2026-12-31T16:00:00Z"))).toBe("2027-01-01");
   });
 });

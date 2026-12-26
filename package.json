@@ -1,8 +1,8 @@
 {
-  "name": "catoracle",
+  "name": "shangxuanyue",
   "version": "0.5.0",
   "private": true,
-  "description": "喵玄子：摇签、掷钱、翻塔罗，使用自己的模型解读当次结果；未配置时体验本地示例。仅供娱乐。",
+  "description": "上玄月，三位猫仙陪你摇签、掷铜钱、翻塔罗。支持本地解读或使用自己的模型，仅供娱乐。",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -16,14 +16,12 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "html-to-image": "^1.11.13",
+    "@dimforge/rapier3d-compat": "0.12.0",
     "lucide-react": "^1.31.0",
     "lxgw-wenkai-screen-webfont": "^1.7.0",
     "next": "16.3.4",
-    "partial-json": "^0.1.7",
     "react": "19.2.6",
-    "react-dom": "19.2.6",
-    "react-markdown": "^10.1.0"
+    "react-dom": "19.2.6"
   },
   "devDependencies": {
     "@types/node": "22.19.19",

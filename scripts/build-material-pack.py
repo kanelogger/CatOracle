@@ -1,4 +1,4 @@
-"""Validate the CatOracle material library and regenerate its manifests.
+"""Validate the 上玄月 material library and regenerate its manifests.
 
 The WebP files under public/art are the masters: the app serves them directly,
 and each one keeps its generation prompt beside it as a matching .webp.json
@@ -91,7 +91,7 @@ ritual_manifest = {"version": 1, "date": "2026-11-14", "assets": ritual,
 audio = json.loads((ROOT / "public/audio/ritual/manifest.json").read_text())
 catalog = {"date": "2026-11-14", "cards": cards, "ritual": ritual, "audio": audio["assets"],
            "appIntegrated": True, "soundDefault": False}
-(ART / "materials-v1-data.js").write_text("window.CAT_ORACLE_MATERIALS = " + json.dumps(catalog, ensure_ascii=False) + ";\n")
+(ART / "materials-v1-data.js").write_text("window.SHANGXUANYUE_MATERIALS = " + json.dumps(catalog, ensure_ascii=False) + ";\n")
 web_bytes = sum(path.stat().st_size for path in ART.glob("*/*.webp"))
 (ART / "materials-v1-manifest.json").write_text(json.dumps({
     "version": 1, "date": catalog["date"], "tarot": "tarot/manifest.json",

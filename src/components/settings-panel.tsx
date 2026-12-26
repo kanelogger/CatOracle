@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, Check, ExternalLink, Eye, EyeOff, ListRestart, LoaderCircle, Plus, Trash2 } from "lucide-react";
 import { DEFAULT_CONFIG, testConnection } from "@/lib/client";
+import { GAME_NAME } from "@/lib/game/identity";
 import { CUSTOM_PROVIDER_ID, PROVIDER_PRESETS, presetById } from "@/lib/providers";
 import type { ModelConfig } from "@/lib/types";
 import styles from "./utility-views.module.css";
@@ -11,10 +12,9 @@ interface SettingsPanelProps {
   configs: ModelConfig[];
   activeId: string;
   onSelect: (id: string) => void;
-  onSave: (config: ModelConfig) => void;
+  onSave: (config: ModelConfig) => string | null;
   onRemove: (id: string) => void;
   onBack: () => void;
-  busy?: boolean;
   notice?: string;
 }
 
@@ -28,7 +28,7 @@ function configForPreset(id: string, base: ModelConfig): ModelConfig {
     : { ...base, provider: CUSTOM_PROVIDER_ID, baseUrl: "", model: "" };
 }
 
-export function SettingsPanel({ configs, activeId, onSelect, onSave, onRemove, onBack, busy = false, notice = "" }: SettingsPanelProps) {
+export function SettingsPanel({ configs, activeId, onSelect, onSave, onRemove, onBack, notice = "" }: SettingsPanelProps) {
   const active = configs.find((config) => config.id === activeId) ?? configs[0] ?? DEFAULT_CONFIG;
   const [draft, setDraft] = useState<ModelConfig>({ ...active });
   const [visible, setVisible] = useState(false);
@@ -67,7 +67,6 @@ export function SettingsPanel({ configs, activeId, onSelect, onSave, onRemove, o
   }
 
   function choosePreset(providerId: string) {
-    if (busy) return;
     reset();
     setModels([]);
     setDraft((current) => configForPreset(providerId, {
@@ -79,7 +78,6 @@ export function SettingsPanel({ configs, activeId, onSelect, onSave, onRemove, o
   }
 
   function addConfig() {
-    if (busy) return;
     reset();
     setModels([]);
     setDraft(configForPreset("deepseek", { id: crypto.randomUUID(), name: "", provider: "deepseek", baseUrl: "", model: "", apiKey: "" }));
@@ -110,8 +108,13 @@ export function SettingsPanel({ configs, activeId, onSelect, onSave, onRemove, o
 
   function save(event: FormEvent) {
     event.preventDefault();
-    if (busy || loading || !validate(false)) return;
-    onSave({
+    if (loading) return;
+    setFeedback(null);
+    if (!validate(false)) {
+      setFeedback({ kind: "error", text: "请检查标记的字段后再保存。" });
+      return;
+    }
+    const error = onSave({
       ...draft,
       name: draft.name.trim(),
       baseUrl: draft.baseUrl.trim().replace(/\/+$/, ""),
@@ -119,10 +122,11 @@ export function SettingsPanel({ configs, activeId, onSelect, onSave, onRemove, o
       apiKey: draft.apiKey.trim(),
       rememberKey: !!draft.rememberKey,
     });
+    if (error) setFeedback({ kind: "error", text: error });
   }
 
   async function listModels() {
-    if (loading || busy || !validate(true)) return;
+    if (loading || !validate(true)) return;
     const request = new AbortController();
     controller.current = request;
     setLoading(true);
@@ -145,14 +149,13 @@ export function SettingsPanel({ configs, activeId, onSelect, onSave, onRemove, o
   const suggestions = [...new Set([...(preset?.suggestedModels ?? []), ...models])];
 
   return (
-    <section className={styles.page} aria-labelledby={`${id}-title`}>
-      <button className="back-link" onClick={onBack} type="button"><ArrowLeft size={16} aria-hidden="true" /> 回去问卦</button>
+    <section className={styles.page} data-settings="" aria-labelledby={`${id}-title`}>
       <header className={styles.pageHeader}>
         <h1 id={`${id}-title`} className={styles.title} tabIndex={-1}>请神：模型设置</h1>
+        <button className="back-link" onClick={onBack} type="button"><ArrowLeft size={16} aria-hidden="true" /> 返回{GAME_NAME}</button>
         <p className={styles.intro}>选一家模型服务，粘贴你自己的 API Key，再挑一个模型。所有服务商都用同一套 OpenAI 兼容接口，按各家的用量计费。</p>
       </header>
 
-      {busy && <p className={styles.busyNote} role="status">签文书写中，结束后可以修改设置。</p>}
       {notice && <p className={styles.busyNote} role="status">{notice}</p>}
 
       <div className={styles.settingsLayout}>
@@ -167,11 +170,9 @@ export function SettingsPanel({ configs, activeId, onSelect, onSave, onRemove, o
                 data-selected={draft.id === config.id}
                 aria-pressed={draft.id === config.id}
                 onClick={() => {
-                  if (busy) return;
                   if (config.id === activeId) { reset(); setDraft({ ...config }); setModels([]); }
                   else onSelect(config.id);
                 }}
-                disabled={busy}
               >
                 <span><strong>{config.name}</strong><small>{presetById(config.provider)?.name ?? "自定义"} · {config.model}</small></span>
                 {config.id === activeId && <Check size={16} aria-label="当前使用" />}
@@ -179,11 +180,11 @@ export function SettingsPanel({ configs, activeId, onSelect, onSave, onRemove, o
             ))}
             {!isSaved && <p className={styles.unsaved}>新配置（未保存）</p>}
           </div>
-          <button type="button" className="text-button" onClick={addConfig} disabled={busy || configs.length >= 12}><Plus size={16} aria-hidden="true" /> 新建配置</button>
+          <button type="button" className="text-button" onClick={addConfig} disabled={configs.length >= 12}><Plus size={16} aria-hidden="true" /> 新建配置</button>
         </aside>
 
         <form ref={form} className={styles.settingsForm} onSubmit={save} noValidate>
-          <fieldset className={styles.providerGrid} disabled={busy}>
+          <fieldset className={styles.providerGrid}>
             <legend>模型服务</legend>
             {[...PROVIDER_PRESETS, { id: CUSTOM_PROVIDER_ID, name: "自定义", note: "部署者允许的其他 OpenAI 兼容服务" }].map((item) => (
               <label key={item.id} className={styles.providerCard} data-selected={draft.provider === item.id}>
@@ -212,7 +213,7 @@ export function SettingsPanel({ configs, activeId, onSelect, onSave, onRemove, o
               <input
                 id={`${id}-key`} name="apiKey" type={visible ? "text" : "password"} value={draft.apiKey}
                 onChange={(event) => update("apiKey", event.target.value)} placeholder="sk-…"
-                autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={4096} disabled={busy}
+                autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={4096}
                 aria-invalid={!!errors.apiKey} aria-describedby={errors.apiKey ? `${id}-key-error` : undefined}
               />
               <button type="button" className={styles.visibilityButton} aria-label={visible ? "隐藏 API Key" : "显示 API Key"} aria-pressed={visible} onClick={() => setVisible((value) => !value)}>
@@ -221,7 +222,7 @@ export function SettingsPanel({ configs, activeId, onSelect, onSave, onRemove, o
             </div>
             {errors.apiKey && <p id={`${id}-key-error`} className={styles.fieldError}>{errors.apiKey}</p>}
             <label className={styles.checkbox}>
-              <input type="checkbox" checked={!!draft.rememberKey} onChange={(event) => update("rememberKey", event.target.checked)} disabled={busy} />
+              <input type="checkbox" checked={!!draft.rememberKey} onChange={(event) => update("rememberKey", event.target.checked)} />
               在本浏览器记住 Key
             </label>
             {draft.rememberKey && (
@@ -236,11 +237,11 @@ export function SettingsPanel({ configs, activeId, onSelect, onSave, onRemove, o
                 id={`${id}-model`} name="model" list={`${id}-models`} value={draft.model}
                 onChange={(event) => update("model", event.target.value)}
                 placeholder={suggestions[0] ?? "点右侧按钮获取，或手动填写"}
-                maxLength={160} autoComplete="off" autoCapitalize="none" spellCheck={false} disabled={busy}
+                maxLength={160} autoComplete="off" autoCapitalize="none" spellCheck={false}
                 aria-invalid={!!errors.model} aria-describedby={errors.model ? `${id}-model-error` : undefined}
               />
               <datalist id={`${id}-models`}>{suggestions.map((model) => <option key={model} value={model} />)}</datalist>
-              <button type="button" className="secondary-button" onClick={listModels} disabled={busy || loading}>
+              <button type="button" className="secondary-button" onClick={listModels} disabled={loading}>
                 {loading ? <LoaderCircle size={16} className="spin" aria-hidden="true" /> : <ListRestart size={16} aria-hidden="true" />}
                 {loading ? "获取中…" : "获取模型列表"}
               </button>
@@ -255,22 +256,20 @@ export function SettingsPanel({ configs, activeId, onSelect, onSave, onRemove, o
             )}
           </div>
 
-          <div className={styles.formGrid}>
-            <div className={styles.field}>
-              <label htmlFor={`${id}-name`}>配置名称</label>
-              <input id={`${id}-name`} name="name" value={draft.name} onChange={(event) => update("name", event.target.value)}
-                maxLength={60} placeholder={preset?.name ?? "我的模型"} autoComplete="off" disabled={busy}
-                aria-invalid={!!errors.name} aria-describedby={errors.name ? `${id}-name-error` : undefined} />
-              {errors.name && <p id={`${id}-name-error`} className={styles.fieldError}>{errors.name}</p>}
-            </div>
-            <div className={styles.field}>
-              <label htmlFor={`${id}-url`}>服务地址 <span>Base URL</span></label>
-              <input id={`${id}-url`} name="baseUrl" type="url" value={draft.baseUrl} onChange={(event) => update("baseUrl", event.target.value)}
-                placeholder="https://…/v1" maxLength={2048} autoComplete="off" spellCheck={false}
-                readOnly={!!preset} disabled={busy}
-                aria-invalid={!!errors.baseUrl} aria-describedby={errors.baseUrl ? `${id}-url-error` : undefined} />
-              {errors.baseUrl && <p id={`${id}-url-error`} className={styles.fieldError}>{errors.baseUrl}</p>}
-            </div>
+          <div className={styles.field}>
+            <label htmlFor={`${id}-name`}>配置名称</label>
+            <input id={`${id}-name`} name="name" value={draft.name} onChange={(event) => update("name", event.target.value)}
+              maxLength={60} placeholder={preset?.name ?? "我的模型"} autoComplete="off"
+              aria-invalid={!!errors.name} aria-describedby={errors.name ? `${id}-name-error` : undefined} />
+            {errors.name && <p id={`${id}-name-error`} className={styles.fieldError}>{errors.name}</p>}
+          </div>
+          <div className={styles.field}>
+            <label htmlFor={`${id}-url`}>服务地址 <span>Base URL</span></label>
+            <input id={`${id}-url`} name="baseUrl" type="url" value={draft.baseUrl} onChange={(event) => update("baseUrl", event.target.value)}
+              placeholder="https://…/v1" maxLength={2048} autoComplete="off" spellCheck={false}
+              readOnly={!!preset}
+              aria-invalid={!!errors.baseUrl} aria-describedby={errors.baseUrl ? `${id}-url-error` : undefined} />
+            {errors.baseUrl && <p id={`${id}-url-error`} className={styles.fieldError}>{errors.baseUrl}</p>}
           </div>
 
           {feedback && (
@@ -280,25 +279,20 @@ export function SettingsPanel({ configs, activeId, onSelect, onSave, onRemove, o
           )}
 
           <div className={styles.formActions}>
-            <button type="submit" className="primary-button" disabled={busy || loading}>保存并使用</button>
+            <button type="submit" className="primary-button" disabled={loading}>保存并使用</button>
+            {isSaved && (removeConfirm ? (
+              <div className={styles.removeConfig} role="group" aria-label="确认移除">
+                <span>移除「{draft.name}」及其 Key？</span>
+                <button type="button" className={`text-button ${styles.danger}`} onClick={() => { reset(); onRemove(draft.id); }}>确认移除</button>
+                <button type="button" className="text-button" onClick={() => setRemoveConfirm(false)}>取消</button>
+              </div>
+            ) : (
+              <button type="button" className={`text-button ${styles.danger}`} onClick={() => setRemoveConfirm(true)}>
+                <Trash2 size={15} aria-hidden="true" /> 移除这份配置
+              </button>
+            ))}
           </div>
-          <p className={styles.testHint}>Key 默认只保留在本次会话。勾选「记住 Key」才会保存在本浏览器。请求经本站服务端转发到所选服务商；服务端不保存、不记录 Key，调用费用从你的服务商账户扣除。留空 Key 时使用本地示例。</p>
-
-          {isSaved && (
-            <div className={styles.removeConfig}>
-              {removeConfirm ? (
-                <div role="group" aria-label="确认移除">
-                  <span>移除「{draft.name}」及其 Key？</span>
-                  <button type="button" className={`text-button ${styles.danger}`} onClick={() => { reset(); onRemove(draft.id); }}>确认移除</button>
-                  <button type="button" className="text-button" onClick={() => setRemoveConfirm(false)}>取消</button>
-                </div>
-              ) : (
-                <button type="button" className={`text-button ${styles.danger}`} onClick={() => setRemoveConfirm(true)} disabled={busy}>
-                  <Trash2 size={15} aria-hidden="true" /> 移除这份配置
-                </button>
-              )}
-            </div>
-          )}
+          <p className={styles.testHint}>Key 默认只保留在本次会话。勾选「记住 Key」才会保存在本浏览器。请求经本站服务端转发到所选服务商。服务端不保存、不记录 Key，调用费用从你的服务商账户扣除。留空 Key 时，塔罗显示正逆位牌义，摇签和六爻使用本地示例。</p>
         </form>
       </div>
     </section>

@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import { GAME_NAME, HOST_NAMES } from "@/lib/game/identity";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "喵玄子 CatOracle",
-  description:
-    "写下日期和问题，摇签、掷钱、翻牌。在「请神」配置自己的模型，阅读当次作法的解读；未配置时可体验本地示例。仅供娱乐。",
+  title: GAME_NAME,
+  description: `推门走进${GAME_NAME}，找${HOST_NAMES.lot}摇签，跟${HOST_NAMES.coins}掷铜钱，或请${HOST_NAMES.tarot}翻塔罗。选一位猫仙，聊聊你的心事。仅供娱乐。`,
   icons: { icon: "/icon.svg" },
 };
 

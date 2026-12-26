@@ -1,0 +1,1008 @@
+.game {
+  --p-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", var(--font-display);
+  --gilt: #f8d594;
+  --cream: #fff0d0;
+  --rim: #eec48955;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  background: #070f19;
+  color: var(--cream);
+  font-family: var(--p-serif);
+  line-height: 1.5;
+  color-scheme: dark;
+}
+.game[data-host="lot"] {
+  --accent: #ffcb83;
+  --mist: #351709;
+}
+.game[data-host="coins"] {
+  --accent: #b7e9d5;
+  --mist: #0a2025;
+}
+.game[data-host="tarot"] {
+  --accent: #ebcf99;
+  --mist: #141325;
+}
+.game :focus-visible {
+  outline: 2px solid #ffd691;
+  outline-offset: 4px;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  pointer-events: none;
+  padding: max(14px, env(safe-area-inset-top)) clamp(18px, 3vw, 58px) 38px;
+  background: linear-gradient(#07060a99, transparent);
+  color: #ffe7ba;
+}
+.head button,
+.answer button,
+.window .close,
+.archive button {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+}
+.head button,
+.head nav,
+.actions,
+.actions button,
+.close,
+.readCard span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.head button {
+  min-height: 46px;
+  pointer-events: auto;
+  white-space: nowrap;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  font-size: 17px;
+  filter: drop-shadow(0 2px 4px #050300);
+}
+.head .brand {
+  font-size: 22px;
+  letter-spacing: 0.17em;
+}
+.head nav {
+  gap: clamp(19px, 2.2vw, 35px);
+}
+.head nav svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.65;
+}
+.head nav button:last-child {
+  min-width: 36px;
+}
+.head button:hover,
+.head button[aria-pressed="true"] {
+  color: #fff;
+  text-shadow: 0 0 11px #ffc470;
+}
+.head button:disabled {
+  opacity: 0.5;
+}
+.main {
+  padding: 0;
+  margin: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  pointer-events: none;
+}
+.main > * {
+  pointer-events: auto;
+}
+.answer {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #eee1bc60 transparent;
+  overscroll-behavior: contain;
+}
+.game[data-screen="ask"] .main {
+  background: linear-gradient(
+    to right,
+    transparent 30%,
+    color-mix(in srgb, var(--mist), transparent 31%) 60%,
+    color-mix(in srgb, var(--mist), transparent 18%) 100%
+  );
+  animation: fade 0.6s ease-out both;
+}
+.answer h1 {
+  font: 600 clamp(32px, 3.2vw, 54px)/1.35 var(--p-serif);
+  letter-spacing: 0.09em;
+  margin: 5px 0 10px;
+}
+.who,
+.keywords {
+  font-size: clamp(15px, 1.23vw, 20px);
+  color: var(--accent);
+  letter-spacing: 0.13em;
+}
+.who span { margin-inline-start: 1em; }
+.mode {
+  font: 14px var(--font-ui);
+}
+.actions button:first-child {
+  margin-top: clamp(18px, 3.7vh, 38px);
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--accent) 66%, white),
+    var(--accent) 47%,
+    color-mix(in srgb, var(--accent) 75%, #7a532c)
+  );
+  color: #221b14;
+  text-shadow: none;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  font-size: 19px;
+  min-height: 53px;
+  padding: 9px 32px;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1px 0 #fff8d1,
+    0 2px 0 #745128,
+    0 8px 24px #08060742;
+  outline: 1px solid #63452770;
+  outline-offset: -4px;
+  transition: filter 0.2s;
+}
+.actions button:hover {
+  filter: brightness(1.1);
+}
+.ritualTitle {
+  position: absolute;
+  top: 6%;
+  left: 17%;
+  width: 66%;
+  text-align: center;
+  pointer-events: none;
+}
+.ritualTitle span {
+  display: inline-block;
+  animation: rise 0.36s 0.23s both;
+  font: 500 clamp(15px, 1.37vw, 22px) var(--p-serif);
+  color: var(--accent);
+  letter-spacing: 0.23em;
+}
+.ritualTitle h1 {
+  font: 500 clamp(23px, min(3.2vw, 5.1vh), 56px)/1.35 var(--p-serif);
+  color: #ffeac2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  width: 100%;
+  margin-top: 10px;
+}
+.stage {
+  position: absolute;
+  inset: 20% 7% max(3%, env(safe-area-inset-bottom)) 7%;
+}
+.wait {
+  animation: fade 0.25s 0.35s both;
+  position: absolute;
+  inset: 45% 0 auto;
+  text-align: center;
+  font: 18px var(--p-serif);
+  color: inherit;
+}
+.answer {
+  background: #081728;
+}
+.game[data-host="lot"] .answer {
+  background:
+    linear-gradient(90deg, transparent 40%, #050d1ccc),
+    url("/art/pavilion/festival.webp") center 62% / cover;
+}
+.game[data-host="coins"] .answer {
+  background:
+    linear-gradient(90deg, transparent 40%, #050d1ccc),
+    url("/art/pavilion/lake.webp") center 62% / cover;
+}
+.answer canvas,
+.starShade {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* The stationary veil stays above the moving stars, off the canvas paint path. */
+.starShade {
+  --veil: linear-gradient(90deg, #03061844, #03061800 25%, #0209191a 39%, #02091996 49%, #030e20ed 78%);
+  background: var(--veil);
+}
+.starShade[data-reversed="true"] {
+  background: linear-gradient(#24133429, #24133429), var(--veil);
+}
+@media (max-aspect-ratio: 1.05), (max-width: 790px) {
+  .starShade {
+    --veil: linear-gradient(#03061844, #03061800 25%, #0209191a 41%, #02091996 55%, #030e20ed 78%);
+  }
+}
+.actions button:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 4px;
+}
+.story {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  align-items: center;
+  gap: 4%;
+  min-height: 100%;
+  padding: max(86px, 10dvh) clamp(46px, 7vw, 145px) 58px;
+  isolation: isolate;
+}
+.story:before {
+  content: "";
+  z-index: -1;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 34%, #031222b8 60%, #030c18ce);
+}
+.storyArt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 73%;
+}
+.answer .readCard {
+  width: min(100%, clamp(190px, 36dvh, 380px));
+  filter: drop-shadow(0 18px 30px #0006);
+}
+.readCard span:last-child:not([class]) {
+  margin-top: 14px;
+  letter-spacing: 0.1em;
+  font-size: 17px;
+}
+.readCard:hover {
+  color: white;
+}
+.story article {
+  animation: rise 0.51s 0.1s both;
+  min-width: 0;
+  text-shadow: 0 2px 7px #0008;
+  margin: 0 auto;
+  max-width: 740px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .answer[data-flipping] {
+    --oracle-flight: 440ms;
+  }
+  .answer[data-flipping] .story article,
+  .answer[data-flipping] .readCard > span {
+    animation: rise 260ms var(--oracle-flight) ease-out both, hideUntilLanding var(--oracle-flight);
+  }
+  /* Keep the invisible stop and replay controls out of the tab and hit order. */
+  @keyframes hideUntilLanding {
+    from, to { visibility: hidden; }
+  }
+}
+.game[data-host="tarot"][data-screen="answer"] .head {
+  background: linear-gradient(#06101ff7 0%, #06101feb 56%, transparent);
+}
+@media (width > 790px) and (aspect-ratio > 1.05) {
+  .game[data-host="tarot"] .story {
+    padding-block: max(78px, 8dvh) 24px;
+  }
+  .game[data-host="tarot"] .storyArt {
+    position: sticky;
+    align-self: start;
+    top: max(76px, calc(50dvh - min(27dvh, 285px)));
+  }
+  .game[data-host="tarot"] .baseMeaning { line-height: 1.7; }
+  .game[data-host="tarot"] .query { margin: 16px 0 10px; padding-block: 10px; }
+  .game[data-host="tarot"] .body { line-height: 1.7; }
+  .game[data-host="tarot"] .mode { margin-top: 12px; }
+  .game[data-host="tarot"] .actions { margin-top: 16px; }
+}
+.baseMeaning {
+  clear: both;
+  padding-top: 16px;
+  color: #f0e3ce;
+  font: 400 clamp(16px, 1.14vw, 19px)/1.8 var(--p-serif);
+  letter-spacing: 0.02em;
+  text-wrap: pretty;
+}
+.baseMeaning h2 {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  color: var(--accent);
+  font: 600 16px/1.5 var(--p-serif);
+  letter-spacing: .12em;
+}
+.baseMeaning h2::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, var(--rim), transparent);
+}
+.baseMeaning p { margin-top: 8px; }
+.query {
+  font-size: clamp(19px, 1.6vw, 28px);
+  border-block: 1px solid var(--rim);
+  padding: 14px 0;
+  overflow-wrap: anywhere;
+  margin: 20px 0 12px;
+  color: #ffe2ae;
+}
+.query small {
+  font: 15px var(--font-ui);
+}
+.body {
+  font: 400 clamp(17px, 1.3vw, 22px)/1.84 var(--p-serif);
+  color: #fff3de;
+  letter-spacing: 0.026em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.body p {
+  margin: 10px 0;
+  text-wrap: balance;
+}
+.body p:nth-child(3) {
+  color: var(--accent);
+  font-weight: 600;
+}
+.mode {
+  margin: 20px 0 0;
+  color: #ded7c8aa;
+  font-size: 13px;
+}
+.typing {
+  animation: pulse 1.8s infinite alternate;
+}
+.warning {
+  color: #ffd0a7;
+  font: 15px/1.6 var(--font-ui);
+  margin: 8px 0;
+}
+.actions {
+  gap: 26px;
+  margin-top: 26px;
+  justify-content: flex-start;
+}
+.actions button,
+.actions button:first-child {
+  font-size: 17px;
+  letter-spacing: 0.12em;
+  min-height: 46px;
+  margin: 0;
+}
+.slip {
+  background: radial-gradient(ellipse at center, #fff7e2, #e9d6ad);
+  color: #362113;
+  box-shadow:
+    0 18px 50px #0005,
+    inset 0 0 0 9px #efdfbc,
+    inset 0 0 0 10px #926338,
+    inset 0 0 0 13px #efdfbc,
+    inset 0 0 0 14px #926338;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12% 14%;
+  gap: 25px;
+}
+.slip small {
+  font-size: 18px;
+  letter-spacing: 0.17em;
+}
+.slip b {
+  padding: 8px 14px;
+  color: #a23422;
+  transform: rotate(-6deg);
+  border: 3px double;
+  border-radius: 6px;
+  font-size: 28px;
+}
+.slip > div {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  writing-mode: vertical-rl;
+  font: 600 clamp(19px, 2vw, 35px)/1.2 var(--p-serif);
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+}
+.cast {
+  text-align: center;
+  display: grid;
+  gap: 28px;
+  justify-items: center;
+  text-shadow: 0 1px 9px black;
+}
+.cast strong {
+  font-size: 34px;
+  letter-spacing: 0.18em;
+}
+.hex {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 18px;
+}
+.hex > div {
+  display: grid;
+  grid-template-columns: 44px minmax(100px, 12vw) 44px;
+  align-items: center;
+  gap: 15px;
+}
+.hex i {
+  background: linear-gradient(90deg, currentColor 45%, transparent 45% 55%, currentColor 55%);
+  height: 14px;
+  box-shadow: 0 2px 10px #09132e33;
+}
+.hex [data-yang="true"] i {
+  background: currentColor;
+}
+.hex [data-active="true"] {
+  color: #ffb86f;
+}
+.hex small {
+  font-size: 16px;
+}
+.configToastRegion {
+  position: absolute;
+  z-index: 5;
+  top: max(76px, calc(env(safe-area-inset-top) + 66px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(calc(100% - 24px), 460px);
+  pointer-events: none;
+}
+.configToast {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 17px;
+  color: #304d3f;
+  background: #f8f2e6;
+  border: 1px solid #d9c5a2;
+  border-radius: 8px;
+  box-shadow: 0 5px 25px #08060470;
+  font: 14px/1.5 var(--font-ui);
+  animation: rise 0.22s ease-out;
+  overflow-wrap: anywhere;
+}
+.configToast svg {
+  flex: none;
+}
+.configToast strong {
+  font-size: 16px;
+}
+.configToast p {
+  color: #554b3e;
+  margin-top: 3px;
+}
+.window {
+  border: 0;
+  background: none;
+  width: min(calc(100% - 38px), 1080px);
+  max-width: none;
+  height: auto;
+  max-height: 87dvh;
+  color-scheme: light;
+  color: var(--ink);
+  padding: 0;
+  overflow: auto;
+  border-radius: 9px;
+  box-shadow: 0 22px 120px #03030596;
+  overscroll-behavior: contain;
+}
+.window::backdrop {
+  background: #060911b8;
+  backdrop-filter: blur(7px);
+}
+.window[open] {
+  animation: rise 0.27s ease-out;
+}
+.paper {
+  background: #f8f2e6;
+  padding: clamp(20px, 4vw, 48px);
+  min-height: 200px;
+  position: relative;
+  font-family: var(--font-ui);
+}
+.window:has([data-settings], [data-atlas-detail]) {
+  height: fit-content;
+  max-height: calc(100dvh - 32px);
+}
+.paper:has(> [data-settings]) {
+  padding: 16px clamp(16px, 3vw, 32px) 24px;
+}
+.window .close {
+  position: absolute;
+  top: 10px;
+  right: 11px;
+  width: 42px;
+  height: 42px;
+  z-index: 2;
+  color: #654c2b;
+}
+.paper:has(> [data-atlas-detail]) {
+  padding: 0 clamp(16px, 3vw, 32px) 24px;
+}
+.window .paper:has(> [data-atlas-detail]) > .close {
+  position: sticky;
+  top: 7px;
+  right: auto;
+  margin: 0 0 -42px auto;
+  z-index: 3;
+}
+.window :focus-visible {
+  outline-color: #60371d;
+}
+.archive h2 {
+  font: 600 32px var(--p-serif);
+}
+.archive p {
+  margin: 14px 0;
+  line-height: 1.85;
+  display: block;
+}
+.archive button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  padding: 18px 0;
+  gap: 14px;
+  border-top: 1px solid #cdbd9e;
+}
+.archive button span {
+  min-width: 0;
+}
+.archive b {
+  font: 600 21px var(--p-serif);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  display: block;
+}
+.archive small {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  color: #78603f;
+}
+.archive button:hover {
+  color: #a24723;
+}
+.archive .empty {
+  padding: 46px 0;
+  text-align: center;
+  background: #efe6d6;
+}
+@keyframes pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.53;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-aspect-ratio: 1.05), (max-width: 790px) {
+  .game[data-host="tarot"][data-screen="answer"] .head {
+    background: linear-gradient(#06101ff7 0%, #06101feb 78%, transparent);
+  }
+  .baseMeaning { line-height: 1.7; padding-top: 12px; }
+  .head {
+    padding: 8px 13px 26px;
+    gap: 5px;
+  }
+  .head nav {
+    gap: 4px;
+  }
+  .head nav button {
+    flex-direction: column;
+    gap: 2px;
+    width: 40px;
+  }
+  .head nav button span {
+    display: block;
+    font: 12px/1.2 var(--font-ui);
+    letter-spacing: 0.08em;
+  }
+  .head nav button svg {
+    width: 19px;
+    height: 19px;
+  }
+  .head nav .music[aria-pressed="false"]::after {
+    top: 4px;
+    height: 21px;
+  }
+  .game[data-screen="ritual"] .ritualTitle {
+    top: max(64px, 7.2%);
+  }
+
+  .head .brand {
+    font-size: 18px;
+    letter-spacing: 0.06em;
+    gap: 6px;
+  }
+  .head button {
+    font-size: 15px;
+  }
+  .head button svg {
+    width: 22px;
+  }
+  .head .brand svg {
+    width: 25px;
+  }
+  .game[data-screen="ask"] .main {
+    background: linear-gradient(transparent 36%, var(--mist) 63%);
+  }
+  .stage {
+    inset: 20% 2% max(2%, env(safe-area-inset-bottom));
+  }
+  .ritualTitle {
+    top: 7.2%;
+    width: 88%;
+    left: 6%;
+  }
+  .ritualTitle h1 {
+    margin-top: 5px;
+    font-size: clamp(19px, 5.4vw, 30px);
+  }
+  .story {
+    display: block;
+    padding: 75px 6vw 40px;
+    background: linear-gradient(0deg, #030b17 29%, #031224aa 60%, transparent 77%);
+  }
+  .story:before {
+    display: none;
+  }
+  .storyArt {
+    width: 100%;
+    margin-bottom: 30px;
+    padding-right: 25%;
+  }
+  .answer .readCard {
+    width: min(50vw, 31dvh, 275px);
+  }
+  .slip {
+    padding: 24px 30px;
+    gap: 14px;
+  }
+  .slip small {
+    font-size: 16px;
+  }
+  .slip b {
+    font-size: 20px;
+  }
+  .slip > div {
+    gap: 10px;
+    font-size: 21px;
+  }
+  .story article {
+    width: 100%;
+  }
+  .actions button,
+  .actions button:first-child {
+    padding: 10px 16px;
+    font-size: 16px;
+    letter-spacing: 0.05em;
+  }
+  .actions {
+    gap: 7px;
+  }
+  .window {
+    width: calc(100% - 20px);
+    max-height: 94dvh;
+  }
+  .window .close {
+    top: 4px;
+    right: 4px;
+  }
+}
+/* Place the reading beside the illustration on portrait phones, keeping
+   the upper right free for the moving sky motif. */
+@media (max-aspect-ratio: 1.05) {
+  .game[data-host="tarot"] .story {
+    --card-width: min(39vw, 22dvh, 255px);
+    padding: max(68px, calc(env(safe-area-inset-top) + 48px)) 5.5% 32px;
+  }
+  .game[data-host="tarot"] .storyArt {
+    position: relative;
+    z-index: 1;
+    float: left;
+    width: var(--card-width);
+    margin: 0;
+    padding: 0;
+  }
+  .game[data-host="tarot"] .readCard { width: 100%; }
+  .game[data-host="tarot"] .readCard > span:last-child {
+    font-size: 15px;
+    margin-top: 8px;
+  }
+  .game[data-host="tarot"] .identity {
+    margin-left: calc(var(--card-width) + 4vw);
+    display: flex;
+    min-height: calc(var(--card-width) * 1.5 + 32px);
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    text-align: center;
+    padding-top: min(24vw, 11dvh);
+    padding-bottom: 12px;
+    text-wrap: balance;
+  }
+  .identity .who span {
+    display: block;
+    font-size: clamp(12px, 3.4vw, 16px);
+    margin: 3px 0 0;
+    line-height: 1.4;
+    letter-spacing: .05em;
+  }
+  .game[data-host="tarot"] .identity h1 {
+    font-size: clamp(18px, 5.65vw, 34px);
+    letter-spacing: .025em;
+    margin: 8px 0;
+  }
+  .game[data-host="tarot"] .identity .keywords {
+    font-size: clamp(13px, 3.7vw, 17px);
+    letter-spacing: .04em;
+  }
+  .game[data-host="tarot"] .query {
+    clear: both;
+    margin: 12px 0;
+    padding: 10px 0;
+    font-size: clamp(16px, 4.5vw, 21px);
+  }
+  .game[data-host="tarot"] .body {
+    font-size: clamp(16px, 4.3vw, 19px);
+    line-height: 1.7;
+  }
+  .game[data-host="tarot"] .body p { text-wrap: pretty; }
+}
+/* On short phones keep the card and title compact above the full reading. */
+@media (max-height: 720px) and (max-aspect-ratio: 1.05) {
+  .game[data-host="tarot"] .story {
+    --card-width: min(35vw, 19dvh);
+    padding-top: max(62px, calc(env(safe-area-inset-top) + 48px));
+  }
+  .game[data-host="tarot"] .identity {
+    padding-top: min(19vw, 10dvh);
+    padding-bottom: 8px;
+  }
+  .game[data-host="tarot"] .query { margin: 8px 0; padding: 6px 0; }
+  .game[data-host="tarot"] .body { line-height: 1.55; letter-spacing: .01em; }
+  .game[data-host="tarot"] .body p { margin: 7px 0; }
+}
+/* On taller phones leave room for the props between the paws and the dialogue. */
+@media (max-aspect-ratio: .78) and (min-height: 810px) {
+  .game {
+    --counter-cut: 46.5%;
+  }
+}
+/* Keep the portrait, paws and counter together above the dialogue. */
+@media (min-height: 560px) and (max-height: 809px) and (max-aspect-ratio: .68) {
+  .game {
+    --counter-cut: 399px;
+    --portrait-top: 15px;
+    --portrait-x: 8%;
+    --coins-x: 4%;
+  }
+}
+@media (min-height: 560px) and (max-height: 740px) and (max-aspect-ratio: .68) {
+  .game {
+    --counter-cut: 331px;
+  }
+  .game[data-screen="ask"] .head { padding: 3px 10px 18px; }
+  .game[data-screen="ask"] .head nav button span { display: none; }
+  .game[data-screen="ask"] .head nav .music[aria-pressed="false"]::after { top: 12px; }
+}
+@media (max-height: 610px) and (min-aspect-ratio: 1.05) {
+  .head {
+    padding: 4px 18px 12px;
+  }
+  .ritualTitle {
+    top: 3%;
+    left: 22%;
+    width: 56%;
+  }
+  .ritualTitle h1 {
+    margin-top: 0;
+    font-size: 20px;
+  }
+  .stage {
+    inset: 17% 3% 3%;
+  }
+}
+
+.ripples {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ripples i {
+  position: absolute;
+  display: block;
+  opacity: 0;
+}
+.ring {
+  width: 112px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid #ffeda9a6;
+  box-shadow:
+    0 -2px 6px #9cd7e830,
+    0 0 6px #ffe9b852 inset;
+  margin: -15px -56px;
+}
+.speck {
+  color: var(--accent);
+  border-radius: 50%;
+  background: #fff7d5;
+  box-shadow: 0 0 8px 3px currentColor;
+  margin: -2px;
+  width: 4px;
+  height: 4px;
+}
+.answer .inspect {
+  display: grid;
+  gap: 19px;
+  justify-items: center;
+  text-shadow: 0 2px 7px #080708;
+}
+.inspect .slip {
+  padding: 36px 34px;
+  text-shadow: none;
+}
+.inspect > span,
+.readCard span:last-child:not([class]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 17px;
+  letter-spacing: 0.05em;
+  color: #fff1d2;
+  filter: drop-shadow(0 1px 7px #080712);
+}
+
+@media (max-width: 600px) {
+  .inspect .slip {
+    padding: 22px 25px;
+  }
+}
+.music {
+  position: relative;
+  min-width: 31px;
+}
+.music[aria-pressed="false"]:after {
+  content: "";
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 22px;
+  transform: rotate(-45deg);
+  background: currentColor;
+  box-shadow: 1px 0 0 1px #20130f;
+}
+.head button[aria-pressed="true"] svg {
+  filter: drop-shadow(0 0 5px #ffc758);
+}
+.audioError {
+  position: absolute;
+  right: 14px;
+  top: 60px;
+  padding: 6px 12px;
+  font: 14px var(--font-ui);
+  background: #211609;
+  color: #fce7c3;
+}
+@media (max-width: 380px) {
+  .head .brand span {
+    display: none;
+  }
+  .head nav {
+    gap: 3px;
+  }
+  .head nav button {
+    width: 39px;
+  }
+}
+
+.contact {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.26s;
+  color: var(--accent);
+  mix-blend-mode: screen;
+}
+.contact[data-active="true"] {
+  opacity: 1;
+  transition-duration: 0.065s;
+}
+.contact::before,
+.contact::after {
+  content: "";
+  position: absolute;
+  inset: -23px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8db 0% 6%, #ffe7ac5e 7%, transparent 70%);
+  box-shadow:
+    0 0 16px #f5ca794d,
+    inset 0 0 12px #f5cb7988;
+}
+.contact::after {
+  inset: -29px;
+  background: none;
+  opacity: 0.48;
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact {
+    display: none;
+  }
+}
+
+.mobileLabel {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .game *,
+  .game ::before,
+  .game ::after {
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .game[data-screen="ritual"] .ritualTitle {
+    top: 3%;
+  }
+  .head nav button span {
+    display: none;
+  }
+  .head nav .music[aria-pressed="false"]::after {
+    top: 12px;
+  }
+}

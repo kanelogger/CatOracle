@@ -1,0 +1,439 @@
+/* One angle drives the solid card, reflection and its projection on the felt. */
+@property --oracle-turn {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: true;
+}
+
+.table {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  color: #ffedc3;
+  font-family: var(--p-serif, var(--font-poem));
+  text-align: center;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  container-type: size;
+}
+
+.area {
+  position: relative;
+  touch-action: none;
+  min-height: 0;
+  isolation: isolate;
+}
+
+.card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  overflow: visible;
+  transform-origin: 0 0;
+  touch-action: none;
+  cursor: grab;
+  transition:
+    transform 420ms cubic-bezier(0.19, 0.77, 0.21, 1),
+    opacity 310ms,
+    width 420ms cubic-bezier(0.19, 0.77, 0.21, 1),
+    height 420ms cubic-bezier(0.19, 0.77, 0.21, 1);
+  outline: none;
+}
+
+.table[data-phase="deal"] .card {
+  transition: none;
+}
+/* The last three cards have just completed a 3D flight. Set their start
+   pose explicitly so the compositor cannot skip the first deal frame. */
+@media (prefers-reduced-motion: no-preference) {
+  .table[data-phase="deal"] .card {
+    animation: openFan 475ms cubic-bezier(.29, .08, .17, 1) var(--deal-delay) backwards;
+  }
+}
+@keyframes openFan {
+  from { transform: var(--pile); }
+}
+
+.table[data-phase="stack"] .card {
+  transition-duration: 380ms;
+}
+.table[data-gathering] .card {
+  transition: none;
+}
+.table[data-gathering] .card:nth-last-child(n + 4) {
+  visibility: hidden;
+}
+
+/* Keep the departing fan clear of the controls as the chosen card rises. */
+.table[data-phase="picked"] .card[data-focused="false"] {
+  transition: opacity 145ms ease-out, transform 240ms ease-out;
+}
+
+.card[disabled] {
+  pointer-events: none;
+}
+.card:active {
+  cursor: grabbing;
+}
+
+.lift,
+.pivot,
+.front,
+.back {
+  display: block;
+  position: absolute;
+  inset: 0;
+  border-radius: 2.35% / 1.57%;
+  pointer-events: none;
+}
+
+/* The button itself is the exposed strip. Its invisible extension and the
+   artwork share a static origin so adjacent cards retain their own hit areas. */
+.card::before,
+.lift {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: auto;
+  height: 100%;
+  aspect-ratio: 2 / 3;
+}
+.card::before {
+  content: "";
+}
+.card[data-hot="true"]::before {
+  top: -17%;
+}
+.lift {
+  transition: transform 0.23s cubic-bezier(0.16, 0.84, 0.36, 1);
+}
+.card[data-hot="true"] .lift {
+  perspective: 1250px;
+}
+.lift[data-turn] {
+  --sine: sin(var(--oracle-turn));
+  --rise: max(var(--sine), calc(-1 * var(--sine)));
+  transition:
+    transform 230ms cubic-bezier(0.16, 0.84, 0.36, 1),
+    --oracle-turn 38ms linear;
+}
+
+.lift::before {
+  content: "";
+  position: absolute;
+  inset: 1%;
+  border-radius: inherit;
+  box-shadow: var(--shade-x) var(--shade-y) var(--shade-blur) #0205109e;
+  transition: box-shadow 0.18s ease;
+}
+.card[data-pull="true"] .lift::before {
+  transition: none;
+}
+/* Project each edge from height h = |sin(a)|*width/2 - x*sin(a) onto the
+   felt. The candle above the upper left corner throws light down and right.
+   The footprint narrows as the card rolls onto its edge. */
+.lift[data-turn]::before {
+  inset: 0.5%;
+  transform: translate(calc(3% + 14% * var(--rise)), calc(3% + 12% * var(--rise)))
+    matrix(calc(cos(var(--oracle-turn)) - 0.28 * var(--sine)), calc(-0.36 * var(--sine)), 0, 1, 0, 0);
+  background: linear-gradient(
+    to right,
+    rgb(1 4 10 / calc(0.8 - 0.26 * var(--sine))),
+    rgb(1 4 10 / calc(0.8 + 0.26 * var(--sine)))
+  );
+  box-shadow: 0 0 14px 6px #04091478;
+  filter: blur(calc(3px + 6px * var(--rise)));
+  transition: none;
+}
+.pivot {
+  transition: transform 0.18s ease;
+  box-shadow: 0 2px 2px #100805b8;
+  background: #9a7647;
+}
+/* Only the lifted card needs a 3D compositing context. The rest lie flat. */
+.card[data-hot="true"] .pivot {
+  transform: rotateX(var(--tilt));
+}
+.lift[data-turn] .pivot {
+  transform-style: preserve-3d;
+  transform: rotateY(var(--oracle-turn, 0deg));
+}
+.card[data-pull="true"] .pivot,
+.card[data-focused="true"] .pivot {
+  transition: none;
+}
+/* Opposing sides of the layered paper stock. Only the near one is visible. */
+.lift[data-turn] .pivot::before,
+.lift[data-turn] .pivot::after {
+  content: "";
+  position: absolute;
+  inset: 1.35% auto 1.35% 0;
+  width: calc(var(--stock) * 2);
+  backface-visibility: hidden;
+  transform: translateX(-50%) rotateY(-90deg);
+  background:
+    linear-gradient(transparent, #20120e72 95%),
+    linear-gradient(to right, #fbe5a4, #bb985a 31%, #7e592b 52%, #d6a965 76%, #fee6a8);
+}
+.lift[data-turn] .pivot::after {
+  left: 100%;
+  transform: translateX(-50%) rotateY(90deg);
+}
+
+.front,
+.back {
+  overflow: hidden;
+  box-shadow:
+    0 0 0 0.6px #d3a75c,
+    0 1px 0 1px #77562d;
+}
+
+.back {
+  /* The whole deck shares the same decorative back already used in the hall.
+     Only the drawn card needs an image element and front-face decode. */
+  background: #132637 var(--oracle-back) center / 100% 100% no-repeat;
+}
+.lift[data-turn] .back {
+  transform: translateZ(var(--stock));
+}
+.lift[data-turn] :is(.front, .back) {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.front {
+  transform: rotateY(180deg) translateZ(var(--stock));
+  background: #132637;
+}
+/* Only the inner card moves. Its parent stays at the final reading slot
+   so a relayout or a second layout effect always measures the same box. */
+.face {
+  position: relative;
+}
+.face,
+.landing::after {
+  border-radius: 2% / 1.5%;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-flipping] .landing {
+    transform-style: preserve-3d;
+    animation: land var(--oracle-flight) cubic-bezier(.26,.58,.26,1);
+  }
+  [data-flipping] .landing::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg);
+    background: #132637 var(--oracle-back) center / cover no-repeat;
+    box-shadow: 0 0 0 1px #d3a75c;
+  }
+}
+@keyframes land {
+  from { transform: var(--flip-start, none); }
+  to { transform: translate(0, 0) scale(1) perspective(1400px) rotateY(0deg); }
+}
+.textFace {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  gap: 1em;
+  padding: 11%;
+  text-align: center;
+  color: #efd6a3;
+  background: radial-gradient(ellipse at 50% 36%, #26465b, #0e1b2a 75%);
+  box-shadow:
+    inset 0 0 0 4px #e9cc90,
+    inset 0 0 0 8px #213345,
+    inset 0 0 0 9px #b88e5a;
+  font-size: clamp(12px, min(3.6vw, 2dvh), 18px);
+  text-wrap: balance;
+}
+.textFace strong {
+  font-size: 1.65em;
+  color: #fff2ce;
+}
+.textFace small {
+  font-size: 0.9em;
+}
+.back::after,
+.front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.back::after {
+  background:
+    radial-gradient(ellipse at var(--sheen-x) 6%, rgb(255 236 175 / var(--sheen-power)), transparent 66%),
+    linear-gradient(119deg, #fff6d115, transparent 49%, #050a213d);
+  box-shadow:
+    inset 1px 1px 1px #fff2baab,
+    inset -1px -2px 2px #3318025e;
+}
+/* This occlusion hugs the angled edge of the card on top of this one. */
+.contact {
+  position: absolute;
+  top: -10%;
+  left: var(--seam);
+  height: 120%;
+  width: 13%;
+  transform: translateX(-79%) skewX(var(--seam-tilt));
+  background: linear-gradient(to right, transparent, #150f173d 53%, #10080ec4 79%, #140c12c7);
+  transition: opacity 0.2s;
+}
+.contact[data-raised="true"] {
+  opacity: 0;
+}
+.polish,
+.front::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 27%,
+    #ffeab92a 42%,
+    #fff5d7b0 51%,
+    #ead1a342 59%,
+    transparent 77%
+  );
+  transform: translateX(calc(75% + 174% * var(--sine)));
+  opacity: min(0.68, calc(0.12 + 1.8 * var(--rise)));
+}
+.lift[data-turn] .back::after {
+  background:
+    linear-gradient(115deg, #fce5c211, #08082114 70%, #0b0b1a3b),
+    linear-gradient(
+      90deg,
+      rgb(10 7 19 / max(0, calc(var(--sine) * -0.45))),
+      rgb(12 10 22 / max(0, calc(var(--sine) * 0.45)))
+    );
+  box-shadow:
+    inset 1px 2px 1px #ffedbbad,
+    inset -2px -2px 1px #4c2d126b;
+}
+.front::after {
+  transform: translateX(calc(73% - 154% * var(--sine)));
+  opacity: min(0.42, calc(var(--rise) * 1.2));
+}
+
+.card[data-hot="true"] .lift {
+  transform: translateY(-17%) scale(1.035);
+}
+.card[data-pull="true"] .lift {
+  transition-duration: 0ms;
+}
+.card[data-hot="true"] .pivot {
+  box-shadow:
+    0 0 0 1.8px #ffe7b4,
+    0 2px 18px #ffca6466;
+}
+.card[data-focused="true"] .pivot {
+  box-shadow: 0 0 18px #ffe2a22e;
+}
+.table .card:focus-visible {
+  outline: none;
+}
+.card[data-focused="false"]:focus-visible .pivot {
+  outline: 3px solid #ffecc2;
+  outline-offset: 4px;
+}
+.card[data-focused="true"]:focus-visible .pivot {
+  box-shadow: 0 0 15px #ffdf9f77;
+}
+
+.glint {
+  position: absolute;
+  width: 17%;
+  left: 8%;
+  top: 5%;
+  aspect-ratio: 1;
+  background: #fff9db;
+  filter: drop-shadow(0 0 5px #ffe399);
+  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+}
+
+.actions {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  grid-template-rows: minmax(44px, auto);
+  min-width: 0;
+  padding: 0 5px clamp(5px, 2.5cqh, 20px);
+}
+/* The deck leaves the counter at the bottom of the frame. Let the
+   player see the wash of cards before the first prompt appears. */
+@media (prefers-reduced-motion: no-preference) {
+  .actions { animation: seatPrompt .14s .48s backwards; }
+}
+@keyframes seatPrompt {
+  from { opacity: 0; visibility: hidden; }
+  to { opacity: 1; visibility: visible; }
+}
+
+.hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(7px, 1.3cqw, 20px);
+  margin: 0;
+  font-size: clamp(17px, min(4.8cqw, 4cqh), 26px);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.45;
+  text-shadow:
+    0 2px 4px #000,
+    0 0 20px #000c;
+}
+.hint::before,
+.hint::after {
+  content: "✦";
+  /* This ornament alone would otherwise request a 300 KB Chinese webfont. */
+  font-family: serif;
+  font-size: 0.66em;
+  color: #ddbc7d;
+}
+.actions button {
+  background: #0c1823ba;
+  border: 1px solid #cfa9658c;
+  border-radius: 4px;
+  min-height: 44px;
+  padding: 4px clamp(14px, 3cqw, 28px);
+  color: #f3dab0;
+  font: 600 clamp(15px, 3.6cqw, 17px) / 1.4 var(--p-serif, var(--font-poem));
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.actions button:hover {
+  filter: brightness(1.12);
+}
+.actions button:focus-visible {
+  outline: 2px solid #fff0ca;
+  outline-offset: 3px;
+}
+
+@container (height < 360px) {
+  .actions {
+    padding: 0;
+  }
+  .hint {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .pivot,
+  .lift {
+    transition: none;
+  }
+}

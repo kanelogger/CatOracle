@@ -1,7 +1,5 @@
 import { CUSTOM_PROVIDER_ID, presetById } from "./providers";
-import { sanitizeReading } from "./reading-schema";
-import { isDrawResult, normalizeDraw, type DrawResult } from "./ritual/draw";
-import type { ModelConfig, Reading } from "./types";
+import type { ModelConfig } from "./types";
 
 export const DEFAULT_CONFIG: ModelConfig = {
   id: "deepseek-default",
@@ -14,21 +12,8 @@ export const DEFAULT_CONFIG: ModelConfig = {
 
 const MODELS_KEY = "catoracle.models.v1";
 const KEYS_KEY = "catoracle.keys.v1";
-const HISTORY_KEY = "catoracle.history.v1";
-const MAX_QUESTION_LENGTH = 1_200;
 const MAX_DATE_LENGTH = 80;
-const MAX_CONTENT_LENGTH = 100_000;
-const MAX_FRAME_LENGTH = 100_000;
 const MAX_STORED_LENGTH = 2_500_000;
-
-export interface StreamOracleOptions {
-  question: string;
-  date?: string;
-  draw: DrawResult;
-  config: ModelConfig;
-  signal?: AbortSignal;
-  onDelta: (content: string) => void;
-}
 
 export interface ConnectionResult {
   ok: true;
@@ -64,16 +49,6 @@ export function isStoredDate(value: unknown): value is string {
   );
 }
 
-function validDate(value: unknown): value is string {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value))
-    return false;
-  const parsed = new Date(`${value}T00:00:00Z`);
-  return (
-    !Number.isNaN(parsed.valueOf()) &&
-    parsed.toISOString().slice(0, 10) === value
-  );
-}
-
 function validBaseUrl(value: unknown): value is string {
   if (!text(value, 2_048)) return false;
   try {
@@ -98,11 +73,11 @@ function safeMessage(value: unknown, apiKey: string, fallback: string): string {
   );
 }
 
-function requestConfig(config: ModelConfig, requireModel = true) {
+function requestConfig(config: ModelConfig) {
   if (!config.apiKey.trim())
     throw new OracleClientError("请先在模型配置中填写 API Key。");
-  if (!validBaseUrl(config.baseUrl) || (requireModel && !text(config.model, 200))) {
-    throw new OracleClientError("请检查模型服务地址和模型名称。");
+  if (!validBaseUrl(config.baseUrl)) {
+    throw new OracleClientError("请检查模型服务地址。");
   }
   return {
     baseUrl: config.baseUrl.trim(),
@@ -141,168 +116,11 @@ function rethrowRequestError(error: unknown): never {
   throw new OracleClientError("连接中断了，请检查网络后重试。");
 }
 
-/**
- * Streams the selected provider's reply through the site's model bridge.
- * The callback receives only new visible text, never model reasoning.
- */
-export async function streamOracle({
-  question,
-  date,
-  draw,
-  config,
-  signal,
-  onDelta,
-}: StreamOracleOptions): Promise<{ finishReason: string }> {
-  if (!text(question, MAX_QUESTION_LENGTH)) {
-    throw new OracleClientError(`请写下问题，最多 ${MAX_QUESTION_LENGTH} 字。`);
-  }
-  if (date && !validDate(date))
-    throw new OracleClientError("请选择有效的日期。");
-  const outgoingConfig = requestConfig(config);
-
-  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
-  try {
-    const response = await fetch("/api/oracle", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        question: question.trim(),
-        ...(date ? { date } : {}),
-        draw,
-        config: outgoingConfig,
-      }),
-      signal,
-      cache: "no-store",
-      credentials: "same-origin",
-    });
-    if (!response.ok)
-      throw await responseError(response, outgoingConfig.apiKey);
-    if (
-      !response.headers
-        .get("content-type")
-        ?.toLowerCase()
-        .includes("text/event-stream") ||
-      !response.body
-    ) {
-      throw new OracleClientError("服务返回了无法识别的内容，请稍后重试。");
-    }
-
-    reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = "";
-    let eventName = "message";
-    let dataLines: string[] = [];
-    let frameLength = 0;
-    let contentLength = 0;
-    let completion: { finishReason: string } | undefined;
-
-    const dispatch = () => {
-      if (!dataLines.length) {
-        eventName = "message";
-        frameLength = 0;
-        return;
-      }
-      let payload: unknown;
-      try {
-        payload = JSON.parse(dataLines.join("\n"));
-      } catch {
-        throw new OracleClientError("解读数据不完整，请重新尝试。");
-      }
-      if (!record(payload))
-        throw new OracleClientError("解读数据格式有误，请重新尝试。");
-      if (eventName === "delta") {
-        if (typeof payload.content !== "string")
-          throw new OracleClientError("解读数据格式有误，请重新尝试。");
-        contentLength += payload.content.length;
-        if (contentLength > MAX_CONTENT_LENGTH)
-          throw new OracleClientError("解读内容过长，已停止接收。");
-        if (payload.content) onDelta(payload.content);
-      } else if (eventName === "error") {
-        throw new OracleClientError(
-          safeMessage(
-            payload.message,
-            outgoingConfig.apiKey,
-            "解读中断了，请稍后再试。",
-          ),
-        );
-      } else if (eventName === "done") {
-        if (!contentLength)
-          throw new OracleClientError(
-            "猫咪没有收到解读内容，请重试或换个模型。",
-          );
-        if (!text(payload.finishReason, 80))
-          throw new OracleClientError("解读结束状态有误，请重试。");
-        completion = { finishReason: payload.finishReason };
-      }
-      eventName = "message";
-      dataLines = [];
-      frameLength = 0;
-    };
-
-    const consume = (atEnd = false) => {
-      while (!completion) {
-        const index = buffer.search(/[\r\n]/);
-        if (
-          index < 0 ||
-          (!atEnd && index === buffer.length - 1 && buffer[index] === "\r")
-        )
-          break;
-        const line = buffer.slice(0, index);
-        const separatorLength =
-          buffer[index] === "\r" && buffer[index + 1] === "\n" ? 2 : 1;
-        buffer = buffer.slice(index + separatorLength);
-        if (!line) {
-          dispatch();
-          continue;
-        }
-        frameLength += line.length;
-        if (frameLength > MAX_FRAME_LENGTH)
-          throw new OracleClientError("解读数据过长，已停止接收。");
-        if (line.startsWith(":")) continue;
-        const colon = line.indexOf(":");
-        const field = colon === -1 ? line : line.slice(0, colon);
-        let value = colon === -1 ? "" : line.slice(colon + 1);
-        if (value.startsWith(" ")) value = value.slice(1);
-        if (field === "event") eventName = value;
-        if (field === "data") dataLines.push(value);
-      }
-      if (buffer.length > MAX_FRAME_LENGTH)
-        throw new OracleClientError("解读数据过长，已停止接收。");
-    };
-
-    while (!completion) {
-      const chunk = await reader.read();
-      buffer += chunk.done
-        ? decoder.decode()
-        : decoder.decode(chunk.value, { stream: true });
-      consume(chunk.done);
-      if (chunk.done) break;
-    }
-    if (!completion)
-      throw new OracleClientError(
-        "连接提前结束，解读尚未完成。可以保留已收到的内容，再重新尝试。",
-      );
-    return completion;
-  } catch (error) {
-    return rethrowRequestError(error);
-  } finally {
-    if (reader) {
-      try {
-        await reader.cancel();
-      } catch {
-        /* Already closed or aborted. */
-      }
-      reader.releaseLock();
-    }
-  }
-}
-
-/** Old model-list bridge. The v0.5 page does not call it, and `/api/models/test` refuses. */
 export async function testConnection(
   config: ModelConfig,
   signal?: AbortSignal,
 ): Promise<ConnectionResult> {
-  const outgoingConfig = requestConfig(config, false);
+  const outgoingConfig = requestConfig(config);
   try {
     const response = await fetch("/api/models/test", {
       method: "POST",
@@ -376,35 +194,6 @@ function modelFromStorage(value: unknown): ModelConfig | undefined {
     provider,
     apiKey: "",
     ...(value.rememberKey === true ? { rememberKey: true } : {}),
-  };
-}
-
-function readingFromStorage(value: unknown): Reading | undefined {
-  if (
-    !record(value) ||
-    !text(value.id, 100) ||
-    !text(value.question, MAX_QUESTION_LENGTH) ||
-    !text(value.content, MAX_CONTENT_LENGTH) ||
-    !text(value.modelName, 200) ||
-    !text(value.createdAt, 40) ||
-    Number.isNaN(Date.parse(value.createdAt)) ||
-    (value.date !== undefined && !isStoredDate(value.date))
-  )
-    return undefined;
-  const result = value.result === undefined ? null : sanitizeReading(value.result);
-  return {
-    id: value.id,
-    question: value.question,
-    content: value.content,
-    modelName: value.modelName,
-    createdAt: new Date(value.createdAt).toISOString(),
-    ...(value.date ? { date: value.date as string } : {}),
-    ...(isDrawResult(value.draw) ? { draw: normalizeDraw(value.draw) } : {}),
-    ...(result ? { result } : {}),
-    ...(typeof value.isDemo === "boolean" ? { isDemo: value.isDemo } : {}),
-    ...(typeof value.interrupted === "boolean"
-      ? { interrupted: value.interrupted }
-      : {}),
   };
 }
 
@@ -482,43 +271,6 @@ export function saveModelConfigs(configs: ModelConfig[]): boolean {
     );
     if (Object.keys(keys).length) destination.setItem(KEYS_KEY, JSON.stringify(keys));
     else destination.removeItem(KEYS_KEY);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export function loadHistory(): Reading[] {
-  return uniqueById(
-    readArray(HISTORY_KEY)
-      .slice(0, 100)
-      .map(readingFromStorage)
-      .filter((value): value is Reading => value !== undefined),
-  ).slice(0, 20);
-}
-
-export function saveHistory(readings: Reading[]): boolean {
-  try {
-    const destination = storage();
-    if (!destination) return false;
-    const valid = uniqueById(
-      readings
-        .map(readingFromStorage)
-        .filter((value): value is Reading => value !== undefined),
-    ).slice(0, 20);
-    if (readings.length > 0 && !valid.some((item) => item.id === readings[0]?.id)) return false;
-    destination.setItem(HISTORY_KEY, JSON.stringify(valid));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export function clearHistory(): boolean {
-  try {
-    const destination = storage();
-    if (!destination) return false;
-    destination.removeItem(HISTORY_KEY);
     return true;
   } catch {
     return false;

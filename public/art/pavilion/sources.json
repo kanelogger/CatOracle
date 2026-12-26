@@ -1,0 +1,24 @@
+{
+  "method": "「上玄月」的场景原图由 OpenAI 图像生成工具制作，使用 cwebp 打包成 WebP，不含文字或用户数据。",
+  "scenes": {
+    "gate.webp": "夜间阁门，铜猫门环与竹影，双开门的左右纹理由游戏分别投影。",
+    "hall.webp": "概念短片中的三猫柜台。上上、玄机与月见分别对应竹签、铜钱和塔罗。",
+    "table.webp": "概念短片中的靛蓝丝绒桌，牌、竹签和铜钱均由交互层绘制。",
+    "lot.webp": "上上在灯会上的第一版近景，保留为原始参考。",
+    "lot-rest.webp": "以 lot.webp 为参考生成的自然闭嘴近景，用作上上提问页的底图。",
+    "coins.webp": "以阁中黑猫为参考的玄机云海。",
+    "tarot.webp": "以阁中白猫为参考的月见星台。",
+    "lot-lids.webp": "在 lot-rest.webp 上用图像生成工具制作闭眼参考，打包眼周区域 208 × 110 像素。",
+    "coins-lids.webp": "在 coins.webp 上用图像生成工具制作闭眼参考，打包眼周区域 206 × 82 像素。",
+    "tarot-lids.webp": "在 tarot.webp 上用图像生成工具制作闭眼参考，打包眼周区域 192 × 80 像素。",
+    "wood.webp": "上上的红木桌面，按灯会近景生成。",
+    "stone.webp": "玄机的青石台面，按云海近景生成。",
+    "coin-head.webp": "由 ../ritual-v1/coin-head.webp 打包的等比例小尺寸副本，用于投掷和投影。",
+    "coin-tail.webp": "由 ../ritual-v1/coin-tail.webp 打包的等比例小尺寸副本，用于投掷。",
+    "coin-edge.webp": "由 ../ritual-v1/coin-edge.webp 打包的等比例小尺寸副本，用于铜钱侧面。",
+    "tube.webp": "空签筒，透明背景。游戏根据筒口的椭圆绘制遮挡，竹签为独立物件。",
+    "festival.webp": "上上的灯市水岸，河灯和水波交给游戏绘制。",
+    "lake.webp": "山谷暮湖的环境底图。程序单独绘制天体、卦盘、倒影和天气。"
+  },
+  "other": "动态光影、水墨山湖与环境特效由程序绘制，器物与牌面来源见 ../ritual-sources.json。"
+}

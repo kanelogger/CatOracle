@@ -159,3 +159,4 @@ output/
 # pnpm workspace files are local experiments; the repo installs with npm
 pnpm-lock.yaml
 pnpm-workspace.yaml
+private-env.md

@@ -1,5 +1,5 @@
 @font-face {
-  font-family: "CatOracle Song";
+  font-family: "Tarot Card Song";
   src: url("../fonts/noto-serif-sc-cards.ttf") format("truetype");
   font-style: normal;
   font-weight: 500;
@@ -21,7 +21,7 @@
   padding: 0;
   transform: translate(-50%, -50%);
   color: #594020;
-  font-family: "CatOracle Song", "Songti SC", "STSong", serif;
+  font-family: "Tarot Card Song", "Songti SC", "STSong", serif;
   font-style: normal;
   font-weight: 500;
   line-height: 1;

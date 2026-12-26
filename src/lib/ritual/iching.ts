@@ -12,7 +12,7 @@ export const TRIGRAMS: Record<TrigramName, { lines: [number, number, number]; im
   坤: { lines: [0, 0, 0], image: "地" },
 };
 
-/** Xiantian numbering used by Meihua Yishu: 1 乾 … 8 坤. */
+/** Xiantian trigram order: 1 乾 … 8 坤. */
 export const XIANTIAN: TrigramName[] = ["乾", "兑", "离", "震", "巽", "坎", "艮", "坤"];
 
 export interface Hexagram {
@@ -140,22 +140,6 @@ export function readCoins(lines: CoinLine[]): CoinCast {
       )
     : undefined;
   return { lines, primary, changing, ...(resulting ? { resulting } : {}) };
-}
-
-export interface MeihuaCast {
-  upper: number;
-  lower: number;
-  moving: number;
-  hexagram: Hexagram;
-}
-
-export function readMeihua(upper: number, lower: number, moving: number): MeihuaCast {
-  return {
-    upper,
-    lower,
-    moving,
-    hexagram: hexagramOf(XIANTIAN[upper - 1], XIANTIAN[lower - 1]),
-  };
 }
 
 export const LINE_NAMES = ["初", "二", "三", "四", "五", "上"];

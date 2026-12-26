@@ -7,8 +7,6 @@ export interface ProviderPreset {
   suggestedModels: string[];
   keyUrl: string;
   pricingUrl: string;
-  /** Sends response_format: { type: "json_object" }. */
-  jsonMode: boolean;
   extraBody?: Record<string, unknown>;
   note?: string;
 }
@@ -21,7 +19,6 @@ export const PROVIDER_PRESETS: ProviderPreset[] = [
     suggestedModels: ["deepseek-flash", "deepseek-v4-pro"],
     keyUrl: "https://platform.deepseek.com/api_keys",
     pricingUrl: "https://api-docs.deepseek.com/zh-cn/quick_start/pricing",
-    jsonMode: true,
     extraBody: { thinking: { type: "disabled" } },
     note: "默认推荐。deepseek-flash 便宜快速，已关闭思考模式。",
   },
@@ -32,7 +29,6 @@ export const PROVIDER_PRESETS: ProviderPreset[] = [
     suggestedModels: [],
     keyUrl: "https://platform.openai.com/api-keys",
     pricingUrl: "https://openai.com/api/pricing/",
-    jsonMode: true,
   },
   {
     id: "openrouter",
@@ -41,7 +37,6 @@ export const PROVIDER_PRESETS: ProviderPreset[] = [
     suggestedModels: [],
     keyUrl: "https://openrouter.ai/keys",
     pricingUrl: "https://openrouter.ai/models",
-    jsonMode: false,
     note: "聚合多家模型，一把 Key 通用。",
   },
   {
@@ -51,7 +46,6 @@ export const PROVIDER_PRESETS: ProviderPreset[] = [
     suggestedModels: [],
     keyUrl: "https://cloud.siliconflow.cn/account/ak",
     pricingUrl: "https://siliconflow.cn/pricing",
-    jsonMode: false,
   },
   {
     id: "dashscope",
@@ -60,7 +54,6 @@ export const PROVIDER_PRESETS: ProviderPreset[] = [
     suggestedModels: [],
     keyUrl: "https://bailian.console.aliyun.com/?apiKey=1",
     pricingUrl: "https://help.aliyun.com/zh/model-studio/models",
-    jsonMode: false,
   },
   {
     id: "moonshot",
@@ -69,7 +62,6 @@ export const PROVIDER_PRESETS: ProviderPreset[] = [
     suggestedModels: [],
     keyUrl: "https://platform.moonshot.cn/console/api-keys",
     pricingUrl: "https://platform.moonshot.cn/docs/pricing/chat",
-    jsonMode: false,
   },
   {
     id: "zhipu",
@@ -78,7 +70,6 @@ export const PROVIDER_PRESETS: ProviderPreset[] = [
     suggestedModels: [],
     keyUrl: "https://open.bigmodel.cn/usercenter/apikeys",
     pricingUrl: "https://open.bigmodel.cn/pricing",
-    jsonMode: false,
   },
   {
     id: "volcengine",
@@ -87,7 +78,6 @@ export const PROVIDER_PRESETS: ProviderPreset[] = [
     suggestedModels: [],
     keyUrl: "https://console.volcengine.com/ark/region:ark+cn-beijing/apiKey",
     pricingUrl: "https://www.volcengine.com/product/ark",
-    jsonMode: false,
     note: "模型名称填写方舟控制台中的模型 ID 或推理接入点 ID。",
   },
   {
@@ -97,7 +87,6 @@ export const PROVIDER_PRESETS: ProviderPreset[] = [
     suggestedModels: [],
     keyUrl: "https://aistudio.google.com/apikey",
     pricingUrl: "https://ai.google.dev/gemini-api/docs/pricing",
-    jsonMode: false,
   },
 ];
 
