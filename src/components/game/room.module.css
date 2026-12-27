@@ -825,3 +825,18 @@
     display: none;
   }
 }
+
+.notice {
+  position: absolute;
+  z-index: 20;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 12px;
+  border-radius: 16px;
+  background: #321e19cc;
+  color: #fff4df;
+  font-size: 12px;
+  pointer-events: none;
+}

@@ -357,6 +357,7 @@ export function Room(props: Props) {
       </div>
       {phase === "gate" && (
         <>
+          <small className={s.notice}>开源项目 · 核心玩法纯前端 · 仅供娱乐 · 非营利</small>
           <div className={s.sign} aria-hidden="true">
             <svg viewBox="0 0 260 26" fill="none" stroke="currentColor" aria-hidden="true">
               <path d="M0 13H66m128 0h66M70 13l3-3 3 3-3 3zM184 13l3-3 3 3-3 3z" />

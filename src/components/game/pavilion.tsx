@@ -345,6 +345,7 @@ function Answer({
             </details>
           )}
           {(!v.isDemo || o.method !== "coins") && <div className={s.mode}>{mode}</div>}
+          <div className={s.mode}>本项目开源，核心玩法在浏览器中以纯前端方式运行。仅供娱乐，不以营利为目的，不作为现实决策依据。</div>
           <div className={s.actions}>
             {waiting ? (
               <button onClick={stop}>停笔</button>

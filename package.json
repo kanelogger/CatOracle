@@ -2,7 +2,7 @@
   "name": "shangxuanyue",
   "version": "0.5.0",
   "private": true,
-  "description": "上玄月，三位猫仙陪你摇签、掷铜钱、翻塔罗。支持本地解读或使用自己的模型，仅供娱乐。",
+  "description": "上玄月，三位猫仙陪你摇签、掷铜钱、翻塔罗。开源项目，核心玩法采用纯前端实现，支持本地解读或使用自己的模型。仅供娱乐，不以营利为目的。",
   "license": "MIT",
   "type": "module",
   "engines": {
