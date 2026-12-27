@@ -1,6 +1,6 @@
 @font-face {
   font-family: "Tarot Card Song";
-  src: url("../fonts/noto-serif-sc-cards.ttf") format("truetype");
+  src: url("../../../public/fonts/noto-serif-sc-cards.ttf") format("truetype");
   font-style: normal;
   font-weight: 500;
   font-display: swap;

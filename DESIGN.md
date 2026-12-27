@@ -32,4 +32,4 @@
 
 签纸的签号沿用竹签上的中文大写，四句诗用清楷从右向左竖排。优先使用本机楷体，缺少时用随游戏提供的霞鹜文楷。上上、上、中、下、下下五种签等都用朱文印，落在签纸右下。印文取形于《说文解字》大徐本的[上](https://dict.variants.moe.edu.tw/book_piece/001/1741806.png)、[中](https://dict.variants.moe.edu.tw/book_piece/001/1741879.png)、[下](https://dict.variants.moe.edu.tw/book_piece/001/1741799.png)，用 Canvas 按[手绘坐标](src/components/game/seal-imprint.js)逐笔描出。单字居中，双字先右后左，重开签匣时印痕保持一致。
 
-首页使用本地场景图、CSS、Canvas 及按需加载的物理引擎。场景来源见 `public/art/pavilion/sources.json`，配乐、猫叫与物件声说明见 `public/audio/pavilion/README.md`。
+首页使用本地场景图、CSS、Canvas 及按需加载的物理引擎。场景来源见 `docs/art-reference/art/pavilion/sources.json`，配乐、猫叫与物件声说明见 `docs/art-reference/audio/pavilion/README.md`。

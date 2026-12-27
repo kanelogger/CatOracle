@@ -134,6 +134,18 @@ export function TarotTable({ counter, sound, onReveal }: Props) {
     }
   }, [phase, deck.length, counter]);
 
+  useLayoutEffect(() => {
+    const card = chosen === null ? null : cards.current[chosen];
+    if (!card) return;
+    // Pointerup reveals the card. Suppress the compatibility click that
+    // touch browsers can retarget to the newly mounted meaning button.
+    const preventClick = (event: TouchEvent) => {
+      if (event.cancelable && event.touches.length === 1) event.preventDefault();
+    };
+    card.addEventListener("touchstart", preventClick, { passive: false });
+    return () => card.removeEventListener("touchstart", preventClick);
+  }, [chosen]);
+
   useEffect(() => {
     if (!front || chosen === null) return;
     // The face points away from the viewer until halfway through the flip.

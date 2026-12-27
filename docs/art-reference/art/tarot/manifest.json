@@ -6,7 +6,7 @@
   "referenceSource": "https://tarot.closeai.moe/",
   "labelTypography": {
     "font": "Noto Serif SC Medium",
-    "fontFile": "../../fonts/noto-serif-sc-cards.ttf",
+    "fontFile": "../../../../public/fonts/noto-serif-sc-cards.ttf",
     "stylesheet": "../card-labels.css",
     "alignmentScript": "../card-labels.js",
     "alignment": "Each measured cartouche center plus visible-glyph optical correction"
@@ -20,7 +20,7 @@
       "legacyCatName": "流浪小猫",
       "uprightMeaning": "新的开始、冒险、天真",
       "reversedMeaning": "冒失、犹豫、错过起点",
-      "file": "tarot-00-fool.webp",
+      "file": "../../../../public/art/tarot/tarot-00-fool.webp",
       "promptSidecar": "tarot-00-fool.webp.json",
       "analysis": "tarot-00-fool.analysis.md",
       "size": [
@@ -45,7 +45,7 @@
       "legacyCatName": "变戏法的猫",
       "uprightMeaning": "创造力、行动、资源齐备",
       "reversedMeaning": "空谈、技巧误用、分心",
-      "file": "tarot-01-magician.webp",
+      "file": "../../../../public/art/tarot/tarot-01-magician.webp",
       "promptSidecar": "tarot-01-magician.webp.json",
       "analysis": "tarot-01-magician.analysis.md",
       "size": [
@@ -70,7 +70,7 @@
       "legacyCatName": "守月的猫",
       "uprightMeaning": "直觉、秘密、静观",
       "reversedMeaning": "忽视直觉、表里不一",
-      "file": "tarot-02-high-priestess.webp",
+      "file": "../../../../public/art/tarot/tarot-02-high-priestess.webp",
       "promptSidecar": "tarot-02-high-priestess.webp.json",
       "analysis": "tarot-02-high-priestess.analysis.md",
       "size": [
@@ -95,7 +95,7 @@
       "legacyCatName": "晒太阳的猫后",
       "uprightMeaning": "丰盛、滋养、享受",
       "reversedMeaning": "依赖、停滞、过度放纵",
-      "file": "tarot-03-empress.webp",
+      "file": "../../../../public/art/tarot/tarot-03-empress.webp",
       "promptSidecar": "tarot-03-empress.webp.json",
       "analysis": "tarot-03-empress.analysis.md",
       "size": [
@@ -120,7 +120,7 @@
       "legacyCatName": "坐镇纸箱的猫王",
       "uprightMeaning": "秩序、权威、掌控",
       "reversedMeaning": "专断、僵化、失控",
-      "file": "tarot-04-emperor.webp",
+      "file": "../../../../public/art/tarot/tarot-04-emperor.webp",
       "promptSidecar": "tarot-04-emperor.webp.json",
       "analysis": "tarot-04-emperor.analysis.md",
       "size": [
@@ -145,7 +145,7 @@
       "legacyCatName": "敲木鱼的老猫",
       "uprightMeaning": "传统、指引、规矩",
       "reversedMeaning": "打破常规、教条束缚",
-      "file": "tarot-05-hierophant.webp",
+      "file": "../../../../public/art/tarot/tarot-05-hierophant.webp",
       "promptSidecar": "tarot-05-hierophant.webp.json",
       "analysis": "tarot-05-hierophant.analysis.md",
       "size": [
@@ -170,7 +170,7 @@
       "legacyCatName": "互相蹭蹭的两只猫",
       "uprightMeaning": "选择、契合、真心",
       "reversedMeaning": "失衡、动摇、价值冲突",
-      "file": "tarot-06-lovers.webp",
+      "file": "../../../../public/art/tarot/tarot-06-lovers.webp",
       "promptSidecar": "tarot-06-lovers.webp.json",
       "analysis": "tarot-06-lovers.analysis.md",
       "size": [
@@ -195,7 +195,7 @@
       "legacyCatName": "全速冲刺的猫",
       "uprightMeaning": "意志、胜利、推进",
       "reversedMeaning": "方向混乱、用力过猛",
-      "file": "tarot-07-chariot.webp",
+      "file": "../../../../public/art/tarot/tarot-07-chariot.webp",
       "promptSidecar": "tarot-07-chariot.webp.json",
       "analysis": "tarot-07-chariot.analysis.md",
       "size": [
@@ -220,7 +220,7 @@
       "legacyCatName": "摸狮子的猫",
       "uprightMeaning": "勇气、温柔的坚持",
       "reversedMeaning": "自我怀疑、急躁",
-      "file": "tarot-08-strength.webp",
+      "file": "../../../../public/art/tarot/tarot-08-strength.webp",
       "promptSidecar": "tarot-08-strength.webp.json",
       "analysis": "tarot-08-strength.analysis.md",
       "size": [
@@ -245,7 +245,7 @@
       "legacyCatName": "提灯的猫",
       "uprightMeaning": "内省、独处、寻找答案",
       "reversedMeaning": "孤立、逃避、闭门造车",
-      "file": "tarot-09-hermit.webp",
+      "file": "../../../../public/art/tarot/tarot-09-hermit.webp",
       "promptSidecar": "tarot-09-hermit.webp.json",
       "analysis": "tarot-09-hermit.analysis.md",
       "size": [
@@ -270,7 +270,7 @@
       "legacyCatName": "追尾巴的猫",
       "uprightMeaning": "转机、循环、时运",
       "reversedMeaning": "时运不济、抗拒变化",
-      "file": "tarot-10-wheel-of-fortune.webp",
+      "file": "../../../../public/art/tarot/tarot-10-wheel-of-fortune.webp",
       "promptSidecar": "tarot-10-wheel-of-fortune.webp.json",
       "analysis": "tarot-10-wheel-of-fortune.analysis.md",
       "size": [
@@ -295,7 +295,7 @@
       "legacyCatName": "端着小秤的猫",
       "uprightMeaning": "公平、因果、理性",
       "reversedMeaning": "偏颇、逃避责任",
-      "file": "tarot-11-justice.webp",
+      "file": "../../../../public/art/tarot/tarot-11-justice.webp",
       "promptSidecar": "tarot-11-justice.webp.json",
       "analysis": "tarot-11-justice.analysis.md",
       "size": [
@@ -320,7 +320,7 @@
       "legacyCatName": "倒挂猫爬架的猫",
       "uprightMeaning": "换个角度、暂停、牺牲",
       "reversedMeaning": "拖延、无谓的坚持",
-      "file": "tarot-12-hanged-man.webp",
+      "file": "../../../../public/art/tarot/tarot-12-hanged-man.webp",
       "promptSidecar": "tarot-12-hanged-man.webp.json",
       "analysis": "tarot-12-hanged-man.analysis.md",
       "size": [
@@ -345,7 +345,7 @@
       "legacyCatName": "正在换毛的猫",
       "uprightMeaning": "结束与新生、转化",
       "reversedMeaning": "抗拒结束、藕断丝连",
-      "file": "tarot-13-death.webp",
+      "file": "../../../../public/art/tarot/tarot-13-death.webp",
       "promptSidecar": "tarot-13-death.webp.json",
       "analysis": "tarot-13-death.analysis.md",
       "size": [
@@ -370,7 +370,7 @@
       "legacyCatName": "慢慢倒水的猫",
       "uprightMeaning": "平衡、调和、耐心",
       "reversedMeaning": "失衡、过度、急于求成",
-      "file": "tarot-14-temperance.webp",
+      "file": "../../../../public/art/tarot/tarot-14-temperance.webp",
       "promptSidecar": "tarot-14-temperance.webp.json",
       "analysis": "tarot-14-temperance.analysis.md",
       "size": [
@@ -395,7 +395,7 @@
       "legacyCatName": "偷吃罐头的猫",
       "uprightMeaning": "欲望、执着、诱惑",
       "reversedMeaning": "挣脱束缚、清醒",
-      "file": "tarot-15-devil.webp",
+      "file": "../../../../public/art/tarot/tarot-15-devil.webp",
       "promptSidecar": "tarot-15-devil.webp.json",
       "analysis": "tarot-15-devil.analysis.md",
       "size": [
@@ -420,7 +420,7 @@
       "legacyCatName": "推倒杯子的猫",
       "uprightMeaning": "突变、打破旧局",
       "reversedMeaning": "侥幸躲过、拖延崩塌",
-      "file": "tarot-16-tower.webp",
+      "file": "../../../../public/art/tarot/tarot-16-tower.webp",
       "promptSidecar": "tarot-16-tower.webp.json",
       "analysis": "tarot-16-tower.analysis.md",
       "size": [
@@ -445,7 +445,7 @@
       "legacyCatName": "数星星的猫",
       "uprightMeaning": "希望、疗愈、灵感",
       "reversedMeaning": "失望、信心不足",
-      "file": "tarot-17-star.webp",
+      "file": "../../../../public/art/tarot/tarot-17-star.webp",
       "promptSidecar": "tarot-17-star.webp.json",
       "analysis": "tarot-17-star.analysis.md",
       "size": [
@@ -470,7 +470,7 @@
       "legacyCatName": "对月发呆的猫",
       "uprightMeaning": "迷惑、潜意识、不安",
       "reversedMeaning": "迷雾渐散、真相浮现",
-      "file": "tarot-18-moon.webp",
+      "file": "../../../../public/art/tarot/tarot-18-moon.webp",
       "promptSidecar": "tarot-18-moon.webp.json",
       "analysis": "tarot-18-moon.analysis.md",
       "size": [
@@ -495,7 +495,7 @@
       "legacyCatName": "晒肚皮打滚的猫",
       "uprightMeaning": "喜悦、成功、坦率",
       "reversedMeaning": "热情减退、小有阴霾",
-      "file": "tarot-19-sun.webp",
+      "file": "../../../../public/art/tarot/tarot-19-sun.webp",
       "promptSidecar": "tarot-19-sun.webp.json",
       "analysis": "tarot-19-sun.analysis.md",
       "size": [
@@ -520,7 +520,7 @@
       "legacyCatName": "被铃声叫醒的猫",
       "uprightMeaning": "觉醒、召唤、复盘",
       "reversedMeaning": "自我苛责、错过召唤",
-      "file": "tarot-20-judgement.webp",
+      "file": "../../../../public/art/tarot/tarot-20-judgement.webp",
       "promptSidecar": "tarot-20-judgement.webp.json",
       "analysis": "tarot-20-judgement.analysis.md",
       "size": [
@@ -545,7 +545,7 @@
       "legacyCatName": "团成一圈的猫",
       "uprightMeaning": "圆满、完成、新的循环",
       "reversedMeaning": "差一步、收尾未竟",
-      "file": "tarot-21-world.webp",
+      "file": "../../../../public/art/tarot/tarot-21-world.webp",
       "promptSidecar": "tarot-21-world.webp.json",
       "analysis": "tarot-21-world.analysis.md",
       "size": [

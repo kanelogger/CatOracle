@@ -1,31 +1,17 @@
-/**
- * Start the server separately. Run BASE_URL=http://localhost:3000 node scripts/profile-pavilion.mjs
- * Cold = new Chrome browser context, warm = another navigation in that context.
- * This measures browser rAF and observed canvas draw intervals, not display/GPU timings.
- * Mobile is a touch viewport on this computer, not a physical phone or CPU throttling.
- */
-import assert from "node:assert/strict";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { setTimeout as delay } from "node:timers/promises";
-import puppeteer from "puppeteer-core";
-
-const base = new URL(process.env.BASE_URL ?? "http://localhost:3000");
-assert.ok(["localhost", "127.0.0.1", "[::1]"].includes(base.hostname), "Use a loopback BASE_URL");
-const artifacts = resolve(process.env.ARTIFACT_DIR ?? "output/profile-pavilion");
-const chrome = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+// node scripts/ego-suite.mjs profile-pavilion | ego-browser nodejs
+const artifacts = settings.artifacts;
 const report = {
   started: new Date().toISOString(), origin: base.origin, runs: [], errors: [],
   notes: [
-    "Fresh browser context then repeat navigation with browser caching enabled. Server and OS caches are not reset.",
+    "Cache bypass on first navigation, caching enabled on repeat. Server and OS caches are not reset.",
     "Mobile viewport emulation only. No CPU or network throttling. Timings include instrumentation and automation.",
     "rAF intervals are browser ticks. Sky, face detail and body canvas paints are grouped by tick. The body is sampled separately at a lower rate. CSS and GPU presentation are not measured.",
     "Heap is JS memory after explicit GC, excluding GPU memory. One revisit does not establish leak freedom.",
-    "Audio is sampled immediately before the Web Audio destination. HTML media events alone do not verify a waveform. Chrome is muted.",
-    "cold.enableSound captures this page's first sound click. clickMs spans capture to bubble, contextMs times the constructor, and firstSignalMs is the first analyser observation after the click, not speaker latency. Only desktop starts in a new browser process.",
+    "Audio is sampled immediately before the Web Audio destination. HTML media events alone do not verify a waveform. Meter output is muted.",
+    "cold.enableSound captures this page's first sound click. clickMs spans capture to bubble, contextMs times the constructor, and firstSignalMs is the first analyser observation after the click, not speaker latency. Both runs reuse ego-lite.",
   ],
 };
-mkdirSync(artifacts, { recursive: true });
+if (artifacts) mkdirSync(artifacts, { recursive: true });
 
 function instrument() {
   let tick = 0;
@@ -74,7 +60,7 @@ function instrument() {
     };
   }
 
-  // A single unity-through analyser per destination. Preserve connect/disconnect semantics.
+  // A single analyser before a muted output per destination. Preserve connect/disconnect semantics.
   const outputs = new WeakMap(), probes = new Set(), media = new WeakSet();
   const { connect, disconnect } = AudioNode.prototype;
   AudioNode.prototype.connect = function (target, ...ports) {
@@ -83,7 +69,10 @@ function instrument() {
     if (!analyser) {
       analyser = this.context.createAnalyser();
       analyser.fftSize = 2048;
-      connect.call(analyser, target);
+      const silent = this.context.createGain();
+      silent.gain.value = 0;
+      connect.call(analyser, silent);
+      connect.call(silent, target);
       outputs.set(target, analyser);
       probes.add(new WeakRef(analyser));
     }
@@ -98,6 +87,10 @@ function instrument() {
   HTMLMediaElement.prototype.play = function (...args) {
     if (!media.has(this)) {
       media.add(this);
+      const monitor = new AudioContext();
+      const source = monitor.createMediaElementSource(this);
+      source.connect(monitor.destination);
+      void monitor.resume();
       this.addEventListener("playing", () => {
         if (active && !this.muted && this.volume > 0) active.audio.playingEvents++;
       });
@@ -206,29 +199,17 @@ function summarize(times) {
   return { frames: times.length, p50: percentile(.5), p95: percentile(.95), max: percentile(1), over50: intervals.filter(n => n > 50).length };
 }
 
-async function profile(browser, mobile) {
-  const context = await browser.createBrowserContext();
-  const page = await context.newPage();
-  const cdp = await page.createCDPSession();
+async function profile(mobile) {
+  const page = await fixture(report.errors);
   const device = mobile ? "mobile-emulated" : "desktop";
   const viewport = mobile ? { width: 390, height: 844, deviceScaleFactor: 2, hasTouch: true, isMobile: true }
     : { width: 1440, height: 900, deviceScaleFactor: 1 };
   const run = { device, viewport, loads: {}, stages: {}, memory: {} };
   report.runs.push(run);
   page.setDefaultTimeout(10_000);
-  page.on("pageerror", error => report.errors.push(error.message));
   await page.setViewport(viewport);
-  await page.evaluateOnNewDocument(instrument);
-  await page.setRequestInterception(true);
+  await page.install(instrument);
   await page.setCacheEnabled(true);
-  page.on("request", req => {
-    const url = new URL(req.url());
-    if (["http:", "https:"].includes(url.protocol) && (url.origin !== base.origin || url.pathname.startsWith("/api/"))) {
-      report.errors.push("Blocked unexpected request to " + url.origin + url.pathname);
-      return req.abort();
-    }
-    return req.continue();
-  });
 
   async function measure(name, act, tailMs) {
     await page.evaluate(stage => window.pavilionProfile.begin(stage), name);
@@ -257,10 +238,11 @@ async function profile(browser, mobile) {
   }
 
   async function memory(stage) {
-    await cdp.send("HeapProfiler.collectGarbage");
-    const { JSHeapUsedSize, Nodes, JSEventListeners } = await page.metrics();
+    await cdpCall("HeapProfiler.collectGarbage");
+    const { usedSize: JSHeapUsedSize } = await cdpCall("Runtime.getHeapUsage");
+    const { nodes: Nodes, jsEventListeners: JSEventListeners } = await cdpCall("Memory.getDOMCounters");
     const state = await page.evaluate(() => window.pavilionProfile.state());
-    run.memory[stage] = { heapMiB: round(JSHeapUsedSize / 1048576), nodes: Nodes, listeners: JSEventListeners, workers: page.workers().length, ...state };
+    run.memory[stage] = { heapMiB: round(JSHeapUsedSize / 1048576), nodes: Nodes, listeners: JSEventListeners, workers: await page.evaluate(() => qaWorkers.size), ...state };
     checkCanvases(state, stage);
   }
 
@@ -270,29 +252,30 @@ async function profile(browser, mobile) {
     else await page.click(selector);
   };
   const pressText = async (scope, part) => {
-    const handle = await page.waitForFunction((s, p) => [...document.querySelectorAll(s + " button")]
+    const handle = await page.find((s, p) => [...document.querySelectorAll(s + " button")]
       .find(b => b.getClientRects().length && !b.disabled && b.textContent.includes(p)), {}, scope, part);
     try {
-      if (mobile) await handle.asElement().tap();
-      else await handle.asElement().click();
-    } finally { await handle.dispose(); }
+      if (mobile) await page.tap(handle);
+      else await page.click(handle);
+    } finally { await page.one(handle, el => el?.removeAttribute("data-qa-target")); }
   };
   const screen = phase => page.waitForSelector('[data-pavilion][data-screen="' + phase + '"]');
   const suggestion = "[data-ask] [data-suggestion]";
   async function firstQuestion() {
-    const choices = await page.$$eval(suggestion, items => items.map(el => el.innerText.trim()));
+    const choices = await page.many(suggestion, items => items.map(el => el.innerText.trim()));
     assert.equal(choices.length, 3, "Each cat should offer three questions before petting");
     assert.ok(choices.every(Boolean), "Missing suggested question");
     return choices[0];
   }
   async function checkQuestion(question) {
-    const title = await page.$eval('[data-screen="ritual"] h1', el => el.textContent.trim());
+    const title = await page.one('[data-screen="ritual"] h1', el => el.textContent.trim());
     assert.equal(title, question, "The first tap must take this question straight to the table");
   }
   const idle = () => Promise.resolve();
   async function navigate(load) {
-    await page.goto(base.href, { waitUntil: "load", timeout: 25_000 });
-    await page.waitForFunction(() => Boolean(document.querySelector("[data-wall]")?.style.width));
+    await page.setCacheEnabled(load !== "cold");
+    await page.goto();
+    await page.until(() => Boolean(document.querySelector("[data-wall]")?.style.width));
     await page.evaluate(() => document.fonts.ready);
     await measure(load + ".gate", idle, 630);
     run.loads[load] = await page.evaluate(() => {
@@ -333,7 +316,7 @@ async function profile(browser, mobile) {
       for (let n = 1; n <= 6; n++) {
         await measure(kind + ".cast" + n, async () => {
           await tap(table + '[data-phase="ready"] [aria-label="向上滑动掷铜钱"]');
-          await page.waitForFunction(k => document.querySelectorAll("[data-filled=true]").length === k, {}, n);
+          await page.until(k => document.querySelectorAll("[data-filled=true]").length === k, {}, n);
         }, 85);
       }
     } else {
@@ -386,6 +369,7 @@ async function profile(browser, mobile) {
       await screen("answer");
       await page.waitForSelector("[data-answer] canvas");
     }, reduced ? 240 : 1620);
+    assert.equal(await page.exists("dialog[open]"), null, "Flipping a card opened a dialog");
     await memory(prefix + ".answer");
     await measure(prefix + ".answerIdle", idle, 510);
     await tap('[data-return]');
@@ -449,24 +433,24 @@ async function profile(browser, mobile) {
     console.log(device, "audio", run.audio, "idle", run.idle, "memory", JSON.stringify(run.memory));
     assert.ok(Object.values(run.idle).every(Boolean), device + ": unexpected canvas or paint in a paused state");
   } finally {
-    await context.close();
+    await page.close();
   }
 }
 
-// Chrome's output is muted at the browser level. Never touch system audio settings.
-const browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: ["--mute-audio"] });
 try {
-  report.browser = await browser.version();
-  await profile(browser, false);
-  await profile(browser, true);
+  report.browser = await tab.evaluate(() => navigator.userAgent);
+  await profile(false);
+  await profile(true);
   assert.deepEqual(report.errors, []);
 } catch (error) {
-  report.errors.push(error.message);
+  report.failure = error.message;
   throw error;
 } finally {
-  await browser.close();
+  await cleanup(report.errors);
   report.finished = new Date().toISOString();
-  const file = resolve(artifacts, "pavilion-profile.json");
-  writeFileSync(file, JSON.stringify(report, null, 2));
-  console.log("Saved", file);
+  if (artifacts) {
+    const path = resolve(artifacts, "pavilion-profile.json");
+    writeFileSync(path, JSON.stringify(report, null, 2));
+    console.log("Saved", path);
+  }
 }

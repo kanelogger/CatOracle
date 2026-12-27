@@ -4,7 +4,7 @@
   "assets": [
     {
       "id": "card-back",
-      "file": "card-back.webp",
+      "file": "../../../../public/art/ritual-v1/card-back.webp",
       "size": [
         1024,
         1536
@@ -63,7 +63,7 @@
     },
     {
       "id": "lot-stick",
-      "file": "lot-stick.webp",
+      "file": "../../../../public/art/ritual-v1/lot-stick.webp",
       "size": [
         1024,
         1536

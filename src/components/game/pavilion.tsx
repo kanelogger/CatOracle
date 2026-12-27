@@ -725,6 +725,7 @@ export function Pavilion() {
             key={visit.id}
             visit={visit}
             flight={flight}
+            origins={origins}
             sound={sound}
             paused={!!panel}
             notice={notice}

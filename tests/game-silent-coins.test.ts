@@ -28,7 +28,7 @@ it.each(HEXAGRAMS)("reads $name for every combination of moving lines", primary 
     const cast = coinReading(lines, SILENT_QUESTION);
     const prompt = evidence(draw);
     expect(prompt).toContain(fullName(primary));
-    const changed = bits.flatMap((bit, i) => mask & (1 << i) ? [i] : []);
+    const changed = bits.flatMap((_, i) => mask & (1 << i) ? [i] : []);
     expect(cast.changing).toEqual(changed.map(i => i + 1));
     expect(cast.moving.map(row => row.original)).toEqual(changed.map(i => verses[i]));
     expect(cast.moving.map(row => row.plain)).toEqual(changed.map(i => notes[primary.number].lines[i]));

@@ -1,26 +1,26 @@
 {
   "cat": {
-    "path": "public/art/cat-daoist-oracle.jpg",
+    "path": "docs/art-reference/art/cat-daoist-oracle.jpg",
     "method": "既有首页图，模型生成，不是手绘。本轮不改、不放大。"
   },
   "active": {
     "lotTube": {
       "layers": [
-        "public/art/ritual-v1/lot-tube-body.webp",
+        "docs/art-reference/art/ritual-v1/lot-tube-body.webp",
         "public/art/ritual-v1/lot-stick.webp",
-        "public/art/ritual-v1/lot-tube-front.webp"
+        "docs/art-reference/art/ritual-v1/lot-tube-front.webp"
       ],
       "method": "模型生成的陶筒与竹签分层；原图和精确提示词在 ritual-v1。"
     },
     "coin": {
-      "head": "public/art/ritual-v1/coin-head.webp",
-      "tail": "public/art/ritual-v1/coin-tail.webp",
-      "edge": "public/art/ritual-v1/coin-edge.webp",
+      "head": "docs/art-reference/art/ritual-v1/coin-head.webp",
+      "tail": "docs/art-reference/art/ritual-v1/coin-tail.webp",
+      "edge": "docs/art-reference/art/ritual-v1/coin-edge.webp",
       "method": "分别绘制元亨利贞字面、云纹背面和铜钱侧边，字与云纹均为画面本身的浮雕。"
     },
     "shadows": {
-      "coin": "public/art/ritual-v1/coin-shadow.svg",
-      "tube": "public/art/ritual-v1/tube-shadow.svg",
+      "coin": "docs/art-reference/art/ritual-v1/coin-shadow.svg",
+      "tube": "docs/art-reference/art/ritual-v1/tube-shadow.svg",
       "method": "简单椭圆矢量投影，随物体离地高度改变。"
     },
     "cardBack": {
@@ -28,11 +28,11 @@
       "method": "模型生成的双向猫牌背。"
     },
     "tarot": {
-      "manifest": "public/art/tarot/manifest.json",
+      "manifest": "docs/art-reference/art/tarot/manifest.json",
       "method": "参考用户指定的 CloseAI 大阿卡纳图意后重绘，全套 22 张；牌名编号由思源宋体独立排版。"
     },
     "audio": {
-      "manifest": "public/audio/ritual/manifest.json",
+      "manifest": "docs/art-reference/audio/ritual/manifest.json",
       "method": "程序合成的三段音效，无外部采样，默认关闭。"
     }
   }

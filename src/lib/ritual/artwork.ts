@@ -1,4 +1,4 @@
-// Generated from public/art/tarot/manifest.json by scripts/build-material-pack.py.
+// Generated from docs/art-reference/art/tarot/manifest.json by scripts/build-material-pack.py.
 export const TAROT_ARTWORK = [
   {
     "src": "/art/tarot/tarot-00-fool.webp",

@@ -1,5 +1,3 @@
-import { LINE_NAMES, type CoinCast } from "./iching";
-
 export type RandomInt = (maxExclusive: number) => number;
 
 export const secureRandomInt: RandomInt = (maxExclusive) => {
@@ -9,7 +7,3 @@ export const secureRandomInt: RandomInt = (maxExclusive) => {
   while (buffer[0] >= limit);
   return buffer[0] % maxExclusive;
 };
-
-export function changingText(cast: CoinCast): string {
-  return cast.changing.length ? cast.changing.map((line) => `${LINE_NAMES[line - 1]}爻`).join("、") : "无变爻";
-}

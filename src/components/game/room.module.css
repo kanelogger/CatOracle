@@ -364,16 +364,8 @@
     0 2px 0 #955020,
     0 4px 4px #320e04;
 }
-.subtitle {
-  letter-spacing: 0.4em;
-  padding-left: 0.4em;
-  font: 500 clamp(15px, 1.52vw, 25px) var(--p-serif);
-  color: #ffe8c3;
-}
 .motes {
   pointer-events: none;
-}
-.motes {
   mix-blend-mode: screen;
 }
 .motes i {
@@ -618,9 +610,6 @@
   .sign {
     top: 31%;
   }
-  .subtitle {
-    font-size: 15px;
-  }
   .frame {
     --approach: 1.63;
   }
@@ -641,9 +630,6 @@
   }
   .title {
     font-size: 14dvh;
-  }
-  .subtitle {
-    font-size: 14px;
   }
   .catName {
     padding: 2px 21px;
@@ -740,11 +726,6 @@
 @media (min-height: 560px) and (max-height: 809px) and (max-aspect-ratio: .68) {
   .parlor { mask-image: linear-gradient(transparent, black 8% 91%, transparent); }
 }
-@media (max-aspect-ratio: 3/4) {
-  .subtitle {
-    letter-spacing: 0.25em;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .catName,
   .dialogue,
@@ -834,9 +815,6 @@
   }
   .sign {
     top: 25%;
-  }
-  .subtitle {
-    font-size: 3dvh;
   }
   .title {
     font-size: 15dvh;

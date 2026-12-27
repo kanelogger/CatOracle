@@ -91,6 +91,12 @@ const device = async mobile => {
 async function tap(selector) {
   await wait(selector);
   await page.snapshot();
+  await page.waitForFunction(s => {
+    const el = document.querySelector(s);
+    if (!el) return false;
+    const box = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2));
+  }, selector, { timeout: 5000 });
   const point = await page.evaluate(s => {
     const el = document.querySelector(s), box = el.getBoundingClientRect();
     const x = box.left + box.width / 2, y = box.top + box.height / 2;
@@ -358,6 +364,7 @@ async function sixThrows() {
   await screen("answer");
   await wait('[data-answer] button[aria-label="查看六次投掷"]:focus');
   const [reading] = await visits();
+  assert.equal(await page.evaluate(() => document.querySelector("[data-answer]").hasAttribute("data-landing")), false);
   assert.equal(reading.tosses.length, 6);
   assert.deepEqual(reading.tosses, await page.evaluate(() => pavilionTest.rows));
   return reading;
@@ -741,7 +748,8 @@ try {
   assert.equal(revealed.hint, revealed.stick);
   console.log("竹签与提示签号一致", revealed.stick);
   await screen("answer");
-  await page.waitForSelector("[data-omen] [data-verse]");
+  await wait('[data-answer][data-landing="lot"] [data-omen] [data-verse]');
+  await page.evaluate(() => Promise.all(document.querySelector("[data-omen]").getAnimations().map(a => a.finished)));
   const slip = await page.evaluate(async () => {
     await document.fonts.ready;
     const card = document.querySelector("[data-omen]");

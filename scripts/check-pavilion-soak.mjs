@@ -1,21 +1,8 @@
-/**
- * BASE_URL=http://localhost:3000 ARTIFACT_DIR=output/soak node scripts/check-pavilion-soak.mjs
- * Use a running production build. No reload between rounds, no user profile or provider access.
- * Twenty sessions plus one eviction probe. Set SOAK_ROUNDS=60 for a longer run.
- */
-import assert from "node:assert/strict";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
-import puppeteer from "puppeteer-core";
-import { lotByNumber } from "../src/lib/ritual/lots.ts";
-
-const base = new URL(process.env.BASE_URL ?? "http://localhost:3000");
-assert.ok(["localhost", "127.0.0.1", "[::1]"].includes(base.hostname), "Use a loopback BASE_URL");
-const chrome = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const artifacts = resolve(process.env.ARTIFACT_DIR ?? "output/soak");
-const rounds = Number(process.env.SOAK_ROUNDS ?? 20);
+// node scripts/ego-suite.mjs check-pavilion-soak | ego-browser nodejs
+const artifacts = settings.artifacts;
+const rounds = settings.rounds;
 assert.ok(Number.isSafeInteger(rounds) && rounds >= 20 && rounds % 5 === 0, "SOAK_ROUNDS must be a multiple of 5, at least 20");
-mkdirSync(artifacts, { recursive: true });
+if (artifacts) mkdirSync(artifacts, { recursive: true });
 const report = {
   start: new Date().toISOString(),
   origin: base.origin,
@@ -23,7 +10,7 @@ const report = {
   rounds: { lot: 0, coins: 0, tarot: 0 },
   samples: [], errors: [],
   notes: [
-    "One document, fresh temporary browser profile, reduced motion, model requests blocked.",
+    "One document, isolated in-memory storage, reduced motion, model requests blocked.",
     "All GC checkpoints are in the hall, after closing any detail and unmounting the answer.",
     `Rounds 5–${rounds} sample the same preceding route after warming all three branches. Round ${rounds+1} checks archive eviction.`,
     "JS heap excludes GPU memory. WebGL context requests must stay at zero. Detached sky canvases use weak references only.",
@@ -67,10 +54,8 @@ function trackContexts() {
   };
 }
 
-// Never leave Puppeteer handles to retired DOM nodes in the JS heap.
 async function wait(page, fn, ...args) {
-  const handle = await page.waitForFunction(fn, {}, ...args);
-  await handle.dispose();
+  await page.until(fn, {}, ...args);
 }
 async function click(page, selector) {
   await wait(page, s => {
@@ -83,15 +68,15 @@ async function hall(page) {
   await wait(page, () => document.querySelector("[data-pavilion]")?.dataset.screen === "hall" &&
     document.querySelectorAll("[data-wall] button").length === 3 && !document.querySelector("[data-answer],dialog[open]"));
 }
-async function collect(page, cdp, round) {
+async function collect(page, round) {
   await hall(page);
   // Let React effects, resize observers and closed dialogs retire before each collection.
   for (let i = 0; i < 2; i++) {
     await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
-    await cdp.send("HeapProfiler.collectGarbage");
+    await cdpCall("HeapProfiler.collectGarbage");
   }
-  const { usedSize, backingStorageSize } = await cdp.send("Runtime.getHeapUsage");
-  const { nodes, documents, jsEventListeners } = await cdp.send("Memory.getDOMCounters");
+  const { usedSize, backingStorageSize } = await cdpCall("Runtime.getHeapUsage");
+  const { nodes, documents, jsEventListeners } = await cdpCall("Memory.getDOMCounters");
   const state = await page.evaluate(() => window.soakState());
   const sample = {
     round, heapMiB: +(usedSize / 1048576).toFixed(3),
@@ -120,23 +105,23 @@ async function startReading(page, method, round) {
     const query = "新的一周，先做哪件事？（" + round + "）";
     await click(page, "[data-ask] [data-write]");
     await wait(page, () => document.activeElement?.id === "question");
-    await page.keyboard.sendCharacter(query);
+    await page.keyboard.insertText(query);
     await wait(page, q => document.querySelector("#question")?.value === q, query);
     await click(page, "[data-ask] [data-begin]");
     return query;
   }
   const slot = report.rounds[method] % 3;
-  const choice = await page.waitForFunction((s, i) => {
+  const choice = await page.find((s, i) => {
     const button = document.querySelectorAll(s)[i];
     return button && !button.disabled && button.getClientRects().length ? button : null;
   }, {}, selector, slot);
   try {
-    const query = await choice.evaluate(el => el.innerText.trim());
+    const query = await page.one(choice, el => el.innerText.trim());
     assert.ok(query, "An invitation is blank");
-    await choice.asElement().click();
+    await page.click(choice);
     return query;
   } finally {
-    await choice.dispose();
+    await page.one(choice, el => el?.removeAttribute("data-qa-target"));
   }
 }
 
@@ -230,29 +215,17 @@ function trends(samples, start = 5, end = 20) {
     }));
 }
 
-const browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: ["--mute-audio"] });
 try {
-  report.browser = await browser.version();
-  const page = await browser.newPage();
-  const cdp = await page.createCDPSession();
+  report.browser = await tab.evaluate(() => navigator.userAgent);
+  const page = await fixture(report.errors);
   page.setDefaultTimeout(12_000);
   await page.setViewport({ width: 1440, height: 900 });
   await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
-  await page.evaluateOnNewDocument(trackContexts);
-  page.on("pageerror", e => report.errors.push(e.message));
-  await page.setRequestInterception(true);
-  page.on("request", req => {
-    const url = new URL(req.url());
-    if (["http:", "https:"].includes(url.protocol) && (url.origin !== base.origin || url.pathname.startsWith("/api/"))) {
-      report.errors.push("Blocked " + url.origin + url.pathname);
-      return req.abort();
-    }
-    return req.continue();
-  });
-  await page.goto(base.href, { waitUntil: "load", timeout: 35_000 });
+  await page.install(trackContexts);
+  await page.goto();
   await wait(page, () => !!document.querySelector("[data-wall]")?.style.width);
   await click(page, 'button[aria-label="推门进入上玄月"]');
-  await collect(page, cdp, 0);
+  await collect(page, 0);
   async function play(i, method) {
     try {
       await roundTrip(page, method, i);
@@ -270,7 +243,7 @@ try {
   }
   for (let i = 1; i <= rounds; i++) {
     await play(i, report.block[(i - 1) % 5]);
-    if (i % 5 === 0) await collect(page, cdp, i);
+    if (i % 5 === 0) await collect(page, i);
   }
   report.trends = trends(report.samples);
   console.log("GC trends (rounds 5–20)", report.trends);
@@ -279,7 +252,7 @@ try {
     console.log("GC trends after archive fills", report.afterEviction);
   }
   await play(rounds + 1, "lot");
-  await collect(page, cdp, rounds + 1);
+  await collect(page, rounds + 1);
   await click(page, 'button[aria-label="签匣"]');
   await wait(page, () => document.querySelectorAll("dialog[open] [data-visit]").length === 20);
   const labels = await page.evaluate(() => [...document.querySelectorAll("[data-visit] b")].map(el => el.textContent));
@@ -288,12 +261,14 @@ try {
   assert.deepEqual(report.errors, []);
   console.log("OK", rounds, "sessions plus eviction check, no model requests");
 } catch (error) {
-  report.errors.push(error.message);
+  report.failure = error.message;
   throw error;
 } finally {
-  await browser.close();
+  await cleanup(report.errors);
   report.end = new Date().toISOString();
-  const output = resolve(artifacts, "pavilion-soak.json");
-  writeFileSync(output, JSON.stringify(report, null, 2));
-  console.log("Saved", output);
+  if (artifacts) {
+    const path = resolve(artifacts, "pavilion-soak.json");
+    writeFileSync(path, JSON.stringify(report, null, 2));
+    console.log("Saved", path);
+  }
 }

@@ -45,7 +45,7 @@
     rod.className = "rod";
     rod.style.cssText = `--i:${index};--left:${6 + index * 3.05}%;--top:${stickHeights[index]}%;--angle:${(index - 5.5) * 3.2}deg`;
     const image = document.createElement("img");
-    image.src = "ritual-v1/lot-stick.webp";
+    image.src = "../../../public/art/ritual-v1/lot-stick.webp";
     image.alt = "";
     rod.append(image);
     sticks.append(rod);

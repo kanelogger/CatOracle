@@ -1,6 +1,5 @@
 .game {
   --p-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", var(--font-display);
-  --gilt: #f8d594;
   --cream: #fff0d0;
   --rim: #eec48955;
   position: relative;

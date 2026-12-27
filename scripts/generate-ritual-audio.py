@@ -8,7 +8,7 @@ import random
 import wave
 
 RATE = 44100
-OUT = Path(__file__).resolve().parents[1] / "public/audio/ritual"
+OUT = Path(__file__).resolve().parents[1] / "docs/art-reference/audio/ritual"
 OUT.mkdir(parents=True, exist_ok=True)
 
 

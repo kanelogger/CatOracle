@@ -54,7 +54,21 @@ ego-browser nodejs < scripts/profile-pavilion-ego.mjs
 - 声音检查在静音输出前分别采样配乐、猫叫、呼噜和器物声，并核对开关和配乐音量的恢复。
 - 性能检查分别在 1440 × 900 和 390 × 844 下完成三次解读，检查切镜时的瞳孔对齐和重返大厅时的贴图复用。浏览器帧间隔包含环境调度延时，可与同页隐藏画面的对照数据比较。猫像绘制次数单独计数。
 
+专项回归共用上述任务空间。Node.js 24 将签文校验数据与测试脚本一起传给 ego-lite。请串行执行，避免两个脚本同时操作同一页。
+
+```bash
+for suite in verify-consult-ui verify-pavilion game-tarot-ui verify-pavilion-audio check-pavilion-soak profile-pavilion; do
+  node scripts/ego-suite.mjs "$suite" | ego-browser nodejs || break
+done
+```
+
+专项检查覆盖模拟模型的分段响应、失败和停笔，输入法与拖动，四种尺寸的塔罗手势，音量与后台恢复，连续 21 次解读和签匣淘汰，以及性能采样。若任务空间的标签页始终可见，音频脚本会标明使用模拟可见性事件。可在 Node 命令前设置 `ARTIFACT_DIR` 保存截图或报告，或设置 `SOAK_ROUNDS` 增加轮数（至少 20，且为 5 的倍数）。
+
 按本机说明在单独一轮关闭本次试玩标签页。
+
+## 素材归档
+
+[离线预览](docs/art-reference/art/materials-v1.html) 与[制作说明](docs/art-reference/art/materials-v1-README.md)保存在仓库里。预览直接引用 `public` 中共用的卡面、签条、牌背和字体。旧器物、音效、生成提示词和说明不随应用发布。安装 Pillow 后可用 `python3 scripts/build-material-pack.py` 重新测量卡面并生成清单。
 
 ```bash
 ego-browser nodejs -e 'const task = await useTaskSpace("上玄月九项复评"); await task.finish({ keep: [] });'

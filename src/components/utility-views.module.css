@@ -9,7 +9,6 @@
 .busyNote { padding: 10px 14px; border-radius: 8px; background: #f3ead8; color: var(--text); margin-bottom: 18px; font-size: .9rem; }
 .fieldError { color: var(--error); font-size: .85rem; }
 .danger { color: var(--error) !important; }
-.danger:global(.secondary-button) { border-color: var(--error); }
 
 /* ---------- settings ---------- */
 .settingsLayout { display: grid; grid-template-columns: 22% minmax(0, 1fr); gap: 24px; align-items: start; }
