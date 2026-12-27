@@ -127,6 +127,25 @@ describe("request validation", () => {
     expect(() => validate("http://" + host, "cross-site")).toThrow(ApiError);
   });
 
+  it("accepts only the configured public origin behind a reverse proxy", () => {
+    const site = "https://cat.kanelogger.com";
+    vi.stubEnv("CATORACLE_PUBLIC_ORIGIN", site);
+    try {
+      const check = (origin: string, context = "same-origin") =>
+        validateRequestHeaders(new Request("http://0.0.0.0:3000/api/consult", {
+          headers: { "content-type": "application/json", origin, host: "evil.example",
+            "x-forwarded-host": "evil.example", "sec-fetch-site": context },
+        }));
+      expect(() => check(site)).not.toThrow();
+      for (const origin of ["https://evil.example", "http://0.0.0.0:3000", site + ".evil.example", "null"]) {
+        expect(() => check(origin)).toThrow(ApiError);
+      }
+      expect(() => check(site, "cross-site")).toThrow(ApiError);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("does not use loopback or forwarded hosts to override a non-loopback request URL", () => {
     const origin = "http://127.0.0.1:3198";
     const request = new Request("http://cats.example:3198/api/models/test", {

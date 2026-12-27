@@ -59,6 +59,10 @@ export function parseTestInput(value: unknown): ModelConfig {
 }
 
 function requestOrigin(request: Request): string {
+  // Behind a reverse proxy the runtime URL can identify the container.
+  // Trust only the operator-configured origin, never forwarded host headers.
+  const publicOrigin = process.env.CATORACLE_PUBLIC_ORIGIN;
+  if (publicOrigin) return publicOrigin;
   const url = new URL(request.url);
   // NextURL normalizes 127.0.0.1 to localhost. Recover only the exact loopback
   // host the browser used, keeping the request URL's protocol and port.
