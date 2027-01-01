@@ -361,11 +361,9 @@ function Answer({
                 <button onClick={again}>
                   <RotateCcw size={17} /> 再问{host.name}
                 </button>
-                {o.method === "tarot" && (
-                  <button type="button" data-share="" onClick={share}>
-                    <Share2 size={17} /> 分享此牌
-                  </button>
-                )}
+                <button type="button" data-share="" onClick={share}>
+                  <Share2 size={17} /> {o.method === "tarot" ? "分享此牌" : o.method === "lot" ? "分享此签" : "分享此卦"}
+                </button>
               </>
             )}
           </div>
@@ -772,7 +770,7 @@ export function Pavilion() {
           </div>
         )}
       </div>
-      {shareOpen && phase === "answer" && visit?.outcome.method === "tarot" && (
+      {shareOpen && phase === "answer" && visit && (
         <ShareModal visit={visit} onClose={() => setShareOpen(false)} />
       )}
       {panel && (

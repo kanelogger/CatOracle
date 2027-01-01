@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Download, X } from "lucide-react";
+import { buildCoinsShareData } from "@/lib/game/share-coins";
+import { buildLotShareData } from "@/lib/game/share-lot";
 import { buildTarotShareData, type TarotShareStyle } from "@/lib/game/share-tarot";
 import type { Visit } from "@/lib/game/visit";
+import { renderCoinsShareBlob } from "./share-coins-canvas";
+import { renderLotShareBlob } from "./share-lot-canvas";
 import { renderTarotShareBlob } from "./share-tarot-canvas";
 import s from "./share-modal.module.css";
 
@@ -12,16 +16,54 @@ interface Props {
   onClose: () => void;
 }
 
+type ShareStyle = TarotShareStyle;
+
 export function ShareModal({ visit, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [showQuestion, setShowQuestion] = useState(true);
-  const [style, setStyle] = useState<TarotShareStyle>("elaborate");
+  const [style, setStyle] = useState<ShareStyle>("elaborate");
   const [blob, setBlob] = useState<Blob | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
 
-  const meta = buildTarotShareData(visit, showQuestion);
+  const method = visit.outcome.method;
+
+  const view = useMemo(() => {
+    if (method === "lot") {
+      const data = buildLotShareData(visit, showQuestion);
+      return {
+        title: "分享这支签",
+        busyText: "正在绘制冷金笺…",
+        elaborateDesc: "精美 · 宋画冷金笺",
+        simpleDesc: "简洁 · 水乡灯影笺",
+        alt: data
+          ? `${data.inscription}${data.gradeLabel ? ` · ${data.gradeLabel}` : ""} 分享图预览`
+          : "摇签分享图预览",
+        filename: data?.filename ?? "",
+      };
+    }
+    if (method === "coins") {
+      const data = buildCoinsShareData(visit, showQuestion);
+      return {
+        title: "分享这卦",
+        busyText: "正在绘制错金卦牌…",
+        elaborateDesc: "精美 · 汉风错金银",
+        simpleDesc: "简洁 · 玄青玉盘笺",
+        alt: data ? `${data.hexPairTitle} 分享图预览` : "六爻分享图预览",
+        filename: data?.filename ?? "",
+      };
+    }
+    const data = buildTarotShareData(visit, showQuestion);
+    return {
+      title: "分享这张牌",
+      busyText: "正在绘制星月卡…",
+      elaborateDesc: "精美 · 慕夏细密画",
+      simpleDesc: "简洁 · 星穹祭坛",
+      alt: data ? `${data.card.name} · ${data.orientation} 分享图预览` : "塔罗分享图预览",
+      filename: data?.filename ?? "",
+    };
+  }, [method, visit, showQuestion]);
 
   useEffect(() => {
     const el = dialogRef.current;
@@ -36,7 +78,14 @@ export function ShareModal({ visit, onClose }: Props) {
     let live = true;
     setBusy(true);
     setError("");
-    void renderTarotShareBlob(visit, { showQuestion, style })
+    const renderPromise =
+      method === "lot"
+        ? renderLotShareBlob(visit, { showQuestion, style })
+        : method === "coins"
+          ? renderCoinsShareBlob(visit, { showQuestion, style })
+          : renderTarotShareBlob(visit, { showQuestion, style });
+
+    void renderPromise
       .then((nextBlob) => {
         const nextUrl = URL.createObjectURL(nextBlob);
         if (!live) {
@@ -57,7 +106,7 @@ export function ShareModal({ visit, onClose }: Props) {
     return () => {
       live = false;
     };
-  }, [visit, showQuestion, style]);
+  }, [method, visit, showQuestion, style]);
 
   useEffect(() => {
     return () => {
@@ -66,10 +115,10 @@ export function ShareModal({ visit, onClose }: Props) {
   }, [previewUrl]);
 
   function handleSave() {
-    if (!blob || !previewUrl || !meta) return;
+    if (!blob || !previewUrl || !view.filename) return;
     const link = document.createElement("a");
     link.href = previewUrl;
-    link.download = meta.filename;
+    link.download = view.filename;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -79,7 +128,7 @@ export function ShareModal({ visit, onClose }: Props) {
     <dialog
       ref={dialogRef}
       className={s.dialog}
-      aria-label="分享这张牌"
+      aria-label={view.title}
       onCancel={(e) => {
         e.preventDefault();
         onClose();
@@ -97,18 +146,18 @@ export function ShareModal({ visit, onClose }: Props) {
           {previewUrl && (
             <img
               src={previewUrl}
-              alt={meta ? `${meta.card.name} · ${meta.orientation} 分享图预览` : "塔罗分享图预览"}
+              alt={view.alt}
               className={s.previewImg}
               data-busy={busy}
             />
           )}
-          {busy && <div className={s.status} role="status">正在绘制星月卡…</div>}
+          {busy && <div className={s.status} role="status">{view.busyText}</div>}
           {!busy && error && <p className={s.error} role="alert">{error}</p>}
         </div>
 
         <div className={s.controls}>
           <div className={s.heading}>
-            <h2>分享这张牌</h2>
+            <h2>{view.title}</h2>
             <p>生成 3:4 高清图片（1080 × 1440），可直接保存或长按转发。</p>
           </div>
 
@@ -119,7 +168,7 @@ export function ShareModal({ visit, onClose }: Props) {
               <div className={s.toggleText}>
                 <strong id="share-style-label">卡片风格</strong>
                 <span id="share-style-desc">
-                  {style === "elaborate" ? "精美 · 慕夏细密画" : "简洁 · 星穹祭坛"}
+                  {style === "elaborate" ? view.elaborateDesc : view.simpleDesc}
                 </span>
               </div>
               <div className={s.styleControl}>
