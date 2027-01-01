@@ -13,6 +13,7 @@ import {
   ChevronRight,
   ChevronDown,
   Check,
+  Share2,
 } from "lucide-react";
 import { DEFAULT_CONFIG, loadModelConfigs, saveModelConfigs } from "@/lib/client";
 import { historyNotice } from "@/lib/local-session";
@@ -56,6 +57,7 @@ const InsightDialog = dynamic(() => import("./insight").then((m) => m.InsightDia
   loading: wait,
 });
 const Sky = dynamic(() => import("./sky").then((m) => m.Sky), { ssr: false });
+const ShareModal = dynamic(() => import("./share-modal").then((m) => m.ShareModal), { ssr: false });
 type Section = "settings" | "history" | "atlas" | "detail" | "meaning" | "help";
 
 function Modal({ label, close, children }: { label: string; close: () => void; children: ReactNode }) {
@@ -246,6 +248,7 @@ function Answer({
   stop,
   again,
   back,
+  share,
   detail,
   sound,
   paused,
@@ -260,6 +263,7 @@ function Answer({
   stop: () => void;
   again: () => void;
   back: () => void;
+  share: () => void;
   detail: Inspect;
 }) {
   const o = v.outcome,
@@ -357,6 +361,11 @@ function Answer({
                 <button onClick={again}>
                   <RotateCcw size={17} /> 再问{host.name}
                 </button>
+                {o.method === "tarot" && (
+                  <button type="button" data-share="" onClick={share}>
+                    <Share2 size={17} /> 分享此牌
+                  </button>
+                )}
               </>
             )}
           </div>
@@ -404,6 +413,7 @@ export function Pavilion() {
   const [phase, setPhase] = useState<Phase>("gate"),
     [method, setMethod] = useState<Method>("tarot");
   const [panel, setPanel] = useState<Section | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
   const [passage, setPassage] = useState<number>();
   const [configs, setConfigs] = useState<ModelConfig[]>([DEFAULT_CONFIG]);
   const [configInfo, setConfigInfo] = useState("");
@@ -449,6 +459,7 @@ export function Pavilion() {
         e.defaultPrevented ||
         e.repeat ||
         panel ||
+        shareOpen ||
         waiting ||
         (phase === "ritual" && locked.current)
       )
@@ -459,7 +470,7 @@ export function Pavilion() {
     };
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
-  }, [phase, panel, waiting]);
+  }, [phase, panel, shareOpen, waiting]);
   useEffect(() => {
     if (!configToast) return;
     const timer = window.setTimeout(() => setConfigToast(null), 4500);
@@ -474,6 +485,7 @@ export function Pavilion() {
     setNotice("");
     setPhase(next);
     setPanel(null);
+    setShareOpen(false);
   }
   function choose(cat: Method) {
     // Mount the table in the same render as the choice. Only the physics
@@ -738,6 +750,7 @@ export function Pavilion() {
               setChosenDay("");
               go("hall");
             }}
+            share={() => setShareOpen(true)}
             detail={(part) => {
               if (visit.outcome.method === "tarot") setPanel("detail");
               if (visit.outcome.method === "coins") {
@@ -759,6 +772,9 @@ export function Pavilion() {
           </div>
         )}
       </div>
+      {shareOpen && phase === "answer" && visit?.outcome.method === "tarot" && (
+        <ShareModal visit={visit} onClose={() => setShareOpen(false)} />
+      )}
       {panel && (
         <Modal label={names[panel]} close={() => setPanel(null)}>
           {panel === "settings" && (
